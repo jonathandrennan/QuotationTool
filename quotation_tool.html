@@ -1204,6 +1204,7 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
 <script src="js/prsa_data.js"></script>
 <script src="js/arf_data.js"></script>
 <script src="js/ib_data.js"></script>
+<script src="js/fund_risk_data.js"></script>
 <script src="js/quote_common.js"></script>
 <script src="js/risk_profiler_data.js"></script>
 <script src="js/risk_profiler.js"></script>
@@ -2097,7 +2098,7 @@ function renderCodeInfo() {
   if (pr === 'prsa') {
     // PRSA commission is fixed by the code; the only adjustment is the special deal (PRSA_SPECIAL_DEAL)
     var cc = CODES[o.code], sp = prsaSpUpRate(o), rp = prsaRpUpRate(o), psd = o.specialDeal || 0;
-    overview = 'AMC ' + pct(cc.admin) + ' · initial ' + pct(sp) + ' single' + (psd ? ' incl. special deal' : '') + ', ' + pct(rp) + ' regular';
+    overview = 'AMC ' + pct(cc.admin) + ' · initial ' + pct(sp) + ' single' + (psd ? ' incl. special deal' : '') + ', ' + pct(rp) + ' regular · trail ' + pct(cc.ongoing);
     rows += commRow('Annual Management Charge', 'of which trail commission ' + pct(cc.ongoing), '<span class="v">' + pct(cc.admin) + '</span>');
     rows += commRow('Special deal', psd
         ? '<span class="ovr">' + pct(psd) + ' bonus commission paid by Allianz Global Life · <button type="button" class="lnk" onclick="resetComm(\'sd\')">Remove</button></span>'
@@ -2111,7 +2112,7 @@ function renderCodeInfo() {
     var sv = tc.surrender.filter(function(x) { return x > 0; });
     var tier = isIb ? ibTier(o.contribution || 0) : null, tb = tier ? tier.bonus : 0;   // IB_TIERED_BONUS
     var extras = [tb ? 'tiered bonus' : '', sd ? 'special deal' : ''].filter(Boolean).join(' and ');
-    overview = 'Policy charge ' + pct(tc.admin) + ' · initial ' + pct(isp) + (extras ? ' incl. ' + extras : '') + ' · exit charges ' + (sv.length ? sv.map(pct).join(' / ') : 'none');
+    overview = 'Policy charge ' + pct(tc.admin) + ' · initial ' + pct(isp) + (extras ? ' incl. ' + extras : '') + ' · trail ' + pct(tc.ongoing) + ' · exit charges ' + (sv.length ? sv.map(pct).join(' / ') : 'none');
     rows += commRow('Policy charge', 'of which trail commission ' + pct(tc.ongoing), '<span class="v">' + pct(tc.admin) + '</span>');
     // Special deal: paid by Allianz on top of the standard rate, so the amount invested is unchanged
     rows += commRow('Special deal', sd
@@ -2911,7 +2912,7 @@ function portfolioState() {
     });
   }
   var total = mix.reduce(function(s, m) { return s + m.weight; }, 0) * 100;
-  var sri = weightedSri(mix.map(function(x) { return { esma: x.fund.esma, weight: x.weight }; }));
+  var risk = mixRisk(mix) || { cls: 0, vol: 0 }, sri = risk.cls;
   admin = codeTableFor(S.product)[o.code].admin;
   // Allocation-weighted fund and guarantee charges, kept separate for the charge breakdown
   var fmc = 0, gch = 0, wsum = total / 100 || 1;
@@ -2933,7 +2934,7 @@ function portfolioState() {
   var message = mix.length ? 'Fund allocations must total 100% (currently ' + (+total.toFixed(2)) + '%).'
     : diySelIds().length ? 'Please enter the allocation for the selected funds.' : 'Please choose at least one fund.';
   return { ready: ready, message: message,
-           mix: mix, total: total, sri: sri, charge: chg, admin: admin, fmc: fmc, gteeCharge: gch, mismatch: mismatch, direction: direction, fit: fit, isGlidepath: isGlidepath, profile: profile, stratObj: stratObj };
+           mix: mix, total: total, sri: sri, vol: risk.vol, charge: chg, admin: admin, fmc: fmc, gteeCharge: gch, mismatch: mismatch, direction: direction, fit: fit, isGlidepath: isGlidepath, profile: profile, stratObj: stratObj };
 }
 // ── Portfolio at a glance ──
 // Built once, then updated in place so the bars animate.
@@ -2976,7 +2977,7 @@ function renderPfSummary() {
   var client = S.risk.sri ? S.risk.sri + ' — ' + ESMA_LABELS[S.risk.sri] : '–';
   $('ps-client0').textContent = client; $('ps-esg0').textContent = esgText();
   $('ps-client').textContent = S.risk.sri || '–'; $('ps-client-l').textContent = S.risk.sri ? ESMA_LABELS[S.risk.sri] : '';
-  // Portfolio risk: indicative weighted SRI, or a glidepath's start → retirement path.
+  // Portfolio risk: indicative blended ESMA rating, or a glidepath's start → retirement path.
   // With PORTFOLIO_SRI_ON false: a glidepath shows its suitable ratings and profile; an own selection shows nothing.
   var markAt = null, markRange = null, showPf = PORTFOLIO_SRI_ON || pf.isGlidepath;
   $('ps-risk').parentNode.hidden = !showPf;
@@ -2997,7 +2998,7 @@ function renderPfSummary() {
     if (path) markAt = Math.round(path.start);
   } else {
     $('ps-risk-k').textContent = 'Portfolio';
-    $('ps-risk').innerHTML = hasMix ? fmtRisk(pf.sri) + ' <small>(' + fmtRisk(pf.sri, 1) + ')</small>' : '—';
+    $('ps-risk').innerHTML = hasMix ? fmtRisk(pf.sri) + ' <small>(' + fmtVol(pf.vol) + ' volatility)</small>' : '—';
     $('ps-risk-l').textContent = hasMix ? ESMA_LABELS[Math.round(pf.sri)] : 'Allocate to see';
     if (hasMix) markAt = Math.round(pf.sri);
   }

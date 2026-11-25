@@ -294,7 +294,7 @@ function runPrsaQuote(inp) {
 
   var totalOngoing = snapshots.reduce(function(a, sn){ return a + sn.ongoingInYear; }, 0);
   var mix = prsaInitialMix(inp, termMonths);
-  var portfolioSri = weightedSri(mix.map(function(x){ return { esma: x.fund.esma, weight: x.weight }; }));
+  var portfolioRiskObj = mixRisk(mix) || { cls: 0, vol: 0 }, portfolioSri = portfolioRiskObj.cls;
 
   return {
     product: 'prsa',
@@ -318,6 +318,6 @@ function runPrsaQuote(inp) {
     specialDeal: inp.specialDeal || 0,
     totalInitialComm: spUpfrontComm + ofvUpfrontComm + rpUpfrontComm, totalOngoingComm: totalOngoing,
     clawback: (spUpRate > 0 || rpUpRate > 0),
-    mix: mix, portfolioSri: portfolioSri
+    mix: mix, portfolioSri: portfolioSri, portfolioRisk: portfolioRiskObj, portfolioVol: portfolioRiskObj.vol
   };
 }

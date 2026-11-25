@@ -352,6 +352,6 @@ function runIbQuote(inp) {
     hasGuarantee: mix.some(function(x) { return x.gmab; }),
     policyholderType: inp.policyholderType, taxRate: IB_TAX_RATES[inp.policyholderType] || 0,
     mix: mix,
-    portfolioSri: weightedSri(mix.map(function(x) { return { esma: x.fund.esma, weight: x.weight }; }))
+    portfolioRisk: mixRisk(mix), portfolioSri: (mixRisk(mix) || {}).cls || 0, portfolioVol: (mixRisk(mix) || {}).vol || 0
   };
 }

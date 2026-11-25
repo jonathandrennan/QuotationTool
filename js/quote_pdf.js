@@ -194,13 +194,13 @@ function qtPortfolioRisk(Q) {
     if (!gp) return { line: '', scaleValue: null, label: '', footnote: '' };
     return { line: escHtml(qtFill(T.glidepathRiskPath, { start: fmtRisk(gp.start), end: fmtRisk(gp.end) })), scaleValue: gp.start, label: 'Plan at start',
              short: 'strategy risk profile <b>' + escHtml(strategyProfile(r.stratObj) || 'Medium risk') + '</b>', glide: true,
-             footnote: qtFill(T.riskFootnoteGlidepath, { start: fmtRisk(gp.start, 1), end: fmtRisk(gp.end, 1) }) };
+             footnote: qtFill(T.riskFootnoteGlidepath, { start: fmtVol(gp.startVol), end: fmtVol(gp.endVol) }) };
   }
   if (!PORTFOLIO_SRI_ON) return { line: '', scaleValue: null, label: '', short: '', footnote: '' };
   var pr = Math.round(r.portfolioSri);
-  return { line: 'Indicative portfolio risk: <b>' + pr + ' &ndash; ' + ESMA_LABELS[pr] + '</b>*', scaleValue: r.portfolioSri, label: 'Portfolio',
-           short: 'indicative portfolio risk <b>' + pr + '</b>', mark: '*',
-           footnote: qtFill(T.riskFootnote, { exact: fmtRisk(r.portfolioSri, 1) }) };
+  return { line: 'Indicative policy risk: <b>' + pr + ' &ndash; ' + ESMA_LABELS[pr] + '</b>*', scaleValue: r.portfolioSri, label: 'Policy',
+           short: 'indicative policy risk <b>' + pr + '</b>', mark: '*',
+           footnote: qtFill(T.riskFootnote, { exact: fmtVol(r.portfolioVol) }) };
 }
 
 // ESMA scale explanation under the fund tables (summary and investment pages).
@@ -503,7 +503,7 @@ function qtBuildPack(Q) {
       ['Contribution charge', (isPrsa ? (r.spContribCharge > 0 || r.rpContribCharge > 0) : qtAllocation(r).charge > 0) ? 'Applies, see Charges' : 'None'],
       ['Total annual charge', pct(mix.total) + ' a year', true]
     ];
-    add('<div class="fgrid">' + qtFactBlock('YOU', youRows) + qtFactBlock('YOUR PLAN', planRows) +
+    add('<div class="fgrid">' + qtFactBlock('YOUR DETAILS', youRows) + qtFactBlock('YOUR PLAN', planRows) +
         qtFactBlock('CONTRIBUTIONS', contribRows) + qtFactBlock('CHARGES', chargeRows) + '</div>');
     p('* ' + (isPrsa && r.isGlidepath ? T.fundChargeMixNoteGlide : T.fundChargeMixNote), 'tiny');
 
@@ -523,16 +523,16 @@ function qtBuildPack(Q) {
     } else if (Q.lite) {
       // Lite mode: no client rating, so show the portfolio's own risk only
       var lr = Math.round(r.portfolioSri);
-      add('<div class="riskrow"><div class="rl"><span>' + (r.isGlidepath ? 'Strategy risk profile' : 'Portfolio risk') + '</span><b>' +
+      add('<div class="riskrow"><div class="rl"><span>' + (r.isGlidepath ? 'Strategy risk profile' : 'Policy risk') + '</span><b>' +
           (r.isGlidepath ? escHtml(strategyProfile(r.stratObj) || 'Medium risk') : lr + ' &ndash; ' + ESMA_LABELS[lr] + (gRisk.mark || '')) + '</b></div>' +
           (r.isGlidepath ? '' : qtRiskStrip(lr)) + '</div>');
     } else {
     add('<div class="riskrow"><div class="rl"><span>Your attitude to risk</span><b>' + Q.risk.sri + ' &ndash; ' +
         ESMA_LABELS[Q.risk.sri] + '</b>' +
-        (gRisk.short ? '<span>' + gRisk.short.replace(/^indicative /, '').replace(/^portfolio risk/, 'Portfolio risk') + (gRisk.mark || '') + '</span>' : '') + '</div>' +
+        (gRisk.short ? '<span>' + gRisk.short.replace(/^indicative /, '').replace(/^policy risk/, 'Policy risk') + (gRisk.mark || '') + '</span>' : '') + '</div>' +
         qtRiskStrip(Q.risk.sri) + '</div>');
     }
-    if (gRisk.footnote) p(gRisk.glide ? T.packRiskFootnoteGlide : qtFill(T.packRiskFootnote, { exact: fmtRisk(r.portfolioSri, 1) }), 'tiny');
+    if (gRisk.footnote) p(gRisk.glide ? T.packRiskFootnoteGlide : qtFill(T.packRiskFootnote, { exact: fmtVol(r.portfolioVol) }), 'tiny');
   }
 
   // ── Allianz quotation: investment and risk (fund split → asset split → portfolio risk → the funds) ──
@@ -569,7 +569,7 @@ function qtBuildPack(Q) {
     // Sustainability (SFDR article) is a column in the fund table above, not a headline figure
     var fRisk = qtPortfolioRisk(Q);
     var t2 = gp ? ['Investment strategy', escHtml(strategyFullName(r.stratObj)), 'risk profile ' + (strategyProfile(r.stratObj) || 'Medium risk')]
-      : PORTFOLIO_SRI_ON ? ['Indicative portfolio risk*', pr6 + ' &ndash; ' + ESMA_LABELS[pr6]] : null;
+      : PORTFOLIO_SRI_ON ? ['Indicative policy risk*', pr6 + ' &ndash; ' + ESMA_LABELS[pr6]] : null;
     var st = [Q.lite ? null : ['Your attitude to risk', Q.risk.sri + ' &ndash; ' + ESMA_LABELS[Q.risk.sri]], t2].filter(Boolean);
     if (st.length) add(qtStat3(st));
     p(qtFundsIntro(Q));
@@ -682,17 +682,24 @@ function qtBuildPack(Q) {
   if (Q.sections.charges) {
     sec = 'charges';
     pageTitle(T.sections.charges, T.packLeads.charges);
-    var ct = '<table class="dt num split"><thead><tr><th class="l">Fund</th><th>Allocation</th><th>' + (isPrsa ? 'AMC' : 'Policy charge') + ' (incl. trail commission)</th><th>Fund charge</th><th>Guarantee charge</th><th>Total annual charge</th></tr></thead><tbody>';
-    var bAdmin = 0, bFmc = 0, bG = 0;
-    fundRows.forEach(function(fr) {
-      ct += '<tr><td class="l">' + escHtml(fr.fund.name) + '</td><td>' + (fr.weight * 100).toFixed(1) + '%</td><td>' + pct(fr.admin) + '</td><td>' + pct(fr.fmc) + '</td><td>' + (fr.gtee > 0 ? pct(fr.gtee) : '&ndash;') + '</td><td>' + pct(fr.total) + '</td></tr>';
-      bAdmin += fr.weight * fr.admin; bFmc += fr.weight * fr.fmc; bG += fr.weight * fr.gtee;
-    });
-    ct += '<tr class="tot"><td class="l">Your portfolio (starting allocation)</td><td>100%</td><td>' + pct(bAdmin) + '</td><td>' + pct(bFmc) + '</td><td>' + (bG > 0 ? pct(bG) : '&ndash;') + '</td><td>' + pct(bAdmin + bFmc + bG) + '</td></tr>';
-    add(ct + '</tbody></table>', { cls: 'split' });
-    p(isPrsa && r.isGlidepath ? T.fundChargeMixNoteGlide : T.fundChargeMixNote, 'small');
+    // Annual charges per fund (policy charge or AMC, fund charge, guarantee charge), weighted total underneath
+    var qtAnnualCharges = function() {
+      var ct = '<table class="dt num split"><thead><tr><th class="l">Fund</th><th>Allocation</th><th>' + (isPrsa ? 'AMC' : 'Policy charge') + ' (incl. trail commission)</th><th>Fund charge</th><th>Guarantee charge</th><th>Total annual charge</th></tr></thead><tbody>';
+      var bAdmin = 0, bFmc = 0, bG = 0;
+      fundRows.forEach(function(fr) {
+        ct += '<tr><td class="l">' + escHtml(fr.fund.name) + '</td><td>' + (fr.weight * 100).toFixed(1) + '%</td><td>' + pct(fr.admin) + '</td><td>' + pct(fr.fmc) + '</td><td>' + (fr.gtee > 0 ? pct(fr.gtee) : '&ndash;') + '</td><td>' + pct(fr.total) + '</td></tr>';
+        bAdmin += fr.weight * fr.admin; bFmc += fr.weight * fr.fmc; bG += fr.weight * fr.gtee;
+      });
+      ct += '<tr class="tot"><td class="l">Your policy (starting allocation)</td><td>100%</td><td>' + pct(bAdmin) + '</td><td>' + pct(bFmc) + '</td><td>' + (bG > 0 ? pct(bG) : '&ndash;') + '</td><td>' + pct(bAdmin + bFmc + bG) + '</td></tr>';
+      add(ct + '</tbody></table>', { cls: 'split' });
+      p(isPrsa && r.isGlidepath ? T.fundChargeMixNoteGlide : T.fundChargeMixNote, 'small');
+      // Plain-English definitions of each annual charge
+      add('<div class="defs">' + T.chargeDefs.map(function(d) {
+        return '<div><b>' + escHtml(d[0]) + '</b><span>' + escHtml(d[1]) + '</span></div>';
+      }).join('') + '</div>');
+    };
     if (isPrsa) {
-      if (r.isGlidepath) p(T.glidepathNote);
+      // In order: going in, while invested (the PRSA has no exit charges)
       // Contribution charges: one row per contribution in the plan, with the rule that sets the charge
       var CR = T.prsaContribRule, per = { monthly: ' a month', quarterly: ' a quarter', annual: ' a year' }[r.freq] || '';
       var ccRows = [
@@ -705,9 +712,22 @@ function qtBuildPack(Q) {
         ccRows.map(function(c) {
           return '<tr><td class="l">' + c[0] + '</td><td>' + c[1] + '</td><td class="em"><b>' + (c[2] > 0 ? pct(c[2]) : 'None') + '</b></td><td class="l">' + escHtml(c[3]) + '</td></tr>';
         }).join('') + '</tbody></table>', { cls: 'split' });
+      add('<h3 class="kwn">Annual charges</h3>');
+      qtAnnualCharges();
+      if (r.isGlidepath) p(T.glidepathNote);
       if (QT_SHOW_EFFECT_OF_CHARGES) add('<h3 class="kwn">Effect of charges</h3>');
       if (QT_SHOW_EFFECT_OF_CHARGES) p(qtFill(T.prsaRiy, { riy: pct(Math.max(0, r.grossRate - r.netRate)), gross: pct(r.grossRate), net: pct(r.netRate) }) + ' ' + qtRiyWhy('prsa', r));
     } else if (isArf) {
+      // In order: going in, while invested, coming out
+      // Contribution charge only where the agreed commission is above the base rate, plus any additional allocation
+      var al = qtAllocation(r);
+      add('<h3 class="kwn">Contribution charges</h3>');
+      add('<div class="pair">' +
+        '<div class="fbr"><span>Contribution charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
+        '<div class="fbr"><span>Transfer charge</span><b>Not applicable</b></div></div>');
+      if (al.sentences.length) p(al.sentences.join(' '));
+      add('<h3 class="kwn">Annual charges</h3>');
+      qtAnnualCharges();
       add('<h3 class="kwn">Exit charges</h3>');
       if (r.hasSurrender) {
         p(T.arfExitCharges);
@@ -721,8 +741,18 @@ function qtBuildPack(Q) {
       if (QT_SHOW_EFFECT_OF_CHARGES) add('<h3 class="kwn">Effect of charges</h3>');
       if (QT_SHOW_EFFECT_OF_CHARGES) p(qtFill(T.arfRiyCharges, { rate: pct(r.rate1), netRate: pct(r.p1.netRate) }) + ' ' + qtFill(T.arfRiyCharges, { rate: pct(r.rate2), netRate: pct(r.p2.netRate) }) + ' ' + qtRiyWhy('arf', r));
     } else {
+      // In order: going in, while invested, coming out
+      // Contribution charge only where the agreed commission is above the base rate, plus any additional allocation
+      var al = qtAllocation(r);
+      add('<h3 class="kwn">Contribution charges</h3>');
+      add('<div class="pair">' +
+        '<div class="fbr"><span>Contribution charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
+        '<div class="fbr"><span>Transfer charge</span><b>Not applicable</b></div></div>');
+      if (al.sentences.length) p(al.sentences.join(' '));
       add('<h3 class="kwn">Government levy</h3>');
       p(qtFill(T.ibGovtLevyNote, { levy: pct(IB_GOVT_LEVY) }));
+      add('<h3 class="kwn">Annual charges</h3>');
+      qtAnnualCharges();
       add('<h3 class="kwn">Exit charges</h3>');
       if (r.hasSurrender) {
         p(T.ibExitCharges);
@@ -738,18 +768,6 @@ function qtBuildPack(Q) {
       if (QT_SHOW_EFFECT_OF_CHARGES) add('<h3 class="kwn">Effect of charges</h3>');
       if (QT_SHOW_EFFECT_OF_CHARGES) p(qtFill(T.ibRiyCharges, { rate: pct(r.rate), netRate: pct(r.p.netRate) }) + ' ' + qtRiyWhy('ib', r));
     }
-    // ARF / Bond: a contribution charge only where the agreed commission is above the base rate (the PRSA has
-    // its own table above), plus any additional allocation. Then plain-English definitions of each charge.
-    if (!isPrsa) {
-      var al = qtAllocation(r);
-      add('<div class="pair">' +
-        '<div class="fbr"><span>Contribution charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
-        '<div class="fbr"><span>Transfer charge</span><b>Not applicable</b></div></div>');
-      if (al.sentences.length) p(al.sentences.join(' '));
-    }
-    add('<div class="defs">' + T.chargeDefs.map(function(d) {
-      return '<div><b>' + escHtml(d[0]) + '</b><span>' + escHtml(d[1]) + '</span></div>';
-    }).join('') + '</div>');
     if (fundRows.some(function(fr){ return fr.gmab; })) p(T.guaranteeOnNote, 'tiny');
     p(T.chargesFundNote, 'tiny');
     add(qtWarnBox([T.packWarnings.lose]));

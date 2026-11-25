@@ -307,6 +307,6 @@ function runArfQuote(inp) {
     hasSurrender: cc.surrender.some(function(x){ return x > 0; }),
     hasGuarantee: mix.some(function(x){ return x.gmab; }),
     mix: mix,
-    portfolioSri: weightedSri(mix.map(function(x){ return { esma: x.fund.esma, weight: x.weight }; }))
+    portfolioRisk: mixRisk(mix), portfolioSri: (mixRisk(mix) || {}).cls || 0, portfolioVol: (mixRisk(mix) || {}).vol || 0
   };
 }

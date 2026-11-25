@@ -118,25 +118,25 @@ var QT_TEXT = {
   riyWhy: 'The Reduction in Yield is higher than the annual charge because it accounts for all fees combined and their compounding effect on your fund over time.',
   guaranteeOnNote: 'Where you have chosen the optional guarantee on a fund, the projections assume the guarantee remains in place throughout. If you switch it off in the future, total charges will be lower than shown.',
   // Fund charge for the portfolio: weighted by the allocation at the start, which is not maintained. DRAFT.
-  fundChargeMixNote: 'The fund charge for your portfolio is the average of each fund\'s charge, weighted by your allocation at the start of your plan. Your plan is not rebalanced back to this allocation, so as the value of each fund rises or falls, the mix of your funds and the overall fund charge can change.',
-  fundChargeMixNoteGlide: 'The fund charge for your portfolio is the average of each fund\'s charge, weighted by the strategy\'s allocation at the start of your plan. The fund mix changes as the strategy moves into lower-risk funds and as fund values rise or fall, so the overall fund charge can change.',
+  fundChargeMixNote: 'The fund charge for your policy is the average of each fund\'s charge, weighted by your allocation at the start of your plan. Your plan is not rebalanced back to this allocation, so as the value of each fund rises or falls, the mix of your funds and the overall fund charge can change.',
+  fundChargeMixNoteGlide: 'The fund charge for your policy is the average of each fund\'s charge, weighted by the strategy\'s allocation at the start of your plan. The fund mix changes as the strategy moves into lower-risk funds and as fund values rise or fall, so the overall fund charge can change.',
   fundChargeMixShort: 'Weighted by the starting allocation. The plan is not rebalanced, so the fund charge can change as fund values move.',
   chargesFundNote: 'The illustration uses the current level of fund management charges, which may vary in the future. Further details are available in the Schedule of Fees and Charges.',
 
   // ─── Funds and risk — DRAFT ──────────────────────────────────────────────────
   // Lite mode: no client risk rating to compare with
-  // The weighted-average explanation is in the footnote under the risk figures (riskFootnote), not repeated here
+  // The blended-risk explanation is in the footnote under the risk figures (riskFootnote), not repeated here
   fundsIntroLite: 'Each fund has a published ESMA risk rating from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Glidepath strategies change their fund mix as you approach retirement, so they are described by their risk profile instead.',
-  fundsIntro: 'Each fund has a published ESMA risk rating from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Your own risk rating comes from the risk profiling your adviser carried out with you, and is compared below with the indicative risk of your portfolio. Glidepath strategies change their fund mix as you approach retirement, so they are matched to you on their risk profile instead.',
+  fundsIntro: 'Each fund has a published ESMA risk rating from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Your own risk rating comes from the risk profiling your adviser carried out with you, and is compared below with the indicative risk of your policy. Glidepath strategies change their fund mix as you approach retirement, so they are matched to you on their risk profile instead.',
   // Used instead of fundsIntro while PORTFOLIO_SRI_ON is false (no portfolio risk figure to compare with).
   // Also printed under the fund table on "Your quotation at a glance". DRAFT.
   fundsIntroNoSri: 'Each fund has a published ESMA risk rating from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Your own risk rating comes from the risk profiling your adviser carried out with you. Glidepath strategies change their fund mix as you approach retirement, so they are matched to you on their risk profile.',
-  riskMatch: 'The risk of your portfolio is in line with your assessed attitude to risk.',
-  riskHigher: 'The indicative risk of your portfolio ({portfolioSri}) is higher than your assessed attitude to risk ({clientSri}). Your adviser has recorded the reason for this recommendation: {reason}',
-  riskLower: 'The indicative risk of your portfolio ({portfolioSri}) is lower than your assessed attitude to risk ({clientSri}).',
-  // Footnote wherever an indicative (weighted) portfolio risk figure is printed. DRAFT.
-  riskFootnote: '* Indicative portfolio risk is the allocation-weighted average of the published ESMA ratings of the funds ({exact}), rounded to the nearest whole number. It is a guide only. It is not an official ESMA risk rating, and it does not allow for the effect of diversification between funds.',
-  riskFootnoteGlidepath: '* Indicative risk is the allocation-weighted average of the published ESMA ratings of the funds in the strategy ({start} at the start of your plan and {end} at retirement), rounded to the nearest whole number. It is a guide only and is not an official ESMA risk rating.',
+  riskMatch: 'The risk of your policy is in line with your assessed attitude to risk.',
+  riskHigher: 'The indicative risk of your policy ({portfolioSri}) is higher than your assessed attitude to risk ({clientSri}). Your adviser has recorded the reason for this recommendation: {reason}',
+  riskLower: 'The indicative risk of your policy ({portfolioSri}) is lower than your assessed attitude to risk ({clientSri}).',
+  // Footnote wherever an indicative portfolio risk figure is printed. DRAFT.
+  riskFootnote: '* Indicative policy risk is worked out in the same way as the ESMA risk rating, using the volatility of your policy ({exact} a year) over the last 5 years of weekly returns, allowing for how the funds move together. Where a fund is newer than 5 years, an older share class of the same fund is used. Past volatility is not a guide to the future. It is a guide only, not an official ESMA risk rating.',
+  riskFootnoteGlidepath: '* Indicative risk is worked out in the same way as the ESMA risk rating, using the past volatility of the strategy\'s funds and how they move together ({start} a year at the start of your plan and {end} at retirement). It is a guide only and is not an official ESMA risk rating.',
   glidepathRiskPath: 'Indicative risk about {start} at the start of your plan, reducing to about {end} by your retirement age.*',
   riskHigherProfile: 'This strategy\'s risk profile ({profile}) is higher than the profile suited to your assessed attitude to risk ({clientSriLabel}). Your adviser has recorded the reason for this recommendation: {reason}',
   riskLowerProfile: 'This strategy\'s risk profile ({profile}) is lower than the profile suited to your assessed attitude to risk ({clientSriLabel}).',
@@ -149,10 +149,10 @@ var QT_TEXT = {
   // Fallback when a guaranteed fund has no known guarantee level
   guaranteeFundNoteGeneric: 'The Annual Guarantee applies only to the part of your plan invested in a guaranteed fund. At each policy anniversary, we set a guaranteed value equal to a percentage of the value of your units in that fund. If, at the next policy anniversary, the value of your units in that fund is below its guaranteed value, we add units to top it back up to the guaranteed value. The guarantee does not apply to any other fund in your plan. Please see the product brochure for further details.',
 
-  sosPortfolioRiskNumeric: 'Based on the weighted average of its funds\' published ESMA ratings, this portfolio has an indicative risk rating of about {portfolioSri} ({portfolioSriLabel}).',
+  sosPortfolioRiskNumeric: 'Based on the past volatility of its funds and how they have moved together, this policy has an indicative ESMA risk rating of {portfolioSri} ({portfolioSriLabel}).',
   sosPortfolioRiskGlidepath: 'This strategy\'s target risk profile is {profile}. As a glidepath, its fund mix changes gradually as you approach retirement, so no single ESMA rating is published for it. Based on the weighted average of its funds\' ESMA ratings, its indicative risk is about {sriStart} at the start of your plan, reducing to about {sriEnd} by your retirement age.',
   // While PORTFOLIO_SRI_ON is false: no weighted figures. DRAFT.
-  sosPortfolioRiskFunds: 'Each fund in this portfolio has its own published ESMA risk rating, shown in your quotation.',
+  sosPortfolioRiskFunds: 'Each fund in this policy has its own published ESMA risk rating, shown in your quotation.',
   sosPortfolioRiskGlidepathNoSri: 'This strategy\'s target risk profile is {profile}. As a glidepath, its fund mix changes gradually as you approach retirement, moving into lower-risk funds, so no single ESMA rating is published for it.',
   lowSriNote: 'For clients with a risk rating of 1 or 2, a DIY portfolio of cash and fixed income funds may be closer to their attitude to risk than any of the glidepath strategies.',
 
@@ -241,8 +241,8 @@ var QT_TEXT = {
   // Lead line under each page title. Projection and remuneration vary by product.
   packLeads: {
     summary:    'A summary of the details this quotation is based on.',
-    charges:    'The charges that apply to your plan. All are yearly and taken from the value of your fund.',
-    fundsLite:  'The funds you have chosen, how your money is invested, the indicative risk of your portfolio, and what each fund does.',
+    charges:    'The charges that apply to your plan.',
+    fundsLite:  'The funds you have chosen, how your money is invested, the indicative risk of your policy, and what each fund does.',
     funds:      'The funds you have chosen, how your money is split, how its risk compares with your attitude to risk, and what each fund does.',
     // While PORTFOLIO_SRI_ON is false (no portfolio risk figure). DRAFT.
     fundsLiteNoSri: 'The funds you have chosen, how your money is invested, the risk rating of each fund, and what each fund does.',
@@ -290,7 +290,7 @@ var QT_TEXT = {
     'PRSA': 'prsa', 'Glidepath': 'prsa', 'Retirement lump sum': 'prsa'
   },
   // Footnote under the attitude-to-risk strip and the portfolio-risk figure.
-  packRiskFootnote: '* Allocation-weighted average of the funds\' published ESMA ratings ({exact}), rounded to the nearest whole number. A guide only, not an official ESMA risk rating.',
+  packRiskFootnote: '* Worked out in the same way as the ESMA risk rating, from the policy\'s past volatility ({exact} a year) allowing for how the funds move together. A guide only, not an official ESMA risk rating.',
   packRiskFootnoteGlide: '* This strategy moves between funds as you approach retirement, so it has no single published ESMA rating. The figure shown is its risk profile.',
   packGuaranteeHead: 'Annual Guarantee on {funds}',
   // Investment page sub-headings, in page order.
