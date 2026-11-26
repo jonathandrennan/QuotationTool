@@ -743,6 +743,115 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
 .fname { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:10px; background:var(--bg); color:var(--body); font-size:13px; word-break:break-all; }
 .fname b { color:var(--ink); }
 
+/* ─── Mobile ─────────────────────────────────────────────────────────────────
+   Phones and tablets only. Everything is inside a media or container query, so the desktop
+   layout (≥1024px) is untouched. The rail collapses into a title bar plus a sticky step strip. */
+@media (max-width:900px) {
+  body { flex-direction:column; }
+  .rail { display:contents; }
+  .rail-top { order:0; display:flex; align-items:center; gap:12px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  .rail-ttl { margin-top:0; }
+  .rail-steps { order:1; position:sticky; top:0; z-index:6; flex-direction:row; overflow-x:auto; gap:4px; padding:8px 12px; background:#fff; border-bottom:1px solid var(--line); scrollbar-width:none; }
+  .rail-steps::-webkit-scrollbar { display:none; }
+  .rs { width:auto; flex:none; padding:6px 10px; }
+  .rs .cap { display:none; }
+  .main { order:2; }
+  .rail-foot { order:3; margin-top:0; padding:20px 16px 24px; background:#fff; border-top:1px solid var(--line); }
+  .content { padding:24px 16px 32px; }
+  .foot { padding:10px 16px; gap:10px; }
+  .foot .msg { font-size:12px; }
+  h1 { font-size:24px; }
+  .step.active { gap:24px; }
+  .lead { font-size:14px; }
+  .card { padding:18px; }
+  .card.side { padding:18px; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], input[type=search], select, textarea { font-size:16px; }
+  /* side panels are stacked below the content now, so they stop sticking */
+  .sticky, .glance, .sumcard, .lh-wrap, .ed-side { position:static; max-height:none; overflow:visible; }
+  /* dialogs go full-screen */
+  .rpm-bg { padding:0; }
+  .rpm, .rpm.info { width:100%; height:100%; max-height:none; border-radius:0; }
+  .rpm-h { padding:10px 12px 10px 16px; gap:10px; }
+  .rpm.info .rpm-b { padding:16px; }
+  .modal .acts { flex-wrap:wrap; }
+  .qt-pop { max-height:60vh; }
+}
+@media (max-width:600px) {
+  .rs:not(.on) .lb { display:none; }
+  .rpm-h img { display:none; }
+  .rpm-h .t { padding-left:0; border-left:none; }
+  /* long button labels plus the status line can't share one row: status goes on top */
+  .foot { flex-wrap:wrap; }
+  .foot .msg { order:-1; flex:1 1 100%; margin-left:0; text-align:left; }
+  .foot .msg:empty { display:none; }
+  .foot #btn-next { flex:1 1 auto; justify-content:center; }
+}
+@container app (max-width:940px) {
+  .ed-grid { grid-template-columns:minmax(0, 1fr); }
+  .ed-ol { flex-direction:row; flex-wrap:wrap; }
+}
+@container app (max-width:700px) {
+  .fsec { grid-template-columns:minmax(0, 1fr); gap:14px; }
+}
+@container app (max-width:600px) {
+  .lite-row { flex-direction:column; align-items:flex-start; gap:14px; }
+  .codebox > div { width:calc(50% - 8px); }
+  .rp-own, .rp-reason { max-width:none; }
+  .search { min-width:0; flex-basis:100%; }
+  .alloc-top { flex-wrap:wrap; }
+  .rcards, .strat-row, .kcards { grid-template-columns:minmax(0, 1fr); }
+  .thumbs { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  /* risk scale: still seven columns, just smaller */
+  .sri-pick { gap:8px 4px; }
+  .sri-t .blk { height:44px; font-size:18px; border-radius:8px; }
+  .sri-t.on .blk { height:60px; font-size:26px; }
+  .sri-t .lb { font-size:11px; hyphens:auto; overflow-wrap:anywhere; }
+  .sri-scale { font-size:11px; }
+  .sri-h { flex-direction:column; align-items:flex-start; gap:6px; }
+  .rp-sum { flex-wrap:wrap; }
+  .rp-sum .acts { flex-basis:100%; flex-wrap:wrap; }
+  /* fund picker: name on the first line, charge and badges under it */
+  .colhead { display:none; }
+  .pickrow { grid-template-columns:24px minmax(0, 1fr) auto auto; row-gap:6px; gap:6px 12px; padding:13px 16px 13px 13px; }
+  .pickrow input[type=checkbox] { grid-row:1 / span 2; align-self:start; }
+  .pickrow .fn { grid-column:2 / -1; }
+  .pickrow .fc { grid-column:2; grid-row:2; text-align:left; font-size:13px; }
+  .pickrow .fc::before { content:'Charge '; color:var(--muted); }
+  .pickrow .bd:nth-of-type(1) { grid-column:3; grid-row:2; }
+  .pickrow .bd:nth-of-type(2) { grid-column:4; grid-row:2; }
+  /* allocation rows: risk badge under the name, % input to the right */
+  .arow { grid-template-columns:12px minmax(0, 1fr) 104px; gap:10px 12px; padding:16px 18px; align-items:start; }
+  .arow .sw { grid-column:1; grid-row:1; margin-top:5px; }
+  .arow > .fn { grid-column:2; grid-row:1; }
+  .arow > .bd { grid-column:2; grid-row:2; justify-self:start; text-align:left; }
+  .arow > .pin { grid-column:3; grid-row:1 / span 2; }
+  /* results */
+  .tabs { flex-wrap:wrap; gap:8px; }
+  .tablist { overflow-x:auto; gap:20px; max-width:100%; }
+  .tabnote { margin-left:0; flex-basis:100%; padding-bottom:8px; }
+  .kc { padding:18px; }
+  .kc.hero .v { font-size:30px; }
+  .pj-hero b { font-size:30px; }
+  .pj-side, .pj-main { padding:18px; }
+  .tbl th, .tbl td { padding-left:12px; padding-right:12px; }
+  .tcard-h, .rc-foot { flex-wrap:wrap; gap:8px; }
+  .tcard-h { padding:16px 18px; }
+  .qs-col { padding:18px; }
+  /* quotation pack editor */
+  .ed-body { padding:24px 18px 32px; }
+  .ed-body.own[data-empty]::before { top:24px; left:18px; }
+  .ed-tb { flex-wrap:wrap; }
+}
+@media (pointer:coarse) {
+  .btn.sm { height:40px; }
+  .cstep button { width:40px; height:40px; }
+  .tb { padding:8px 11px; }
+  .lnk, .back-link { padding:6px 0; }
+  .info-btn { width:28px; height:28px; line-height:26px; }
+  .info-btn.inl { width:26px; height:26px; line-height:24px; }
+  .ol-row { padding:10px 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pf-view, .abar > div, .fcat-b, .pickrow, .gstrip, .tgl input, .tgl input::after, .cbar > div, .qt-pop, .qt-pop.open, .sri-t .blk, .ep-bar div { transition:none; }
 }
@@ -1243,6 +1352,9 @@ var ATTACH_SECTIONS = ['product', 'factsheets', 'kids'];
 // Sections that cannot be offered right now: KIDs are only held for the Investment Bond, and the risk
 // profile record needs a completed risk profiler (Step 3).
 var LITE_OFF = ['cover', 'sos', 'riskprofile'];   // need adviser details or the client's risk rating
+// Locked lite release (tools/build_lite.sh sets this to true): lite mode cannot be switched off and the tool
+// opens on the client step, so the adviser step with the toggle is never shown. Keep this line exactly as is.
+var LITE_LOCKED = false;
 function sectionNA(k) { return (S.lite && LITE_OFF.indexOf(k) >= 0) || (k === 'kids' && S.product !== 'ib') || (k === 'riskprofile' && !profilerDone()); }
 function sectionNAText(k) { return S.lite && LITE_OFF.indexOf(k) >= 0 ? 'Not in lite mode' : k === 'riskprofile' ? 'Complete the risk profiler' : 'Investment Bond only'; }
 var SECTION_GROUPS = [
@@ -1417,7 +1529,7 @@ function init() {
   renderSriCards();
   setProduct('prsa');
   setLite(true);   // the tool opens in lite mode; the toggle on the first screen switches to the full flow
-  goStep(1);
+  goStep(LITE_LOCKED ? 2 : 1);
 }
 
 function saveBroker() {
@@ -1544,7 +1656,7 @@ function stepCaption(s) {
 }
 // Lite mode leaves out the adviser and risk steps (step 1 stays visible while it is the current screen, for the toggle)
 function liteSkipped(n) { return S.lite && (n === 1 || n === 3); }
-function liteHidden(n) { return liteSkipped(n) && n !== S.step; }
+function liteHidden(n) { return liteSkipped(n) && (n !== S.step || LITE_LOCKED); }
 function renderEyebrows() {
   var vis = STEP_NAMES.map(function(x, i) { return i + 1; }).filter(function(n) { return !liteSkipped(n); });
   document.querySelectorAll('.step .eyebrow').forEach(function(el) {
@@ -1554,10 +1666,10 @@ function renderEyebrows() {
 }
 // Lite mode: set from the toggle on the first screen
 function setLite(on) {
-  S.lite = !!on;
+  S.lite = LITE_LOCKED || !!on;
   $('lite-toggle').checked = S.lite;
   $('step-1').classList.toggle('lite-on', S.lite);
-  $('rail-lite').hidden = !S.lite;
+  $('rail-lite').hidden = !S.lite || LITE_LOCKED;
   if (S.lite) {
     // The core quotation only: nothing else is switched on, and the adviser/risk documents are not offered
     SECTION_KEYS.forEach(function(k) { if (QUOTE_KEYS.indexOf(k) < 0) S.sections[k] = false; });
@@ -1582,6 +1694,9 @@ function renderStepNav() {
          (cap ? '<span class="cap">' + escHtml(cap) + '</span>' : '') + '</span></button>';
   });
   $('stepnav').innerHTML = h;
+  // keep the current step visible when the strip scrolls sideways (no effect on the desktop column)
+  var nav = $('stepnav'), cur = nav.querySelector('.rs.on');
+  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
 }
 // Footer status: an error (red) wins over the step's own status line
 var footErr = '';
@@ -1614,7 +1729,7 @@ function renderFoot() {
   nx.hidden = !lbl;
   nx.innerHTML = escHtml(lbl) + ' <span aria-hidden="true">→</span>';
   nx.disabled = dis;
-  $('btn-back').hidden = n === 1;
+  $('btn-back').hidden = n === 1 || (LITE_LOCKED && n === 2);
   var m = $('foot-msg');
   m.textContent = footErr || status;
   m.classList.toggle('err', !!footErr);
@@ -1648,6 +1763,7 @@ function onBack() {
 }
 function goStep(n) {
   if (n < 1 || n > 7) return;
+  if (LITE_LOCKED && n === 1) n = 2;
   if (S.lite && n === 3) n = S.step > 3 ? 2 : 4;
   if (S.step === 5 && n > 5 && pfView === 'pick') { pfToAlloc(); return; }   // Choose funds -> Allocate first
   if (n > S.step) {
