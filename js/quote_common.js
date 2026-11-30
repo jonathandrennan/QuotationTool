@@ -38,10 +38,18 @@ function freqPer(f) { return freqInfo(f).per; }
 
 // ─── Client names ─────────────────────────────────────────────────────────────
 // c is the client as the tool hands it over: { type: 'individual' | 'corporate', joint, company, salutation,
-// first, last, dobStr, salutation2, first2, last2, dobStr2, address }. A corporate client or a second
-// policyholder is only possible on the Investment Bond; for other products the tool passes type 'individual'
-// and joint false.
+// first, last, dobStr, salutation2, first2, last2, dobStr2, address, contactSalutation, contactFirst, contactLast,
+// contactRole }. A corporate client or a second policyholder is only possible on the Investment Bond; for other
+// products the tool passes type 'individual' and joint false. contact*: optional named contact at a corporate client.
 function qtIsCorp(c) { return !!c && c.type === 'corporate'; }
+// Named contact at a corporate client ('Ms Jane Smith, Finance Director'), or '' if none was entered
+function qtCorpContact(c, withRole) {
+  if (!qtIsCorp(c)) return '';
+  var name = [c.contactFirst, c.contactLast].map(function(x) { return String(x || '').trim(); }).filter(Boolean).join(' ');
+  if (!name) return '';
+  var role = withRole ? String(c.contactRole || '').trim() : '';
+  return [c.contactSalutation, name].join(' ').trim() + (role ? ', ' + role : '');
+}
 function qtIsJoint(c) { return !!c && !qtIsCorp(c) && !!c.joint; }
 // Each policyholder's name, with or without the title. A corporate client is its company name.
 function qtClientNames(c, withTitle) {
@@ -54,13 +62,39 @@ function qtClientNames(c, withTitle) {
   return out;
 }
 function qtClientName(c, withTitle) { return qtClientNames(c, withTitle).join(' and '); }
-// Letter greeting after "Dear"
+// Letter greeting after "Dear". A corporate client: its named contact, else 'Sir or Madam'.
 function qtClientDear(c) {
-  if (qtIsCorp(c)) return 'Sir or Madam';
+  if (qtIsCorp(c)) {
+    var last = String(c.contactLast || '').trim();
+    return last ? [c.contactSalutation, last].join(' ').trim() : 'Sir or Madam';
+  }
   var out = [[c.salutation, c.last].join(' ').trim()];
   if (qtIsJoint(c)) out.push([c.salutation2, c.last2].join(' ').trim());
   return out.join(' and ');
 }
+// Letter close: 'Yours faithfully' when the letter opens 'Dear Sir or Madam', 'Yours sincerely' to a named person
+function qtClientSignOff(c) { return qtClientDear(c) === 'Sir or Madam' ? 'Yours faithfully' : 'Yours sincerely'; }
+
+// ─── Guarantee Charge, explained ──────────────────────────────────────────────
+// The Guarantee Charge is a yearly percentage taken only from the funds with the Annual Guarantee switched on.
+// Summaries show it across the whole policy (fund rate x share of the policy in that fund), which on its own
+// looks smaller than the published rate. These sentences show both figures and how one gives the other.
+// rows: [{ name, weight (share of the policy, 0-1), rate (that fund's yearly Guarantee Charge) }], guaranteed funds only.
+// short: the one-line form for the tool's panels. Returns '' if no fund has the guarantee.
+function qtGteeExplain(rows, short) {
+  rows = (rows || []).filter(function(x) { return x.rate > 0 && x.weight > 0; });
+  if (!rows.length) return '';
+  var T = QT_TEXT, total = 0;
+  function w(x) { return (+(x * 100).toFixed(1)) + '%'; }
+  var parts = rows.map(function(x) {
+    total += x.weight * x.rate;
+    return qtFill(short ? T.gteeWeightedShortPart : T.gteeWeightedPart, { rate: pct(x.rate), weight: w(x.weight), fund: x.name });
+  });
+  var one = rows.length === 1, tpl = short ? (one ? T.gteeWeightedShortOne : T.gteeWeightedShortMany) : (one ? T.gteeWeightedOne : T.gteeWeightedMany);
+  return qtFill(tpl, { rate: pct(rows[0].rate), weight: w(rows[0].weight), fund: rows[0].name, total: pct(total),
+                       parts: parts.slice(0, -1).join(', ') + (parts.length > 1 ? ' and ' : '') + parts[parts.length - 1] });
+}
+
 // Dates of birth of the policyholders who have one ([] for a corporate client)
 function qtClientDobs(c) {
   if (qtIsCorp(c)) return [];
@@ -169,6 +203,12 @@ function strategyFullName(strat) {
   if (!strat || !strat.gpKey) return null;
   var prof = strategyProfile(strat);
   return prof ? strat.label + ' ' + prof : strat.label;
+}
+// The strategy's risk profile as published, e.g. 'Medium' or 'Lower–Medium' (QT_CONTENT.strategies); null if unknown.
+// Not the same as strategyProfile(), which is the option name (Balanced / Dynamic / Opportunity).
+function strategyRiskProfile(strat) {
+  var c = strat && typeof QT_CONTENT !== 'undefined' && QT_CONTENT.strategies[strat.id];
+  return c && c.riskProfile ? c.riskProfile : null;
 }
 function strategyProfile(strat) {
   if (!strat || !strat.sub) return null;

@@ -189,11 +189,11 @@ function qtPortfolioRisk(Q) {
   var T = QT_TEXT, r = Q.r;
   if (Q.product === 'prsa' && r.isGlidepath) {
     var gp = glidepathSriPath(r.stratObj, r.termMonths);
-    var gShort = 'strategy risk profile <b>' + escHtml(strategyProfile(r.stratObj) || 'Medium risk') + '</b>';
+    var gShort = 'strategy risk profile <b>' + escHtml(strategyRiskProfile(r.stratObj) || 'Medium') + '</b>';
     if (!PORTFOLIO_SRI_ON) return { line: '', scaleValue: null, label: '', short: gShort, glide: true, footnote: '' };
     if (!gp) return { line: '', scaleValue: null, label: '', footnote: '' };
     return { line: escHtml(qtFill(T.glidepathRiskPath, { start: fmtRisk(gp.start), end: fmtRisk(gp.end) })), scaleValue: gp.start, label: 'Plan at start',
-             short: 'strategy risk profile <b>' + escHtml(strategyProfile(r.stratObj) || 'Medium risk') + '</b>', glide: true,
+             short: gShort, glide: true,
              footnote: qtFill(T.riskFootnoteGlidepath, { start: fmtVol(gp.startVol), end: fmtVol(gp.endVol) }) };
   }
   if (!PORTFOLIO_SRI_ON) return { line: '', scaleValue: null, label: '', short: '', footnote: '' };
@@ -240,6 +240,11 @@ function qtFundRows(Q) {
     return { fund: f, weight: m.weight, admin: r.cc.admin, fmc: fmc, gtee: gtee, total: r.cc.admin + fmc + gtee,
              cat: FUND_CATEGORY_OF[f.id] || '', gmab: m.gmab };
   }).sort(function(a, b) { return b.weight - a.weight; });
+}
+// The Guarantee Charge explained for these fund rows (see qtGteeExplain); '' if no fund has the guarantee.
+function qtGteeNoteFor(rows, short) {
+  return qtGteeExplain(rows.filter(function(fr) { return fr.gmab && fr.gtee > 0; })
+    .map(function(fr) { return { name: fr.fund.name, weight: fr.weight, rate: fr.gtee }; }), short);
 }
 // The protected level is a product feature keyed by fund, shared by the PRSA, ARF and Bond ranges.
 function qtGteeLevel(fundId) {
@@ -346,7 +351,10 @@ function qtBuildPack(Q) {
   if (Q.sections.cover) {
     sec = 'cover';
     var addr = (Q.client.address || '').split('\n').filter(function(x){ return x.trim(); });
-    add('<div class="letter-top"><div>' + escHtml(clientNameT) + '<br>' + addr.map(escHtml).join('<br>') + '</div>' +
+    // A corporate client's named contact goes under the company name ("For the attention of")
+    var fao = qtCorpContact(Q.client, true);
+    add('<div class="letter-top"><div>' + escHtml(clientNameT) + '<br>' + (fao ? 'For the attention of ' + escHtml(fao) + '<br>' : '') +
+        addr.map(escHtml).join('<br>') + '</div>' +
         '<div class="ldate">' + escHtml(dateLong) + '</div></div>',
         { hdr: 'broker', cls: 'newpage' });
     add('<p class="re"><b>Re: Your ' + escHtml(Q.productName) + ' quotation</b></p>', { hdr: 'broker' });
@@ -459,6 +467,7 @@ function qtBuildPack(Q) {
     var youDobs = qtClientDobs(Q.client).map(function(d) { return escHtml(fmtDate(d)) + ' &middot; age ' + Math.floor(ageBetween(d, r.inputs.startStr)); });
     var youRows = [
       [isCorp ? 'Company' : isJoint ? 'Names' : 'Name', qtClientNames(Q.client, true).map(escHtml).join('<br>')],
+      qtCorpContact(Q.client, true) ? ['Contact', escHtml(qtCorpContact(Q.client, true))] : null,
       youDobs.length ? [isJoint ? 'Dates of birth' : 'Date of birth', youDobs.join('<br>')] : null,
       cAddr ? ['Address', escHtml(cAddr)] : null,
       (Q.broker.name || Q.broker.firm) ? ['Adviser', escHtml([Q.broker.name, Q.broker.firm].filter(Boolean).join(', '))] : null   // blank in lite mode
@@ -501,20 +510,23 @@ function qtBuildPack(Q) {
         r.contribution > 0 ? ['Single contribution', fEUR(r.contribution)] : null,
         r.rp > 0 ? ['Regular contribution', fEUR(r.rp) + ' ' + escHtml(freqPer(r.inputs.freq))] : null,
         r.inputs.incomeType !== 'none' ? ['Regular withdrawals', escHtml(qtIbIncomeShort(r))] : null,
-        ['Exit tax', pct(r.taxRate)],
+        ['Exit tax', r.policyholderType === 'exempt' ? 'None (exemption assumed)' : pct(r.taxRate)],
         r.totalContrib != null ? ['Total paid in', fEUR(r.totalContrib)] : null
       ];
     }
     var chargeRows = [
-      [(isPrsa ? 'Annual management charge' : 'Policy charge') + ' (incl. trail commission)', pct(mix.admin) + ' a year'],
-      ['Fund charges, weighted by starting allocation*', pct(mix.fmc) + ' a year'],
-      mix.gtee > 0 ? ['Guarantee charge, weighted', pct(mix.gtee) + ' a year'] : null,
-      ['Contribution charge', (isPrsa ? (r.spContribCharge > 0 || r.rpContribCharge > 0) : qtAllocation(r).charge > 0) ? 'Applies, see Charges' : 'None'],
-      ['Total annual charge', pct(mix.total) + ' a year', true]
+      [(isPrsa ? 'Annual Management Charge (AMC), incl. trail commission' : 'Policy Charge (incl. trail commission)'), pct(mix.admin) + ' a year'],
+      ['Fund Management Charge (FMC), weighted by starting allocation*', pct(mix.fmc) + ' a year'],
+      mix.gtee > 0 ? ['Guarantee Charge, weighted by starting allocation†', pct(mix.gtee) + ' a year'] : null,
+      ['Contribution Charge', (isPrsa ? (r.spContribCharge > 0 || r.rpContribCharge > 0) : qtAllocation(r).charge > 0) ? 'Applies, see Charges' : 'None'],
+      ['Total Annual Charge', pct(mix.total) + ' a year', true]
     ];
     add('<div class="fgrid">' + qtFactBlock('YOUR DETAILS', youRows) + qtFactBlock('YOUR PLAN', planRows) +
         qtFactBlock('CONTRIBUTIONS', contribRows) + qtFactBlock('CHARGES', chargeRows) + '</div>');
     p('* ' + (isPrsa && r.isGlidepath ? T.fundChargeMixNoteGlide : T.fundChargeMixNote), 'tiny');
+    if (mix.gtee > 0) p('† ' + qtGteeNoteFor(fundRows), 'tiny');
+    // Tax Exempt Bond: the quotation rests on the policyholder qualifying, which Allianz doesn't assess
+    if (isIb && r.policyholderType === 'exempt') imp([T.ibExemptWarning]);
 
     var ivRows = fundRows.map(function(fr) {
       return '<tr><td class="l">' + escHtml(fr.fund.name) +
@@ -533,7 +545,7 @@ function qtBuildPack(Q) {
       // Lite mode: no client rating, so show the portfolio's own risk only
       var lr = Math.round(r.portfolioSri);
       add('<div class="riskrow"><div class="rl"><span>' + (r.isGlidepath ? 'Strategy risk profile' : 'Policy risk') + '</span><b>' +
-          (r.isGlidepath ? escHtml(strategyProfile(r.stratObj) || 'Medium risk') : lr + ' &ndash; ' + ESMA_LABELS[lr] + (gRisk.mark || '')) + '</b></div>' +
+          (r.isGlidepath ? escHtml(strategyRiskProfile(r.stratObj) || 'Medium') : lr + ' &ndash; ' + ESMA_LABELS[lr] + (gRisk.mark || '')) + '</b></div>' +
           (r.isGlidepath ? '' : qtRiskStrip(lr)) + '</div>');
     } else {
     add('<div class="riskrow"><div class="rl"><span>Your attitude to risk</span><b>' + Q.risk.sri + ' &ndash; ' +
@@ -577,7 +589,7 @@ function qtBuildPack(Q) {
     add('<h3 class="kwn">' + escHtml(FH.risk) + '</h3>');
     // Sustainability (SFDR article) is a column in the fund table above, not a headline figure
     var fRisk = qtPortfolioRisk(Q);
-    var t2 = gp ? ['Investment strategy', escHtml(strategyFullName(r.stratObj)), 'risk profile ' + (strategyProfile(r.stratObj) || 'Medium risk')]
+    var t2 = gp ? ['Investment strategy', escHtml(strategyFullName(r.stratObj)), 'risk profile ' + escHtml(strategyRiskProfile(r.stratObj) || 'Medium')]
       : PORTFOLIO_SRI_ON ? ['Indicative policy risk*', pr6 + ' &ndash; ' + ESMA_LABELS[pr6]] : null;
     var st = [Q.lite ? null : ['Your attitude to risk', Q.risk.sri + ' &ndash; ' + ESMA_LABELS[Q.risk.sri]], t2].filter(Boolean);
     if (st.length) add(qtStat3(st));
@@ -585,7 +597,7 @@ function qtBuildPack(Q) {
     if (Q.lite) {
       if (gp && fRisk.line) add('<p>' + fRisk.line + '</p>');   // no client rating to compare with
     } else if (gp) {
-      var profile = strategyProfile(r.stratObj) || 'Medium risk', fit = strategyRiskFit(r.stratObj, Q.risk.sri);
+      var profile = strategyRiskProfile(r.stratObj) || 'Medium', fit = strategyRiskFit(r.stratObj, Q.risk.sri);
       if (fRisk.line) add('<p>' + fRisk.line + '</p>');
       if (fit.aligned) p(T.riskMatch);
       else p(qtFill(fit.direction === 'higher' ? T.riskHigherProfile : T.riskLowerProfile, { profile: profile, clientSriLabel: ESMA_LABELS[Q.risk.sri], reason: Q.risk.reason }));
@@ -604,7 +616,7 @@ function qtBuildPack(Q) {
     add('<p>' + escHtml(T.packFundsFactsheets) + '</p>', { cls: 'kwn' });
     fundRows.forEach(function(fr, fi) {
       var f = fr.fund, info = qtFundInfo(f.id) || {}, cat = FUND_CATEGORY_MAP[fr.cat], lv = qtGteeLevel(f.id);
-      var facts = [f.isin ? 'ISIN ' + escHtml(f.isin) : '', 'Risk rating ' + Math.round(f.esma) + ' of 7', 'Fund charge ' + pct(fr.fmc),
+      var facts = [f.isin ? 'ISIN ' + escHtml(f.isin) : '', 'Risk rating ' + Math.round(f.esma) + ' of 7', 'FMC ' + pct(fr.fmc),
                    info.sfdr ? 'SFDR Article ' + info.sfdr : '', fr.gmab ? '<span class="g">Annual Guarantee' + (lv ? ' ' + lv : '') + '</span>' : ''].filter(Boolean);
       add('<div class="fcard"><div class="fch"><b>' + escHtml(f.name) + '</b><span>' + escHtml(info.category || (cat ? cat.label : '')) +
           ' &middot; ' + (+(fr.weight * 100).toFixed(1)) + '% of your plan</span></div>' +
@@ -682,7 +694,7 @@ function qtBuildPack(Q) {
       var ibStart = r.inputs.incomeType !== 'none' ? qtIncomeStartNote(r, r.p) : '';
       p(qtIbIncomeSentence(r) + (ibStart ? '*' : ''));
       if (ibStart) p(ibStart, 'tiny');
-      p(qtFill(T.ibTaxNote, { rate: pct(r.taxRate), ptype: ibPolicyholderInfo(r.policyholderType).phrase }));
+      p(r.policyholderType === 'exempt' ? T.ibTaxNoteExempt : qtFill(T.ibTaxNote, { rate: pct(r.taxRate), ptype: ibPolicyholderInfo(r.policyholderType).phrase }));
       p(T.ibDepletionWarning);
       if (r.hasSurrender) p(T.ibSurrenderNote);
     }
@@ -694,7 +706,8 @@ function qtBuildPack(Q) {
     pageTitle(T.sections.charges, T.packLeads.charges);
     // Annual charges per fund (policy charge or AMC, fund charge, guarantee charge), weighted total underneath
     var qtAnnualCharges = function() {
-      var ct = '<table class="dt num split"><thead><tr><th class="l">Fund</th><th>Allocation</th><th>' + (isPrsa ? 'AMC' : 'Policy charge') + ' (incl. trail commission)</th><th>Fund charge</th><th>Guarantee charge</th><th>Total annual charge</th></tr></thead><tbody>';
+      p(T.annualChargesNote, 'small');
+      var ct = '<table class="dt num split ctr"><thead><tr><th class="l">Fund</th><th>Allocation</th><th>' + (isPrsa ? 'Annual Management Charge (AMC), incl. trail commission' : 'Policy Charge (incl. trail commission)') + '</th><th>Fund Management Charge (FMC)</th><th>Guarantee Charge</th><th>Total Annual Charge</th></tr></thead><tbody>';
       var bAdmin = 0, bFmc = 0, bG = 0;
       fundRows.forEach(function(fr) {
         ct += '<tr><td class="l">' + escHtml(fr.fund.name) + '</td><td>' + (fr.weight * 100).toFixed(1) + '%</td><td>' + pct(fr.admin) + '</td><td>' + pct(fr.fmc) + '</td><td>' + (fr.gtee > 0 ? pct(fr.gtee) : '&ndash;') + '</td><td>' + pct(fr.total) + '</td></tr>';
@@ -703,6 +716,7 @@ function qtBuildPack(Q) {
       ct += '<tr class="tot"><td class="l">Your policy (starting allocation)</td><td>100%</td><td>' + pct(bAdmin) + '</td><td>' + pct(bFmc) + '</td><td>' + (bG > 0 ? pct(bG) : '&ndash;') + '</td><td>' + pct(bAdmin + bFmc + bG) + '</td></tr>';
       add(ct + '</tbody></table>', { cls: 'split' });
       p(isPrsa && r.isGlidepath ? T.fundChargeMixNoteGlide : T.fundChargeMixNote, 'small');
+      if (bG > 0) p(qtGteeNoteFor(fundRows), 'small');   // the guaranteed fund's own rate vs the whole-policy figure
       // Plain-English definitions of each annual charge
       add('<div class="defs">' + T.chargeDefs.map(function(d) {
         return '<div><b>' + escHtml(d[0]) + '</b><span>' + escHtml(d[1]) + '</span></div>';
@@ -718,7 +732,8 @@ function qtBuildPack(Q) {
         r.ofvRaw > 0 ? ['Transfer value', fEUR(r.ofvRaw), 0, CR.ofv] : null
       ].filter(Boolean);
       add('<h3 class="kwn">Contribution charges</h3>');
-      add('<table class="dt num split"><thead><tr><th class="l">Contribution</th><th>Amount</th><th class="em">Contribution charge</th><th class="l">When a charge applies</th></tr></thead><tbody>' +
+      p(T.contribChargesNote, 'small');
+      add('<table class="dt num split ctr"><thead><tr><th class="l">Contribution</th><th>Amount</th><th class="em">Contribution Charge</th><th class="l">When a charge applies</th></tr></thead><tbody>' +
         ccRows.map(function(c) {
           return '<tr><td class="l">' + c[0] + '</td><td>' + c[1] + '</td><td class="em"><b>' + (c[2] > 0 ? pct(c[2]) : 'None') + '</b></td><td class="l">' + escHtml(c[3]) + '</td></tr>';
         }).join('') + '</tbody></table>', { cls: 'split' });
@@ -732,9 +747,10 @@ function qtBuildPack(Q) {
       // Contribution charge only where the agreed commission is above the base rate, plus any additional allocation
       var al = qtAllocation(r);
       add('<h3 class="kwn">Contribution charges</h3>');
+      p(T.contribChargesNote, 'small');
       add('<div class="pair">' +
-        '<div class="fbr"><span>Contribution charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
-        '<div class="fbr"><span>Transfer charge</span><b>Not applicable</b></div></div>');
+        '<div class="fbr"><span>Contribution Charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
+        '<div class="fbr"><span>Transfer Charge</span><b>Not applicable</b></div></div>');
       if (al.sentences.length) p(al.sentences.join(' '));
       add('<h3 class="kwn">Annual charges</h3>');
       qtAnnualCharges();
@@ -744,7 +760,7 @@ function qtBuildPack(Q) {
         var sv = r.cc.surrender, et = '<table class="num"><thead><tr><th class="l">Policy year</th>';
         var last = 0; sv.forEach(function(x, i){ if (x > 0) last = i; });
         for (var yi = 0; yi <= last + 1 && yi < sv.length; yi++) et += '<th>' + (yi === last + 1 ? (yi + 1) + '+' : yi + 1) + '</th>';
-        et += '</tr></thead><tbody><tr><td class="l">Exit charge</td>';
+        et += '</tr></thead><tbody><tr><td class="l">Exit Charge</td>';
         for (var yj = 0; yj <= last + 1 && yj < sv.length; yj++) et += '<td>' + pct(sv[yj]) + '</td>';
         add(et + '</tr></tbody></table>');
       } else p(T.arfNoExitCharges);
@@ -755,9 +771,10 @@ function qtBuildPack(Q) {
       // Contribution charge only where the agreed commission is above the base rate, plus any additional allocation
       var al = qtAllocation(r);
       add('<h3 class="kwn">Contribution charges</h3>');
+      p(T.contribChargesNote, 'small');
       add('<div class="pair">' +
-        '<div class="fbr"><span>Contribution charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
-        '<div class="fbr"><span>Transfer charge</span><b>Not applicable</b></div></div>');
+        '<div class="fbr"><span>Contribution Charge</span><b>' + (al.charge > 0 ? pct(al.charge) + ' of single contribution' : 'None') + '</b></div>' +
+        '<div class="fbr"><span>Transfer Charge</span><b>Not applicable</b></div></div>');
       if (al.sentences.length) p(al.sentences.join(' '));
       add('<h3 class="kwn">Government levy</h3>');
       p(qtFill(T.ibGovtLevyNote, { levy: pct(IB_GOVT_LEVY) }));
@@ -769,12 +786,12 @@ function qtBuildPack(Q) {
         var sv2 = r.cc.surrender, et2 = '<table class="num"><thead><tr><th class="l">Policy year</th>';
         var last2 = 0; sv2.forEach(function(x, i){ if (x > 0) last2 = i; });
         for (var yi2 = 0; yi2 <= last2 + 1 && yi2 < sv2.length; yi2++) et2 += '<th>' + (yi2 === last2 + 1 ? (yi2 + 1) + '+' : yi2 + 1) + '</th>';
-        et2 += '</tr></thead><tbody><tr><td class="l">Exit charge</td>';
+        et2 += '</tr></thead><tbody><tr><td class="l">Exit Charge</td>';
         for (var yj2 = 0; yj2 <= last2 + 1 && yj2 < sv2.length; yj2++) et2 += '<td>' + pct(sv2[yj2]) + '</td>';
         add(et2 + '</tr></tbody></table>');
       } else p(T.ibNoExitCharges);
       add('<h3 class="kwn">Exit tax</h3>');
-      p(qtFill(T.ibExitTaxNote, { rate: pct(r.taxRate), ptype: ibPolicyholderInfo(r.policyholderType).phrase }));
+      p(r.policyholderType === 'exempt' ? T.ibExitTaxNoteExempt : qtFill(T.ibExitTaxNote, { rate: pct(r.taxRate), ptype: ibPolicyholderInfo(r.policyholderType).phrase }));
       if (QT_SHOW_EFFECT_OF_CHARGES) add('<h3 class="kwn">Effect of charges</h3>');
       if (QT_SHOW_EFFECT_OF_CHARGES) p(qtFill(T.ibRiyCharges, { rate: pct(r.rate), netRate: pct(r.p.netRate) }) + ' ' + qtRiyWhy('ib', r));
     }
@@ -872,7 +889,7 @@ function qtBuildPack(Q) {
     pageTitle(T.sections.glossary, T.packLeads.glossary);
     var gl = T.glossary.filter(function(g) {
       var only = T.glossaryOnly[g[0]];
-      return !only || only === Q.product;
+      return !only || only.indexOf(Q.product) >= 0;
     });
     var gt = '<table class="gloss two split"><tbody>';
     for (var gi = 0; gi < gl.length; gi += 2) {
@@ -939,8 +956,9 @@ function qtBuildPack(Q) {
 
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' + escHtml(Q.docTitle || (Q.productName + ' – Quotation – ' + clientName)) + '</title>' +
     '<style>' + qtPackCss() + (Q.embed ? qtEmbedCss() : '') + '</style></head><body class="p-' + escHtml(Q.product) + '">' +
-    (Q.embed ? '' : '<div class="topbar"><span>' + escHtml(Q.productName) + ' &ndash; Quotation &ndash; ' + escHtml(clientName) + '</span><button onclick="window.print()">Print / Save as PDF</button>' +
-      (Q.libBase ? '<button onclick="this.disabled=true;window.opener&&window.opener.savePackPdf&&window.opener.savePackPdf(window)">Save PDF with attached documents</button>' : '') + '</div>') +
+    (Q.embed ? '' : '<div class="topbar"><span>' + escHtml(Q.productName) + ' &ndash; Quotation &ndash; ' + escHtml(clientName) + '</span><span class="tbb"><button onclick="if(window.opener&&!window.opener.closed)window.opener.focus();window.close()">&larr; Back to quotation tool</button>' +
+      '<button onclick="window.print()">Print / Save as PDF</button>' +
+      (Q.libBase ? '<button onclick="this.disabled=true;window.opener&&window.opener.savePackPdf&&window.opener.savePackPdf(window)">Save PDF with attached documents</button>' : '') + '</span></div>') +
     '<template id="hdr-agl">' + hdrAgl + '</template><template id="hdr-broker">' + hdrBroker + '</template>' +
     '<template id="foot-agl">' + footAgl + '</template><template id="foot-broker">' + footBroker + '</template>' +
     '<div id="src">' + src + '</div><div id="pages"></div>' + qtAttachedPreview(Q) +
@@ -1041,6 +1059,7 @@ function qtPackCss() {
     'body { background: #dfe3e8; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
     '#src { position: absolute; left: -10000px; top: 0; width: 178mm; }',
     '.topbar { position: sticky; top: 0; z-index: 2; background: #003680; color: #fff; padding: 10px 20px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }',
+    '.topbar .tbb { display: flex; gap: 8px; }',
     '.topbar button { background: #fff; color: #003680; border: none; padding: 7px 18px; border-radius: 6px; font: inherit; font-weight: 700; cursor: pointer; }',
     '.page { width: 210mm; height: 297mm; background: #fff; margin: 8mm auto; position: relative; overflow: hidden; page-break-after: always; break-after: page; }',
     '.page:last-child { page-break-after: auto; break-after: auto; }',
@@ -1150,6 +1169,9 @@ function qtPackCss() {
     'table.dt tbody td.em { color: #003680; }',
     'table.dt tbody tr.tot td, table.dt tbody tr.mat td { background: #F4F7FA; font-weight: 700; color: #003680; border-bottom: none; }',
     'table.dt .g { color: #0B7A3E; font-weight: 700; }',
+    'table.dt.ctr thead th:not(.l), table.dt.ctr tbody td:not(.l) { text-align: center; }',
+    // Text columns after the first (e.g. "When a charge applies") get a gap so they don't run into the centred column before them
+    'table.dt.ctr thead th.l:not(:first-child), table.dt.ctr tbody td.l:not(:first-child) { padding-left: 4mm; }',
     // Definition lists (charge definitions, important information)
     '.defs { display: flex; flex-direction: column; gap: 3mm; }',
     '.defs.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; }',
@@ -1174,6 +1196,9 @@ function qtPackCss() {
     'table.gloss.two td { width: 50%; vertical-align: top; padding: 0 5mm 3.5mm 0; border: none; }',
     'table.gloss.two td b { display: block; color: #003680; font-size: 9pt; }',
     'table.gloss.two td span { display: block; font-size: 8.6pt; line-height: 1.5; }',
+    // the one-column rule above colours the whole first cell navy; in two columns only the term is navy
+    'table.gloss.two td:first-child { width: 50%; color: inherit; }',
+    'table.gloss.two td span { color: #1E2B3B; }',
     '.tiny { font-size: 7.6pt; line-height: 1.55; color: #5E6B78; }',
     // Footer brand line
     '.pfoot .fbrand { font-weight: 700; letter-spacing: 0.08em; color: #003680; white-space: nowrap; }',

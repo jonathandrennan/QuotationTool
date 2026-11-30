@@ -57,7 +57,7 @@ function qtSupportingDocs(o) {
   var seen = {}, ids = [];
   (o.fundIds || []).forEach(function(raw) { var id = qtDocFundId(raw); if (!seen[id]) { seen[id] = 1; ids.push(id); } });
   var kids = [], factsheets = [], product = [];
-  if (QT_DOCS.brochures[o.product]) product.push({ key: 'brochure_' + o.product, kind: 'brochure', title: 'Product brochure', path: QT_DOCS.dir + 'Brochures/' + encodeURIComponent(QT_DOCS.brochures[o.product]) });
+  if (QT_DOCS.brochures[o.product]) product.push({ key: 'brochure_' + o.product, kind: 'brochure', title: 'Customer brochure', path: QT_DOCS.dir + 'Brochures/' + encodeURIComponent(QT_DOCS.brochures[o.product]) });
   if (QT_DOCS.kidProducts.indexOf(o.product) >= 0) {
     var kinds = [];
     if (o.single) kinds.push('single');

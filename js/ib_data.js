@@ -20,7 +20,7 @@ var IB_TAX_RATES = { individual: 0.38, corporate: 0.25, exempt: 0 };
 var IB_POLICYHOLDER_TYPES = [
   { id: 'individual', label: 'Individual',              phrase: 'an individual' },
   { id: 'corporate',  label: 'Corporate',               phrase: 'a corporate' },
-  { id: 'exempt',     label: 'Corporate (tax exempt)',  phrase: 'a tax-exempt corporate' }
+  { id: 'exempt',     label: 'Corporate (Tax Exempt)',  phrase: 'a Tax Exempt corporate' }
 ];
 function ibPolicyholderInfo(type) {
   return IB_POLICYHOLDER_TYPES.filter(function(t) { return t.id === type; })[0] || IB_POLICYHOLDER_TYPES[0];
