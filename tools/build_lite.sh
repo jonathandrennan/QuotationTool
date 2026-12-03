@@ -12,8 +12,8 @@ set -euo pipefail
 SRC=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 REF=${1:-HEAD}
 OUT=${2:-"$SRC/../QuotationTool-lite"}
-# Not needed at runtime: the standalone risk profiler page, risk-data build inputs/scripts, and this tooling
-EXCLUDE=(risk_profiler.html js/RISK_PROFILER.md data tools .gitignore)
+# Not needed at runtime: the standalone risk profiler and portfolio builder pages, risk-data build inputs/scripts, and this tooling
+EXCLUDE=(risk_profiler.html portfolio_builder.html js/RISK_PROFILER.md data tools .gitignore)
 
 COMMIT=$(git -C "$SRC" rev-parse --verify "$REF^{commit}")
 mkdir -p "$OUT"

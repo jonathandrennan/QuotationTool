@@ -27,7 +27,7 @@ function ibPolicyholderInfo(type) {
 }
 
 // Tiered bonus commission on large single contributions (IB workbook "Tiered Bonus Commission",
-// Parameters C112:D114). Extra initial commission paid by Allianz to the adviser on top of the standard
+// Parameters C112:D114). Extra initial commission paid by Allianz to the advisor on top of the standard
 // rate. Like the special deal, it can only be taken as commission: it never changes the allocation.
 // The rate for the highest tier reached applies to the whole single contribution: from €100,000 +0.5%,
 // from €500,000 +1%. Stacks with the special deal. Matches workbook v0.13 (Projections C66);
@@ -54,7 +54,7 @@ var IB_MAX_AGE = 80; // exclusive — "maximum age at entry is 79, defined as 80
 
 // ── Product codes ───────────────────────────────────────────────────────────────
 // admin:        annual admin/policy charge
-// spUp:         SP upfront commission rate (paid to adviser; funded by the company, recouped via ongoing charge)
+// spUp:         SP upfront commission rate (paid to advisor; funded by the company, recouped via ongoing charge)
 // ongoing:      fund-based ongoing (trail) commission rate pa
 // surrender:    exit-charge rates by policy year [yr1..yr8], applied to the SP-sourced fund value
 // rpUp:         RP upfront commission rate (K/L/M codes only; 0 elsewhere — RP not available on other codes)
@@ -118,12 +118,12 @@ var IB_CODES = {
 };
 
 // ── SP initial commission limits ────────────────────────────────────────────────
-// How far the adviser may move the single-contribution initial commission on each code: [min, max].
+// How far the advisor may move the single-contribution initial commission on each code: [min, max].
 // From the "SP Init Comm Range" column of the product spec appendix. Moving commission away from the
 // standard rate moves the allocation the other way (see ibSpAllocationRate). A special deal and the tiered
 // bonus are added on top of both ends (see ibSpCommLimits in engine_ib.js).
 var IB_SPECIAL_DEAL = 0.01;   // a special deal is either off or exactly this much extra initial commission
-var IB_COMM_STEP = 0.0025;    // the adviser's +/- buttons move the initial commission by this much
+var IB_COMM_STEP = 0.0025;    // the advisor's +/- buttons move the initial commission by this much
 var IB_SP_COMM_RANGE = {
   'A1': [0, 0.04],
 

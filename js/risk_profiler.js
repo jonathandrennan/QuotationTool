@@ -180,7 +180,7 @@
     return res;
   }
 
-  // ─── Checks and flags (shown to the adviser, recorded; they never block) ─────────────
+  // ─── Checks and flags (shown to the advisor, recorded; they never block) ─────────────
   function flags(r) {
     var F = CFG.flags, out = [];
     function add(id, vals) { out.push({ id: id, title: F.text[id].title, text: fill(F.text[id].text, vals) }); }
@@ -228,7 +228,7 @@
     var q = question(qid), o = q && answers ? option(q, answers[qid]) : null;
     return o && o.phrase ? o.phrase : '';
   }
-  // opts: { suggestedSri, chosenSri, overrideReason } to add the adviser's lower or higher rating
+  // opts: { suggestedSri, chosenSri, overrideReason } to add the advisor's lower or higher rating
   function narrative(answers, ctx, result, opts) {
     answers = answers || {}; opts = opts || {};
     var T = CFG.text;

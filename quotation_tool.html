@@ -5,869 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allianz Global Life – Quotation Tool</title>
 <link rel="stylesheet" href="https://elements.cdn.allianz.com/master/dist/a1-elements/a1-elements.css">
-<style>
-:root {
-  --ink:#0E1E33; --body:#3A4756; --muted:#5E6B78; --faint:#8A96A3;
-  --navy:#003781; --navy-d:#002A63; --teal:#0377A8; --tint:#EEF4FA; --sel:#F6FAFE;
-  --bg:#F4F7FA; --hdr:#F7FAFC; --line:#E2E8EF; --inp:#D5DDE6; --div:#EEF2F6; --off:#C9D3DE;
-  --grn:#0B7A3E; --grn-bg:#E6F2EA; --grn-bg2:#E6F4EC;
-  --amb:#A3540B; --amb-ink:#8A4708; --amb-bg:#FDF4E7; --amb-ring:#E8A33D;
-  --red:#C8103E; --red-bg:#FFF6F8;
-  --focus:0 0 0 1px var(--teal), 0 0 0 5px rgba(3,119,168,.12);
-}
-* { box-sizing:border-box; }
-html { background:var(--bg); }
-body { margin:0; display:flex; min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Allianz Neo', Arial, Helvetica, sans-serif; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums; }
-button { font-family:inherit; }
-[hidden] { display:none !important; }
-:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
-h1, h2, h3, h4 { margin:0; }
-
-/* ─── Left rail ─────────────────────────────────────────────────────────────── */
-.rail { flex:0 0 272px; width:272px; position:sticky; top:0; height:100vh; overflow-y:auto; display:flex; flex-direction:column; background:#fff; border-right:1px solid var(--line); z-index:6; }
-.rail-top { padding:26px 24px 22px; border-bottom:1px solid #EDF1F5; }
-.rail-top img { display:block; height:24px; }
-.rail-ttl { margin-top:14px; font-size:15px; font-weight:700; color:var(--navy); }
-.rail-steps { display:flex; flex-direction:column; gap:2px; padding:18px 14px; }
-.rs { display:flex; align-items:center; gap:12px; width:100%; padding:10px; border:none; border-radius:8px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-.rs:disabled { cursor:default; }
-.rs:not(:disabled):not(.on):hover { background:var(--hdr); }
-.rs.on { background:var(--tint); }
-.rs .dot { flex:none; display:flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1.5px var(--inp); color:var(--faint); font-size:12px; font-weight:700; }
-.rs.done .dot { background:var(--grn-bg); box-shadow:none; color:var(--grn); }
-.rs.on .dot { background:var(--navy); box-shadow:none; color:#fff; }
-.rs .tx { display:flex; flex-direction:column; min-width:0; }
-.rs .lb { font-size:14px; font-weight:600; color:var(--faint); }
-.rs.done .lb { color:var(--ink); }
-.rs.on .lb { font-weight:700; color:var(--navy); }
-.rs .cap { overflow:hidden; font-size:12px; color:var(--muted); white-space:nowrap; text-overflow:ellipsis; }
-.rail-foot { margin-top:auto; padding:20px 24px 24px; border-top:1px solid var(--line); font-size:12px; line-height:1.5; color:var(--muted); }
-.rail-links { display:flex; gap:14px; margin-top:8px; }
-.rail-msg { margin-top:6px; color:var(--body); }
-.rail-msg:empty { display:none; }
-.lnk { padding:0; border:none; background:none; color:var(--teal); font:inherit; font-weight:600; cursor:pointer; }
-.lnk:hover { color:var(--navy); text-decoration:underline; }
-
-/* ─── Main column ───────────────────────────────────────────────────────────── */
-.main { flex:1; min-width:0; display:flex; flex-direction:column; }
-.content { flex:1; padding:48px 64px 56px; }
-.wrap { max-width:1180px; container-type:inline-size; container-name:app; }
-.step { display:none; }
-.step.active { display:flex; flex-direction:column; gap:32px; }
-.ph { display:flex; flex-direction:column; gap:8px; }
-.eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--teal); }
-h1 { font-size:32px; line-height:1.15; font-weight:700; letter-spacing:-.01em; color:var(--navy); }
-h1:focus { outline:none; }
-.lead { max-width:640px; margin:0; font-size:15px; line-height:1.55; color:var(--muted); }
-.back-link { align-self:flex-start; padding:0; border:none; background:none; color:var(--teal); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-.back-link:hover { color:var(--navy); }
-.crumbs { display:flex; align-items:center; gap:10px; }
-.crumb-sep { color:var(--faint); font-size:13px; }
-.sec-cap { margin-bottom:12px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.stack { display:flex; flex-direction:column; gap:20px; min-width:0; }
-.cols { display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:32px; align-items:start; }
-.cols.c300 { grid-template-columns:minmax(0, 1fr) 300px; }
-.cols.c340 { grid-template-columns:minmax(0, 1fr) 340px; gap:28px; }
-.cols.c360 { grid-template-columns:minmax(0, 1fr) 360px; gap:28px; }
-.sticky { position:sticky; top:40px; }
-.stick-wrap { align-self:stretch; }   /* grid cell spans the row, so the sticky panel inside can travel */
-
-/* ─── Sticky footer ─────────────────────────────────────────────────────────── */
-.foot { position:sticky; bottom:0; z-index:5; display:flex; align-items:center; gap:16px; padding:16px 64px; border-top:1px solid var(--line); background:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
-.foot .msg { margin-left:auto; font-size:13px; color:var(--muted); text-align:right; }
-.foot .msg.err { color:var(--red); }
-
-/* ─── Buttons ───────────────────────────────────────────────────────────────── */
-.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0 20px; border:1px solid var(--inp); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:15px; font-weight:600; white-space:nowrap; cursor:pointer; }
-.btn:hover { border-color:#B6C3D1; }
-.btn.pri { padding:0 22px; border-color:var(--navy); background:var(--navy); color:#fff; }
-.btn.pri:hover { border-color:var(--navy-d); background:var(--navy-d); }
-.btn:disabled { opacity:.4; cursor:not-allowed; }
-.btn.sm { height:34px; padding:0 14px; font-size:13px; }
-.btn.lg { height:48px; font-weight:700; }
-.btn.block { width:100%; }
-
-/* ─── Cards and form sections ───────────────────────────────────────────────── */
-.card { padding:28px; border:1px solid var(--line); border-radius:12px; background:#fff; }
-.card.side { padding:22px 24px; }
-.card.flush { padding:0; overflow:hidden; }
-.card-t { font-size:16px; font-weight:700; color:var(--ink); }
-.card-sub { margin:4px 0 0; font-size:13px; color:var(--muted); }
-.fsec { display:grid; grid-template-columns:200px minmax(0, 1fr); gap:28px; }
-.fsec-h h2 { margin-bottom:6px; font-size:16px; font-weight:700; }
-.fsec-h p { margin:0; font-size:13px; line-height:1.5; color:var(--muted); }
-.lite-card { margin-bottom:20px; }
-.lite-row { display:flex; align-items:center; justify-content:space-between; gap:28px; }
-.lite-row h2 { margin:0 0 6px; font-size:16px; font-weight:700; }
-.lite-row p { margin:0; font-size:13px; line-height:1.5; color:var(--muted); max-width:640px; }
-#step-1.lite-on .cols { display:none; }
-.fields { display:grid; grid-template-columns:repeat(var(--cols, 1), minmax(0, 1fr)); gap:18px 16px; align-items:start; }
-.span2 { grid-column:span 2; }
-.spanall { grid-column:1 / -1; }
-.rowstart { grid-column-start:1; }
-
-/* ─── Inputs ────────────────────────────────────────────────────────────────── */
-label.f { display:block; margin-bottom:6px; font-size:13px; font-weight:600; color:var(--ink); }
-label.f .opt { font-weight:400; color:var(--muted); }
-input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], input[type=search], select, textarea {
-  width:100%; height:44px; padding:0 14px; border:1px solid var(--inp); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:15px; }
-textarea { height:auto; padding:10px 14px; line-height:1.5; resize:vertical; }
-select { -webkit-appearance:none; appearance:none; padding-right:38px; cursor:pointer;
-  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%235E6B78'/%3E%3C/svg%3E") no-repeat right 14px center; }
-input:focus, select:focus, textarea:focus { outline:none; border-color:var(--teal); box-shadow:var(--focus); }
-input[readonly] { background:var(--bg); border-color:var(--bg); font-weight:600; }
-input::placeholder, textarea::placeholder { color:var(--faint); }
-.invalid { border-color:var(--red) !important; background:var(--red-bg) !important; }
-.hint { margin-top:6px; font-size:12px; line-height:1.45; color:var(--muted); }
-.hint:empty { display:none; }
-.affix { position:relative; }
-.affix .pre, .affix .suf { position:absolute; top:0; display:flex; align-items:center; height:44px; color:var(--muted); font-size:15px; pointer-events:none; }
-.affix .pre { left:14px; }
-.affix .suf { right:14px; font-size:13px; }
-.affix.has-pre input { padding-left:32px; }
-.affix.has-suf input { padding-right:44px; }
-.affix.has-suf.long input { padding-right:96px; }
-.check { display:flex; align-items:flex-start; gap:14px; font-size:15px; line-height:1.55; color:var(--ink); cursor:pointer; }
-.check input { flex:none; width:20px; height:20px; margin:3px 0 0; accent-color:var(--navy); cursor:pointer; }
-
-/* Segmented control */
-.seg { display:inline-flex; gap:3px; height:44px; padding:3px; border:1px solid var(--inp); border-radius:8px; background:#fff; }
-.seg.full { display:flex; width:100%; }
-.seg button { flex:1; padding:0 18px; border:none; border-radius:6px; background:none; color:var(--body); font:inherit; font-size:14px; font-weight:500; white-space:nowrap; cursor:pointer; }
-.seg button:hover:not(.on) { background:var(--hdr); }
-.seg button.on { background:var(--navy); color:#fff; font-weight:600; }
-
-/* Stepper (retirement age) */
-.stp { display:grid; grid-template-columns:44px minmax(0, 1fr) 44px; height:44px; border:1px solid var(--inp); border-radius:8px; background:#fff; overflow:hidden; }
-.stp:focus-within { border-color:var(--teal); box-shadow:var(--focus); }
-.stp button { border:none; background:#fff; color:var(--navy); font-size:18px; cursor:pointer; }
-.stp button:hover { background:var(--hdr); }
-.stp button:first-child { border-right:1px solid var(--inp); }
-.stp button:last-child { border-left:1px solid var(--inp); }
-.stp input { height:42px; border:none; border-radius:0; text-align:center; font-weight:700; -moz-appearance:textfield; }
-.stp input:focus { box-shadow:none; }
-.stp input::-webkit-inner-spin-button, .stp input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
-
-/* Selectable (radio) card */
-.rcards { display:grid; grid-template-columns:repeat(var(--n, 3), minmax(0, 1fr)); gap:16px; }
-.rcard { position:relative; display:flex; flex-direction:column; gap:6px; padding:20px 22px; border:none; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 1px var(--line); color:inherit; font:inherit; text-align:left; cursor:pointer; transition:box-shadow .15s; }
-.rcard:hover { box-shadow:inset 0 0 0 1px #BFCBD8; }
-.rcard.on { box-shadow:inset 0 0 0 2px var(--navy), 0 6px 20px rgba(0,55,129,.10); }
-.rcard .t { font-size:18px; font-weight:700; color:var(--ink); }
-.rcard.on .t { color:var(--navy); }
-.rcard .d { font-size:13px; line-height:1.5; color:var(--muted); }
-.rcard .tick { position:absolute; top:16px; right:16px; display:none; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--navy); color:#fff; font-size:12px; font-weight:700; }
-.rcard.on .tick { display:flex; }
-.rcard.radio { flex-direction:row; align-items:flex-start; gap:12px; padding:16px 18px; }
-.rcard.radio .t { font-size:15px; }
-.radio-dot { flex:none; width:20px; height:20px; margin-top:1px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1.5px #A9B6C4; transition:box-shadow .15s; }
-.on > .radio-dot, .on .strat-main > .radio-dot { box-shadow:inset 0 0 0 6px var(--navy); }
-
-/* Toggle switch */
-.tgl { display:inline-flex; flex:none; cursor:pointer; }
-.tgl input { -webkit-appearance:none; appearance:none; position:relative; flex:none; width:40px; height:24px; margin:0; border-radius:12px; background:var(--off); cursor:pointer; transition:background-color .2s; }
-.tgl input::after { content:''; position:absolute; top:4px; left:4px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .2s; }
-.tgl input:checked { background:var(--navy); }
-.tgl.grn input:checked { background:var(--grn); }
-.tgl input:checked::after { transform:translateX(16px); }
-.tgl input:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
-
-/* Badges, pills and tags */
-.sri-b { display:inline-flex; align-items:center; justify-content:center; width:28px; height:24px; border-radius:5px; color:#fff; font-size:12px; font-weight:700; }
-.sfdr { display:inline-block; padding:2px 7px; border-radius:4px; font-size:11px; font-weight:700; white-space:nowrap; }
-.sfdr.a8 { background:var(--grn-bg); color:var(--grn); }
-.sfdr.a6 { background:#F0F2F4; color:var(--muted); }
-.sfdr.none { color:var(--faint); }
-.pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap; }
-.pill.req { background:#EEF2F6; color:var(--muted); }
-.pill.soon { background:#fff; box-shadow:inset 0 0 0 1px var(--inp); color:var(--faint); }
-.ovr { font-weight:600; color:var(--amb); }
-
-/* Tables */
-.tbl { width:100%; border-collapse:collapse; font-size:14px; }
-.tbl th { padding:10px 24px; background:var(--hdr); border-bottom:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:700; text-align:right; white-space:nowrap; }
-.tbl td { padding:12px 24px; border-bottom:1px solid var(--div); text-align:right; }
-.tbl th.l, .tbl td.l { text-align:left; }
-.tbl tbody tr:last-child td { border-bottom:none; }
-.tbl tr.tot td { background:var(--tint); color:var(--navy); font-weight:700; }
-.tbl td.em { color:var(--navy); font-weight:700; }
-.tbl th.em { color:var(--navy); }
-
-/* Alerts */
-.alert { padding:12px 16px; border-radius:10px; font-size:14px; line-height:1.5; }
-.alert.warn { background:var(--amb-bg); box-shadow:inset 0 0 0 1px #F3D3A2; color:var(--amb-ink); }
-.alert.err { background:var(--red-bg); box-shadow:inset 0 0 0 1px #F2B8C6; color:#8A0629; }
-.alert.info { background:var(--tint); color:var(--body); }
-.alert ul { margin:4px 0 0 18px; padding:0; }
-.alert .lnk { color:inherit; text-decoration:underline; }
-
-/* Sub-step indicator (Portfolio and Quotation pack) */
-.subs { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:6px; font-size:13px; }
-.subs .ss { display:inline-flex; align-items:center; gap:7px; padding:0; border:none; background:none; color:var(--faint); font:inherit; font-weight:600; }
-.subs button.ss { cursor:pointer; }
-.subs button.ss:hover { text-decoration:underline; }
-.subs .sd { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--off); font-size:11px; font-weight:700; }
-.subs .ss.on { color:var(--navy); font-weight:700; }
-.subs .ss.on .sd { background:var(--navy); box-shadow:none; color:#fff; }
-.subs .ss.done { color:var(--grn); }
-.subs .ss.done .sd { background:var(--grn-bg); box-shadow:none; color:var(--grn); }
-.subs .sep { width:28px; height:1px; background:var(--off); }
-
-/* Info button and popover */
-.info-btn { position:absolute; top:16px; right:16px; width:24px; height:24px; padding:0; border:1px solid var(--inp); border-radius:50%; background:#fff; color:var(--navy); font:italic 700 12px/22px Georgia, serif; text-align:center; cursor:pointer; }
-.info-btn:hover, .info-btn[aria-expanded="true"] { border-color:var(--navy); background:var(--navy); color:#fff; }
-.info-btn.inl { position:static; flex:none; width:22px; height:22px; line-height:20px; font-size:11px; }
-.fn-name { padding:0; border:none; border-radius:2px; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline dotted transparent; text-underline-offset:3px; cursor:pointer; transition:text-decoration-color .15s; }
-.fn-name:hover, .fn-name[aria-expanded="true"] { color:var(--navy); text-decoration-color:var(--teal); }
-.qt-pop { position:absolute; z-index:40; top:0; left:0; width:380px; max-width:calc(100vw - 16px); max-height:min(72vh, 600px); overflow:auto; padding:18px 20px; border-radius:12px; background:#fff; box-shadow:0 2px 6px rgba(14,30,51,.10), 0 14px 36px rgba(14,30,51,.18); color:var(--body); font-size:13px;
-  opacity:0; visibility:hidden; transform:translateY(-6px); transition:opacity .16s ease, transform .16s ease, visibility 0s linear .16s; }
-.qt-pop.open { opacity:1; visibility:visible; transform:none; transition:opacity .16s ease, transform .16s ease; }
-.qt-pop:focus { outline:none; }
-.qt-pop .pp-h { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
-.qt-pop h4 { font-size:15px; line-height:1.3; color:var(--navy); }
-.qt-pop .pp-sub { margin-top:2px; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--teal); }
-.qt-pop p { margin:10px 0 12px; line-height:1.5; }
-.qt-pop table { width:100%; border-collapse:collapse; font-size:12px; }
-.qt-pop th { padding:6px 12px 6px 0; border-top:1px solid var(--div); color:var(--muted); font-weight:400; text-align:left; vertical-align:top; white-space:nowrap; }
-.qt-pop td { padding:6px 0; border-top:1px solid var(--div); color:var(--navy); font-weight:700; }
-.qt-pop td small { display:block; font-weight:400; color:var(--muted); }
-.qt-pop .opt { display:flex; justify-content:space-between; gap:10px; }
-.qt-pop .opt small { display:inline; }
-.qt-pop .pp-sec { margin-top:14px; }
-.qt-pop .pp-sec p { margin:2px 0 0; }
-.qt-pop .pp-sh { margin-bottom:4px; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--navy); }
-.qt-pop ul { margin:0; padding-left:18px; line-height:1.55; }
-.qt-pop ul.pp-levels { padding:0; list-style:none; }
-.qt-pop .pp-levels li { display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:baseline; padding:5px 0; border-top:1px solid var(--div); }
-.qt-pop .pp-levels b { color:var(--grn); }
-.qt-pop .pp-levels small { color:var(--muted); }
-
-/* Confirm dialog */
-.modal-bg { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(14,30,51,.35); }
-.modal { width:440px; max-width:100%; padding:24px; border-radius:12px; background:#fff; box-shadow:0 12px 40px rgba(0,0,0,.25); }
-.modal h3 { margin-bottom:8px; font-size:17px; color:var(--navy); }
-.modal p { margin:0 0 20px; font-size:14px; line-height:1.5; color:var(--body); }
-.modal .acts { display:flex; justify-content:flex-end; gap:10px; }
-
-/* ─── Step 1: adviser ───────────────────────────────────────────────────────── */
-.lh-wrap { position:sticky; top:48px; display:flex; flex-direction:column; gap:12px; }
-.lh-cap { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-.lh { padding:24px 22px 18px; border:1px solid var(--line); border-radius:10px; background:#fff; box-shadow:0 1px 2px rgba(14,30,51,.04), 0 12px 32px rgba(14,30,51,.06); color:var(--body); font-size:11px; line-height:1.5; }
-.lh-top { display:flex; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:2px solid var(--navy); }
-.lh-firm { font-size:13px; font-weight:700; color:var(--ink); }
-.lh-logo { display:block; max-width:150px; max-height:34px; object-fit:contain; }
-.logo-up { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-.logo-box { display:flex; align-items:center; justify-content:center; width:140px; height:52px; padding:6px; border:1px dashed var(--inp); border-radius:8px; background:#fff; color:var(--faint); font-size:12px; }
-.logo-box img { max-width:100%; max-height:100%; object-fit:contain; }
-.hint.err { color:var(--red); }
-.lh-addr { text-align:right; white-space:pre-line; }
-.lh-lines { padding:20px 0 22px; }
-.lh-lines i { display:block; height:5px; margin-bottom:7px; border-radius:3px; background:var(--div); }
-.lh-sig b { display:block; margin:18px 0 2px; font-size:12px; color:var(--ink); }
-.lh-reg { margin-top:20px; padding-top:12px; border-top:1px solid var(--div); font-size:10px; color:var(--muted); white-space:pre-line; }
-.lh .ph-t { color:var(--faint); font-weight:400; }
-
-/* ─── Step 2: product and client ────────────────────────────────────────────── */
-.client-grid { grid-template-columns:120px minmax(0, 1fr) minmax(0, 1fr); }
-.dobwrap { position:relative; }
-.cl-body { display:flex; flex-direction:column; gap:18px; min-width:0; }
-.cl-cap { display:block; margin-bottom:6px; font-size:13px; font-weight:600; color:var(--ink); }
-.cl-sub { grid-column:1 / -1; padding-top:4px; font-size:14px; font-weight:700; color:var(--navy); }
-.ptype-v { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin-top:16px; font-size:14px; }
-.ptype-v b { color:var(--navy); }
-.ptype-v span { color:var(--muted); }
-.exempt-row { display:flex; align-items:center; gap:8px; margin-top:14px; }
-.exempt-row .check { margin:0; }
-.dob-age { position:absolute; right:48px; bottom:0; display:flex; align-items:center; height:44px; color:var(--muted); font-size:13px; pointer-events:none; }
-.strip { display:flex; flex-wrap:wrap; gap:8px 36px; padding:14px 18px; border-radius:10px; background:var(--tint); color:var(--body); font-size:14px; }
-.strip:empty { display:none; }
-.strip b { color:var(--navy); }
-
-/* ─── Step 3: attitude to risk ──────────────────────────────────────────────── */
-/* Two shared rows (blocks, labels) so a label that wraps onto two lines can't push its block out of line */
-.sri-pick { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); grid-template-rows:auto auto; gap:10px 8px; }
-.sri-t { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:10px; padding:0; border:none; background:none; font:inherit; cursor:pointer; }
-.sri-t .blk { align-self:end; display:flex; align-items:center; justify-content:center; height:56px; border-radius:10px; color:#fff; font-size:22px; font-weight:700; transition:height .18s ease, font-size .18s ease; }
-.sri-t[data-n="4"] .blk { color:#2A2100; }
-.sri-t:hover .blk { filter:brightness(1.05); }
-.sri-t .lb { align-self:start; font-size:13px; color:var(--muted); text-align:center; text-wrap:balance; }
-.sri-t.on .blk { height:84px; font-size:34px; box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--navy); }
-.sri-t.on .lb { font-weight:700; color:var(--navy); }
-.sri-scale { display:flex; justify-content:space-between; margin-top:18px; font-size:12px; color:var(--muted); }
-.sri-t:disabled { cursor:default; opacity:.4; }
-.sri-t:disabled:hover .blk { filter:none; }
-.sri-h .card-t { display:flex; align-items:center; gap:8px; }
-.rp-method { --n:2; }
-.rp-sum { display:flex; align-items:center; gap:16px; margin-top:16px; padding:16px 18px; border-radius:10px; background:var(--bg); }
-.rp-sum .badge { flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:10px; background:#fff; box-shadow:inset 0 0 0 1px var(--inp); color:var(--muted); font-size:18px; font-weight:700; }
-.rp-sum .badge.sri { box-shadow:none; color:#fff; }
-.rp-sum .badge.sri[data-n="4"] { color:#2A2100; }
-.rp-sum .txt { flex:1; min-width:0; }
-.rp-sum .st { font-size:15px; font-weight:700; color:var(--navy); }
-.rp-sum .sub { margin-top:2px; font-size:13px; color:var(--muted); }
-.rp-sum .acts { display:flex; flex:none; gap:10px; }
-.rp-own { max-width:420px; margin-top:16px; }
-.sri-h { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:18px; }
-.sri-h .card-sub { margin:0; }
-/* Risk profiler dialog */
-.rpm-bg { position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(14,30,51,.45); animation:rpm-fade .18s ease; }
-.rpm { display:flex; flex-direction:column; width:1000px; max-width:100%; height:min(880px, 100%); border-radius:14px; background:#fff; box-shadow:0 24px 64px rgba(14,30,51,.28); overflow:hidden; animation:rpm-in .22s ease; }
-.rpm-h { display:flex; align-items:center; gap:16px; padding:16px 20px 16px 28px; border-bottom:1px solid var(--line); }
-.rpm-h img { height:20px; }
-.rpm-h .t { flex:1; min-width:0; padding-left:16px; border-left:1px solid var(--line); }
-.rpm-h h2 { margin:0; font-size:16px; font-weight:700; color:var(--navy); }
-.rpm-h p { margin:1px 0 0; font-size:13px; color:var(--muted); }
-.rpm-x { display:flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; border:none; border-radius:8px; background:none; color:var(--muted); font:inherit; font-size:24px; line-height:1; cursor:pointer; }
-.rpm-x:hover { background:var(--hdr); color:var(--ink); }
-.rpm-close { display:flex; align-items:center; gap:8px; height:38px; padding:0 14px; border:1px solid var(--inp); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-.rpm-close span { font-size:20px; line-height:1; color:var(--muted); }
-.rpm-close:hover { border-color:#B6C3D1; background:var(--hdr); }
-.rpm-b { flex:1; min-height:0; }
-#rpm.rpm-bg { padding:0; background:#fff; } #rpm .rpm { width:100%; height:100%; border-radius:0; box-shadow:none; }
-.rpm.info { width:860px; height:auto; max-height:100%; }
-.rpm.info .rpm-b { overflow-y:auto; padding:22px 28px 26px; font-size:14px; line-height:1.55; color:var(--body); }
-.rpm.info .rpm-b p { margin:0 0 12px; }
-.rs-tbl { width:100%; margin:6px 0 16px; border-collapse:collapse; font-size:13px; }
-.rs-tbl th { padding:8px 10px 8px 0; border-bottom:1px solid var(--line); font-size:12px; font-weight:700; color:var(--muted); text-align:left; vertical-align:bottom; }
-.rs-tbl td { padding:10px 10px 10px 0; border-bottom:1px solid var(--div); vertical-align:top; }
-.rs-tbl td.n { width:44px; }
-.rs-tbl td b { color:var(--ink); }
-.rs-tbl tr.cl td { background:var(--tint); }
-.rpm-b > div, .rpm .rp, .rpm .rp-shell { height:100%; }
-.rpm .rp-shell { display:flex; flex-direction:column; border:none; border-radius:0; }
-.rpm .rp-body { flex:1; min-height:0; overflow-y:auto; }
-@keyframes rpm-fade { from { opacity:0; } }
-@keyframes rpm-in { from { opacity:0; transform:translateY(8px) scale(.99); } }
-@media (prefers-reduced-motion: reduce) { .rpm-bg, .rpm { animation:none; } }
-.rp-apply { display:flex; flex-direction:column; gap:12px; margin-bottom:22px; }
-.rp-apply .alert { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; }
-.rp-apply b { color:var(--navy); }
-.rp-apply .alert.warn ul { margin:4px 0 0 18px; padding:0; }
-.rp-apply .alert.warn ul.plain { margin-left:0; list-style:none; } .rp-apply .alert.warn .sub { margin-top:2px; font-size:13px; }
-.rp-reason { max-width:640px; margin-top:20px; }
-.esg-row .seg button:disabled { cursor:default; opacity:.6; }
-.esg-row { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
-.esg-row .q { font-size:14px; font-weight:600; }
-.esg-row .seg { flex:none; width:156px; }
-
-/* ─── Step 4: plan details ──────────────────────────────────────────────────── */
-.codebox { display:flex; flex-wrap:wrap; gap:16px; margin-top:22px; }
-.codebox > div { width:160px; }
-.comm { margin-top:22px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-.comm-h { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; padding:12px 18px; border:none; background:var(--hdr); color:inherit; font:inherit; font-size:13px; text-align:left; cursor:pointer; }
-.comm-h:hover { background:#EFF4F9; }
-.comm-h .ct { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 12px; min-width:0; }
-.comm-h b { color:var(--navy); }
-.comm-h .ov { color:var(--body); }
-.comm-h .chev { flex:none; color:var(--navy); font-size:14px; transition:transform .2s; }
-.comm-h[aria-expanded="false"] .chev { transform:rotate(-90deg); }
-/* "Edit" on the right of the collapsed panel, so it is clear the commission can be changed */
-.comm-h .comm-act { flex:none; display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid var(--navy); border-radius:6px; background:#fff; color:var(--navy); font-weight:600; white-space:nowrap; }
-.comm-h:hover .comm-act { background:var(--navy); color:#fff; }
-.comm-h:hover .comm-act .chev { color:#fff; }
-.comm-b { border-top:1px solid var(--line); }
-.comm-note { padding:10px 18px 0; font-size:12px; color:var(--muted); }
-.comm-r { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 16px; align-items:center; padding:14px 18px; border-top:1px solid var(--div); }
-.comm-note + .comm-r { border-top:none; }
-.comm-r .l { font-size:14px; color:var(--ink); }
-.comm-r .s { grid-column:1; font-size:12px; color:var(--muted); }
-.comm-r .c { grid-row:1 / span 2; grid-column:2; }
-.comm-r .v { font-size:14px; font-weight:700; color:var(--navy); }
-.cstep { display:flex; align-items:center; gap:10px; }
-.cstep button { width:32px; height:32px; border:1px solid var(--inp); border-radius:6px; background:#fff; color:var(--navy); font-size:15px; cursor:pointer; }
-.cstep button:hover { border-color:var(--navy); }
-.cstep .v { min-width:56px; text-align:center; }
-.ctchips { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 22px; }
-.ctchip { display:inline-flex; align-items:center; gap:10px; height:40px; padding:0 18px 0 12px; border:1px solid var(--inp); border-radius:999px; background:#fff; color:var(--ink); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-.ctchip:hover:not(:disabled):not(.on) { border-color:var(--navy); }
-.ctchip .ck { display:flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--inp); color:transparent; font-size:11px; }
-.ctchip.on { border-color:var(--navy); background:var(--navy); color:#fff; }
-.ctchip.on .ck { background:#fff; box-shadow:none; color:var(--navy); }
-.ctchip:disabled { opacity:.45; cursor:not-allowed; }
-.ctchip small { font-weight:400; }
-.ctchips.invalid { background:none !important; }
-.ctchips.invalid .ctchip { border-color:var(--red); }
-.rcards.invalid { background:none !important; }
-.rcards.invalid .rcard { box-shadow:inset 0 0 0 1px var(--red); }
-.sumcard { position:sticky; top:40px; padding:26px 24px; border-radius:12px; background:var(--navy); color:#fff; }
-.sumcard .h { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#9DB8DE; }
-.sumcard .k { margin-top:18px; font-size:13px; color:#C9D8EE; }
-.sumcard .big { font-size:30px; font-weight:700; line-height:1.15; }
-.sumcard .ln { display:flex; justify-content:space-between; gap:12px; padding:5px 0; font-size:14px; color:#DCE6F4; }
-.sumcard .ln b { color:#fff; text-align:right; }
-.sumcard hr { margin:14px 0; border:none; border-top:1px solid rgba(255,255,255,.2); }
-
-/* ─── Step 5: portfolio ─────────────────────────────────────────────────────── */
-.pf-view { display:flex; flex-direction:column; gap:32px; transition:opacity .2s ease, transform .2s ease; }
-.pf-view.out-l { opacity:0; transform:translateX(-24px); }
-.pf-view.out-r { opacity:0; transform:translateX(24px); }
-.strat { position:relative; border-radius:12px; background:#fff; box-shadow:inset 0 0 0 1px var(--line); transition:box-shadow .15s; }
-.strat.on { box-shadow:inset 0 0 0 2px var(--navy), 0 6px 20px rgba(0,55,129,.10); }
-.strat-main { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:100%; height:100%; padding:20px 46px 20px 20px; border:none; border-radius:12px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-.strat .sl { font-size:16px; font-weight:700; line-height:1.3; color:var(--ink); }
-.strat.on .sl { color:var(--navy); }
-.strat .sm { font-size:13px; line-height:1.5; color:var(--body); }
-/* Landing: Build Your Own and Managed strategies as two equal boxes, each opening its own selector */
-.strat-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
-.strat-pair .strat-main { flex-direction:column; gap:8px; padding:26px 28px 24px; }
-.strat-pair .sb { flex:1; display:flex; flex-direction:column; gap:8px; }
-.strat-pair .sl { font-size:20px; }
-.strat-pair .go { margin-top:auto; padding-top:10px; color:var(--teal); font-size:14px; font-weight:700; }
-.strat-pair .strat:hover { box-shadow:inset 0 0 0 1px var(--navy); }
-.strat-pair .strat.on:hover { box-shadow:inset 0 0 0 2px var(--navy), 0 6px 20px rgba(0,55,129,.10); }
-.prog { align-self:flex-start; margin-top:4px; padding:3px 10px; border-radius:999px; background:var(--amb-bg); color:var(--amb-ink); font-size:12px; font-weight:700; }
-.prog.full { background:var(--grn-bg); color:var(--grn); }
-.strat-row { display:grid; grid-template-columns:repeat(var(--n, 3), minmax(0, 1fr)); gap:16px; }
-.strat-fam { padding:20px; }
-.strat-fam .strat-head { display:flex; flex-direction:column; gap:8px; padding-right:28px; }
-.suit { margin-top:4px; padding:3px 10px; border-radius:999px; background:#EEF2F6; color:var(--muted); font-size:12px; font-weight:700; }
-.suit.ok { background:var(--grn-bg); color:var(--grn); }
-.sopts-h { margin-top:14px; font-size:12px; font-weight:600; color:var(--muted); }
-.sopts { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
-.sopt { display:flex; align-items:center; gap:10px; padding:9px 12px; border:none; border-radius:8px; background:#fff; box-shadow:inset 0 0 0 1px var(--inp); color:var(--ink); font:inherit; font-size:14px; text-align:left; cursor:pointer; transition:box-shadow .15s, background-color .15s; }
-.sopt:hover { box-shadow:inset 0 0 0 1px var(--navy); background:var(--sel); }
-.sopt .radio-dot { width:18px; height:18px; margin:0; }
-.sopt .nm { flex:1; }
-.sopt.on { box-shadow:inset 0 0 0 2px var(--navy); background:var(--sel); color:var(--navy); font-weight:700; }
-.sopt.on .radio-dot { box-shadow:inset 0 0 0 5px var(--navy); }
-.sopt .rg { color:var(--muted); font-size:12px; font-weight:600; }
-.sopt .rg.ok { color:var(--grn); font-weight:700; }
-.pf-note { margin:0; font-size:12px; color:var(--muted); }
-/* Choose funds */
-.pick-tools { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
-.search { position:relative; flex:1; min-width:220px; }
-.search input { padding-left:38px; }
-.search::before { content:''; position:absolute; left:15px; top:15px; width:11px; height:11px; border:1.5px solid var(--faint); border-radius:50%; pointer-events:none; }
-.esg-pill { display:inline-flex; align-items:center; gap:6px; height:44px; padding:0 16px; border-radius:8px; background:var(--grn-bg); color:var(--grn); font-size:13px; font-weight:700; }
-.colhead, .pickrow { display:grid; grid-template-columns:28px minmax(0, 1fr) 86px 70px 64px; gap:12px; align-items:center; }
-.colhead { padding:0 20px; margin-bottom:-20px; color:var(--faint); font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
-.colhead span:nth-child(3), .pickrow .fc { text-align:right; }
-.colhead span:nth-child(4), .colhead span:nth-child(5), .pickrow .bd { text-align:center; }
-.fcats { display:flex; flex-direction:column; gap:16px; }
-.fcat { border:1px solid var(--line); border-radius:12px; background:#fff; overflow:hidden; }
-.fcat-h { display:flex; align-items:center; gap:10px; width:100%; padding:14px 20px; border:none; background:var(--hdr); font:inherit; text-align:left; cursor:pointer; }
-.fcat-h:hover { background:#EFF4F9; }
-.fcat-h .t { flex:1; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--navy); }
-.fcat-h .sub { font-size:12px; color:var(--muted); }
-.fcat-h .chev { color:var(--muted); font-size:11px; transition:transform .2s; }
-.fcat-h[aria-expanded="false"] .chev { transform:rotate(-90deg); }
-.fcat-b { display:grid; grid-template-rows:1fr; border-top:1px solid var(--line); transition:grid-template-rows .25s ease; }
-.fcat-b.closed { grid-template-rows:0fr; border-top-color:transparent; }
-.fcat-b > div { min-height:0; overflow:hidden; }
-.fcat-note { display:flex; align-items:center; gap:8px; padding:10px 20px; border-bottom:1px solid var(--div); background:var(--tint); color:var(--body); font-size:12px; }
-.pickrow { padding:13px 20px 13px 17px; border-top:1px solid var(--div); border-left:3px solid transparent; font-size:14px; cursor:pointer; transition:background-color .15s, opacity .15s; }
-.fcat-note + .pickrow, .fcat-b > div > .pickrow:first-child { border-top:none; }
-.pickrow:hover { background:var(--hdr); }
-.pickrow input[type=checkbox] { width:20px; height:20px; margin:0; accent-color:var(--navy); cursor:pointer; }
-.pickrow .fn { min-width:0; line-height:1.35; }
-.pickrow .fn small { display:block; margin-top:2px; color:var(--muted); font-size:12px; }
-.pickrow .fn small:empty { display:none; }
-.pickrow .fc { color:var(--body); }
-.pickrow.on { background:var(--sel); border-left-color:var(--navy); }
-.pickrow.on .nm { font-weight:700; color:var(--navy); }
-.pickrow .na { display:none; }
-.pickrow.unavail { background:#FAFBFC; cursor:default; }
-.pickrow.unavail > :not(.fn), .pickrow.unavail .nm { opacity:.5; }
-.pickrow.unavail .na { display:block; font-weight:700; color:var(--muted); }
-.pickrow.unavail input { cursor:not-allowed; }
-.pickrow.off { display:none; }
-.selfunds { display:flex; flex-direction:column; margin:14px 0 4px; }
-.selfunds .sf { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--div); font-size:13px; }
-.selfunds .sf:last-child { border-bottom:none; }
-.side-note { margin:12px 0 16px; font-size:13px; line-height:1.5; color:var(--muted); }
-/* Allocate */
-.alloc-card { padding:20px 24px; }
-.alloc-top { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; font-size:15px; }
-.alloc-top b { font-size:18px; color:var(--muted); transition:color .2s; }
-.alloc-top .rem { color:var(--muted); font-size:13px; }
-.alloc-top .lnk { margin-left:auto; font-size:13px; }
-.alloc-card.part b { color:var(--amb); }
-.alloc-card.full b { color:var(--grn); }
-.alloc-card.over b { color:var(--red); }
-.abar { display:flex; gap:2px; height:10px; border-radius:5px; background:var(--div); overflow:hidden; }
-.abar > div { height:100%; transition:width .3s ease; }
-.alloc-err { margin-top:8px; font-size:12px; font-weight:700; color:var(--red); }
-.arow { display:grid; grid-template-columns:12px minmax(140px, 1fr) 54px 120px; gap:14px 16px; align-items:center; padding:20px 22px; border-top:1px solid var(--div); }
-.arow.first { border-top:none; }
-.arow .sw { width:12px; height:12px; border-radius:3px; }
-.arow .nm { font-size:15px; font-weight:700; color:var(--navy); }
-.arow .fn small { display:block; margin-top:2px; font-size:12px; color:var(--muted); }
-.arow .bd { text-align:center; }
-.pin { position:relative; }
-.pin input { padding-right:32px; text-align:right; color:var(--navy); font-size:16px; font-weight:700; }
-.pin input:focus { border-color:var(--navy); box-shadow:0 0 0 1px var(--navy); }
-.pin span { position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; pointer-events:none; }
-.arow.active .pin input { border-color:var(--navy); }
-.gstrip { grid-column:2 / -1; display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; background:var(--bg); transition:background-color .2s; }
-.gstrip.on { background:var(--grn-bg2); }
-.gstrip .gt { flex:1; min-width:0; font-size:13px; color:var(--ink); }
-.gstrip .gt b { font-weight:700; }
-.gstrip .gl { font-weight:700; color:var(--navy); }
-.gstrip.on .gl { color:var(--grn); }
-.gstrip .gt small { display:block; margin-top:1px; font-size:12px; color:var(--muted); }
-/* Policy at a glance */
-.glance { position:sticky; top:40px; max-height:calc(100vh - 130px); overflow-y:auto; }   /* the footer covers the bottom of the viewport */
-.glance .card-t { margin-bottom:16px; }
-.kv { display:flex; justify-content:space-between; gap:10px; padding:8px 0; font-size:14px; color:var(--muted); }
-.kv b { color:var(--ink); text-align:right; }
-.empty { margin-top:12px; padding:22px 20px; border-radius:10px; background:var(--bg); color:var(--muted); font-size:13px; line-height:1.5; text-align:center; }
-.tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.tile { display:flex; flex-direction:column; gap:2px; padding:12px 14px; border-radius:10px; background:var(--bg); }
-.tile .k, .tile .s { font-size:12px; color:var(--muted); }
-.tile .v { font-size:22px; font-weight:700; line-height:1.2; color:var(--ink); }
-.tile .v small { font-size:13px; font-weight:400; color:var(--muted); }
-.sstrip { display:flex; gap:3px; margin:16px 0 14px; }
-.sstrip div { position:relative; flex:1; height:8px; border-radius:2px; transition:box-shadow .2s; }
-.sstrip div.pf { box-shadow:0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
-.sstrip div.cl::after { content:''; position:absolute; left:50%; top:13px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--ink); }
-.apill { padding:9px 12px; border-radius:8px; font-size:13px; font-weight:700; }
-.apill.ok { background:var(--grn-bg); color:var(--grn); }
-.apill.warn { background:var(--amb-bg); color:var(--amb-ink); }
-.gsec { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
-.gsec-h { margin-bottom:10px; font-size:13px; font-weight:700; color:var(--ink); }
-.gsec-h small { font-weight:400; color:var(--muted); }
-.cbar { display:flex; height:8px; border-radius:4px; background:var(--div); overflow:hidden; }
-.cbar > div { width:0; transition:width .3s ease; }
-.cleg { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12px; color:var(--muted); }
-.cleg i { display:inline-block; width:8px; height:8px; margin-right:5px; border-radius:2px; }
-.cleg b { color:var(--ink); }
-.cnote { margin-top:6px; font-size:11px; line-height:1.4; color:var(--muted); }
-.crow { display:flex; justify-content:space-between; gap:10px; padding:4px 0; font-size:13px; color:var(--body); }
-.crow .cl-val { color:var(--ink); }
-.crow.total { margin-top:6px; padding-top:10px; border-top:1px dashed var(--inp); color:var(--navy); font-size:15px; font-weight:700; }
-.crow.total .cl-val { color:var(--navy); }
-.sfdr-line { display:flex; justify-content:space-between; gap:12px; font-size:13px; color:var(--muted); }
-.sfdr-line b { color:var(--ink); text-align:right; }
-.sfdr-line b.ok { color:var(--grn); }
-.sfdr-line b.warn { color:var(--amb); }
-/* Mismatch */
-.mm-banner { padding:18px 20px; }
-.mm-h { margin-bottom:4px; font-size:14px; font-weight:700; }
-#mismatch-text { margin-bottom:12px; line-height:1.5; }
-.mm-banner label.f { color:var(--amb-ink); }
-.mm-banner textarea { background:#fff; }
-.mm-actions { display:flex; gap:8px; margin-top:10px; }
-.mm-rec span { color:var(--muted); font-size:12px; }
-.mm-reason { margin:6px 0 8px; padding:8px 12px; border-left:3px solid var(--amb-ring); background:#fff; font-style:italic; white-space:pre-wrap; }
-
-/* ─── Step 6: results ───────────────────────────────────────────────────────── */
-.kc { padding:24px 26px; border-left:1px solid var(--line); }
-.kc:first-child { border-left:none; }
-.kc .k { font-size:13px; color:var(--muted); }
-.kc .v { margin-top:4px; font-size:26px; font-weight:700; line-height:1.2; color:var(--navy); }
-.kc .v small { font-size:15px; font-weight:400; color:var(--body); }
-.kc .s { margin-top:4px; font-size:13px; line-height:1.4; color:var(--muted); }
-.kc.hero { background:var(--navy); color:#fff; }
-.kc.hero .k { color:#DCE6F4; }
-.kc.hero .v { font-size:38px; color:#fff; }
-.kc.hero .v small { color:#DCE6F4; }
-.kc.hero .s { color:#DCE6F4; }
-.tabs { display:flex; align-items:flex-end; gap:24px; margin:44px 0 0; border-bottom:1px solid var(--line); }
-#res-band { margin-top:8px; }
-.tablist { display:flex; gap:28px; }
-.tab { display:flex; align-items:center; gap:9px; margin-bottom:-1px; padding:0 2px 12px; border:none; border-bottom:3px solid transparent; background:none; color:var(--body); font:inherit; font-size:15px; cursor:pointer; }
-.tab .td { display:flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--off); color:var(--muted); font-size:11px; font-weight:700; }
-.tab.seen .td { background:var(--grn-bg); box-shadow:none; color:var(--grn); }
-.tab.on { border-bottom-color:var(--navy); color:var(--navy); font-weight:700; }
-.tab.on .td { background:var(--navy); box-shadow:none; color:#fff; }
-.tabnote { margin-left:auto; padding-bottom:14px; font-size:13px; color:var(--muted); }
-.res-body { display:flex; flex-direction:column; gap:28px; padding-top:32px; }
-.fs-link { display:inline-block; margin-top:3px; font-size:12px; font-weight:600; color:var(--navy); text-decoration:none; }
-.fs-link:hover { text-decoration:underline; }
-.cc-h { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px 20px; margin-bottom:14px; }
-.legend { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:var(--body); }
-.legend span { display:inline-flex; align-items:center; gap:6px; }
-.legend i { display:inline-block; width:18px; height:0; border-top:2.5px solid var(--navy); }
-.legend i.dash { border-top:2px dashed var(--teal); }
-.legend i.fill { width:12px; height:12px; border:none; border-radius:2px; background:#E3EAF2; }
-.legend i.sq { width:10px; height:10px; border:none; border-radius:2px; }
-.foot-note { margin:12px 0 0; font-size:12px; line-height:1.5; color:var(--muted); }
-.riskrow { display:flex; justify-content:space-between; margin-top:14px; padding:10px 12px; border-radius:8px; background:var(--bg); font-size:13px; color:var(--body); }
-.riskrow b { color:var(--navy); }
-.tcard-h { display:flex; justify-content:space-between; align-items:center; padding:20px 24px; }
-.tcard-h .lnk { font-size:13px; }
-.chg-notes { padding:16px 24px 20px; border-top:1px solid var(--line); }
-.chg-notes p { margin:0; font-size:13px; line-height:1.55; color:var(--muted); }
-.chg-notes p + p { margin-top:6px; }
-.rates .f-row { margin-bottom:14px; }
-.kcards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; }
-.kcard .k { font-size:13px; color:var(--muted); }
-.kcard .v { margin:4px 0 6px; font-size:26px; font-weight:700; color:var(--navy); }
-.kcard .v.amb { color:var(--amb); }
-.kcard .s { font-size:13px; line-height:1.5; color:var(--body); }
-.remchart { margin-top:6px; }
-.rc-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
-.rc-foot .lnk { font-size:13px; }
-
-/* ─── Step 7: quotation pack ────────────────────────────────────────────────── */
-.stage { display:flex; flex-direction:column; gap:20px; }
-.pgrp { border:1px solid var(--line); border-radius:12px; background:#fff; overflow:hidden; }
-.pgrp-h { display:flex; align-items:baseline; gap:8px; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--hdr); }
-.pgrp-h .t { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--navy); }
-.pgrp-h .n { font-size:12px; color:var(--muted); }
-.prow { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:16px; align-items:center; padding:14px 20px; border-top:1px solid var(--div); }
-.pgrp-h + .prow { border-top:none; }
-.prow .pn { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
-.prow .ps { margin-top:2px; font-size:12px; color:var(--muted); }
-.prow.soon .pn { color:var(--body); }
-.po-h { display:flex; justify-content:space-between; align-items:baseline; }
-.po-h span:first-child { font-size:16px; font-weight:700; }
-.po-h .n { font-size:12px; color:var(--muted); }
-.po-list { margin:12px 0 0; padding:0; list-style:none; }
-.po-list li { display:grid; grid-template-columns:22px minmax(0, 1fr) auto; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid #F1F4F7; font-size:13px; }
-.po-list .i, .po-list .tg { font-size:11px; color:var(--faint); }
-.mode-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; }
-.mode-row .hint { margin:0; }
-.ed-grid { display:grid; grid-template-columns:260px minmax(0, 1fr); gap:28px; align-items:start; }
-.ed-side { position:sticky; top:40px; display:flex; flex-direction:column; gap:14px; }
-.ed-prog { display:flex; flex-direction:column; gap:8px; padding:16px 18px; }
-.ep-top { display:flex; justify-content:space-between; font-size:13px; }
-.ep-top span { font-weight:700; }
-.ep-top b { color:var(--amb); }
-.ep-top b.ok { color:var(--grn); }
-.ep-bar { height:6px; border-radius:3px; background:var(--div); overflow:hidden; }
-.ep-bar div { height:100%; background:var(--amb-ring); transition:width .25s; }
-.ep-bar.ok div { background:var(--grn); }
-.ed-ol { display:flex; flex-direction:column; gap:2px; }
-.ol-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px; border:none; border-radius:8px; background:none; color:var(--body); font:inherit; font-size:13px; text-align:left; cursor:pointer; }
-.ol-row:hover { background:#fff; }
-.ol-row .st { flex:none; font-size:11px; font-weight:700; color:var(--faint); }
-.ol-row .st.ok { color:var(--grn); font-size:13px; }
-.ol-row .st.left { padding:1px 6px; border-radius:4px; background:var(--amb-bg); color:var(--amb-ink); }
-.ol-row.has-left { color:var(--navy); font-weight:600; }
-.ed-help { margin:0; font-size:12px; line-height:1.5; color:var(--muted); }
-.doc { border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 12px 32px rgba(14,30,51,.05); overflow:hidden; }
-.ed-tb { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:6px; padding:10px 16px; border-bottom:1px solid var(--div); background:#fff; font-size:13px; }
-.tb { padding:5px 9px; border:none; border-radius:6px; background:none; color:var(--body); font:inherit; font-size:13px; cursor:pointer; }
-.tb:hover { background:var(--hdr); }
-.tb.b { font-weight:700; }
-.ed-tb .lnk { margin-left:auto; padding:6px 10px; font-size:13px; }
-.ed-body { min-height:420px; max-width:760px; padding:40px 56px 48px; color:#1E2B3B; font-size:15px; line-height:1.65; outline:none; }
-.ed-body > * { margin:0 0 14px; }
-.ed-body h1, .ed-body h2, .ed-body h3, .ed-body h4 { margin:26px 0 10px; font-size:18px; line-height:1.3; color:var(--navy); }
-.ed-body > :first-child { margin-top:0; }
-.ed-body ul { padding-left:20px; }
-.ed-body li + li { margin-top:8px; }
-.ed-body .auto { padding:1px 5px; border-radius:4px; background:#EEF2F6; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
-.ed-body .sug { border-radius:3px; background:var(--amb-bg); box-shadow:0 1.5px 0 var(--amb-ring); color:var(--amb-ink); box-decoration-break:clone; -webkit-box-decoration-break:clone; }
-.ed-body .sug.done { border-radius:0; background:none; box-shadow:none; color:inherit; }
-.sos-note { padding:12px 16px; border-radius:10px; background:#EEEBF8; box-shadow:inset 0 0 0 1px #D3CCEC; color:#2E2A57; font-size:13px; line-height:1.5; }
-.ed-foot { margin-top:-6px; font-size:12px; color:var(--muted); }
-.dv-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
-.dv-tabs { display:inline-flex; gap:3px; padding:3px; border:1px solid var(--inp); border-radius:8px; background:#fff; }
-.dv-tabs button { padding:7px 16px; border:none; border-radius:6px; background:none; color:var(--body); font:inherit; font-size:13px; font-weight:500; cursor:pointer; }
-.dv-tabs button:hover:not(.on) { background:var(--hdr); }
-.dv-tabs button.on { background:var(--navy); color:#fff; font-weight:600; }
-.pv-meta { font-size:12px; color:var(--muted); }
-.pv-host { overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
-.pv-host iframe { display:block; border:0; transform-origin:top left; }
-.ed-body.own { position:relative; min-height:560px; }
-.ed-body.own[data-empty]::before { content:attr(data-ph); position:absolute; top:40px; left:56px; color:var(--faint); pointer-events:none; }
-.thumbs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
-.thumb { display:flex; flex-direction:column; gap:8px; }
-.thumb .pg { display:flex; flex-direction:column; gap:6px; aspect-ratio:210 / 297; padding:14px 12px; border-radius:6px; background:#fff; box-shadow:0 1px 2px rgba(14,30,51,.08), 0 6px 18px rgba(14,30,51,.06); }
-.thumb .band { height:5px; border-radius:2px; background:var(--navy); }
-.thumb .band.lt { width:30%; background:var(--off); }
-.thumb .nm { font-size:9px; font-weight:700; line-height:1.2; color:var(--navy); }
-.thumb .ln { height:3px; border-radius:2px; background:var(--div); }
-.thumb .bx { height:28px; border-radius:3px; background:linear-gradient(180deg, #E4ECF6, #D6E2F0); }
-.thumb .lbl { font-size:12px; color:var(--muted); }
-.ready { display:flex; flex-direction:column; gap:18px; padding:24px; }
-/* Results: quote summary card, projection panel and warnings */
-.qsum { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border:1px solid var(--line); border-radius:14px; background:#fff; }
-.qs-col { display:flex; flex-direction:column; gap:14px; padding:22px 24px; min-width:0; }
-.qs-col + .qs-col { border-left:1px solid var(--div); }
-.qs-h { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
-.qs-h span { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
-.qs-h .lnk { padding:0; font-size:13px; font-weight:600; }
-.qs-t { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.qs-t b { font-size:17px; font-weight:700; color:var(--navy); overflow:hidden; text-overflow:ellipsis; }
-.qs-t span { font-size:13px; color:var(--muted); }
-.qs-rows { display:flex; flex-direction:column; gap:7px; font-size:13px; font-variant-numeric:tabular-nums; }
-.qs-rows div { display:flex; justify-content:space-between; gap:8px; }
-.qs-rows span { color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.qs-rows b { font-weight:600; white-space:nowrap; text-align:right; }
-.qs-rows .g { color:var(--grn); font-weight:700; }
-.pj { display:grid; grid-template-columns:300px minmax(0,1fr); border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden; }
-.pj-side { display:flex; flex-direction:column; gap:20px; padding:26px; border-right:1px solid var(--div); background:#FAFCFD; }
-.pj-hero { display:flex; flex-direction:column; gap:4px; }
-.pj-hero span { font-size:13px; color:var(--muted); }
-.pj-hero b { font-size:36px; font-weight:700; color:var(--navy); letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.1; }
-.pj-rows { display:flex; flex-direction:column; font-size:14px; font-variant-numeric:tabular-nums; }
-.pj-rows div { display:flex; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid var(--line); }
-.pj-rows span { color:var(--body); }
-.pj-assume { display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:10px; background:var(--tint); font-size:12px; line-height:1.45; color:var(--body); }
-.pj-assume b { color:var(--navy); }
-.pj-main { display:flex; flex-direction:column; gap:14px; padding:24px 26px 20px; min-width:0; }
-.pj-ch { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
-.wbox { padding:10px 14px; border:1.5px solid var(--ink); font-size:14px; font-weight:700; line-height:1.45; }
-.tcard-s { margin:2px 0 0; font-size:13px; color:var(--muted); }
-.tcard-h .btn.sm { font-weight:600; color:var(--teal); }
-.warnpanel { margin-top:20px; padding:18px 22px; border:1.5px solid var(--ink); background:#fff; }
-.warnpanel h3 { margin:0 0 12px; font-size:15px; font-weight:700; }
-.warnpanel div { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 32px; font-size:14px; font-weight:700; line-height:1.45; }
-/* ─── Responsive: the content column is the container, so the rail width stops mattering ───
-   Targets laptop and tablet (1024px viewport and up ≈ 620px of content). Components reflow by
-   dropping columns; inputs never shrink below a usable size, they wrap onto the next line. */
-@container app (max-width:940px) {
-  /* side panels move below the main content rather than squeezing it */
-  .cols, .cols.c300, .cols.c340, .cols.c360 { grid-template-columns:minmax(0, 1fr); }
-  .cols .side, .cols .card.side { max-width:none; }
-}
-@container app (max-width:880px) {
-  /* field rows wrap at a usable width instead of dividing the row ever more finely */
-  .fields { grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
-  /* a wide field takes the whole row: "span 2" in a one-column grid adds a sliver of an implicit
-     column that the next field then lands in */
-  .fields > .span2 { grid-column:1 / -1; }
-  .rowstart { grid-column-start:auto; }
-  .pj { grid-template-columns:1fr; }
-  .pj-side { border-right:none; border-bottom:1px solid var(--div); }
-}
-@container app (max-width:820px) {
-  /* wide data tables scroll inside their card rather than crushing their columns */
-  .card.flush { overflow-x:auto; }
-  .card.flush table.tbl { min-width:620px; }
-  .seg { height:auto; flex-wrap:wrap; }
-  .seg button { flex:1 1 auto; padding:10px 14px; }
-}
-@container app (max-width:900px) {
-  /* question and its yes/no control stack rather than competing for the same line */
-  .esg-row { flex-direction:column; gap:12px; }
-  .esg-row .seg { width:100%; }
-}
-@container app (max-width:760px) {
-  .strat-pair { grid-template-columns:minmax(0, 1fr); }
-  .warnpanel div { grid-template-columns:1fr; }
-  .qsum { grid-template-columns:minmax(0,1fr); }
-  .qs-col { border-left:none !important; }
-  .qs-col + .qs-col { border-top:1px solid var(--div); }
-}
-/* Inputs keep a usable minimum whatever the grid does */
-input[type=text], input[type=number], input[type=date], select, textarea { min-width:0; }
-.f-row, .fields > * { min-width:0; }
-.cl-list { display:flex; flex-direction:column; gap:10px; font-size:14px; }
-.cl-list div { display:flex; align-items:flex-start; gap:10px; }
-.cl-list i { flex:none; display:flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:var(--grn-bg); color:var(--grn); font-size:11px; font-style:normal; font-weight:700; }
-.cl-list .no i { background:var(--amb-bg); color:var(--amb-ink); }
-.cl-list .warn i { background:var(--amb-bg); color:var(--amb-ink); }
-.cl-list .warn span { color:var(--muted); }
-.fname { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:10px; background:var(--bg); color:var(--body); font-size:13px; word-break:break-all; }
-.fname b { color:var(--ink); }
-
-/* ─── Mobile ─────────────────────────────────────────────────────────────────
-   Phones and tablets only. Everything is inside a media or container query, so the desktop
-   layout (≥1024px) is untouched. The rail collapses into a title bar plus a sticky step strip. */
-@media (max-width:900px) {
-  body { flex-direction:column; }
-  .rail { display:contents; }
-  .rail-top { order:0; display:flex; align-items:center; gap:12px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); }
-  .rail-ttl { margin-top:0; }
-  .rail-steps { order:1; position:sticky; top:0; z-index:6; flex-direction:row; overflow-x:auto; gap:4px; padding:8px 12px; background:#fff; border-bottom:1px solid var(--line); scrollbar-width:none; }
-  .rail-steps::-webkit-scrollbar { display:none; }
-  .rs { width:auto; flex:none; padding:6px 10px; }
-  .rs .cap { display:none; }
-  .main { order:2; }
-  .rail-foot { order:3; margin-top:0; padding:20px 16px 24px; background:#fff; border-top:1px solid var(--line); }
-  .content { padding:24px 16px 32px; }
-  .foot { padding:10px 16px; gap:10px; }
-  .foot .msg { font-size:12px; }
-  h1 { font-size:24px; }
-  .step.active { gap:24px; }
-  .lead { font-size:14px; }
-  .card { padding:18px; }
-  .card.side { padding:18px; }
-  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], input[type=search], select, textarea { font-size:16px; }
-  /* side panels are stacked below the content now, so they stop sticking */
-  .sticky, .glance, .sumcard, .lh-wrap, .ed-side { position:static; max-height:none; overflow:visible; }
-  /* dialogs go full-screen */
-  .rpm-bg { padding:0; }
-  .rpm, .rpm.info { width:100%; height:100%; max-height:none; border-radius:0; }
-  .rpm-h { padding:10px 12px 10px 16px; gap:10px; }
-  .rpm.info .rpm-b { padding:16px; }
-  .modal .acts { flex-wrap:wrap; }
-  .qt-pop { max-height:60vh; }
-}
-@media (max-width:600px) {
-  .rs:not(.on) .lb { display:none; }
-  .rpm-h img { display:none; }
-  .rpm-h .t { padding-left:0; border-left:none; }
-  /* long button labels plus the status line can't share one row: status goes on top */
-  .foot { flex-wrap:wrap; }
-  .foot .msg { order:-1; flex:1 1 100%; margin-left:0; text-align:left; }
-  .foot .msg:empty { display:none; }
-  .foot #btn-next { flex:1 1 auto; justify-content:center; }
-}
-@container app (max-width:940px) {
-  .ed-grid { grid-template-columns:minmax(0, 1fr); }
-  .ed-ol { flex-direction:row; flex-wrap:wrap; }
-}
-@container app (max-width:700px) {
-  .fsec { grid-template-columns:minmax(0, 1fr); gap:14px; }
-}
-@container app (max-width:600px) {
-  .lite-row { flex-direction:column; align-items:flex-start; gap:14px; }
-  .codebox > div { width:calc(50% - 8px); }
-  .rp-own, .rp-reason { max-width:none; }
-  .search { min-width:0; flex-basis:100%; }
-  .alloc-top { flex-wrap:wrap; }
-  .rcards, .strat-row, .kcards { grid-template-columns:minmax(0, 1fr); }
-  .thumbs { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-  /* risk scale: still seven columns, just smaller */
-  .sri-pick { gap:8px 4px; }
-  .sri-t .blk { height:44px; font-size:18px; border-radius:8px; }
-  .sri-t.on .blk { height:60px; font-size:26px; }
-  .sri-t .lb { font-size:11px; hyphens:auto; overflow-wrap:anywhere; }
-  .sri-scale { font-size:11px; }
-  .sri-h { flex-direction:column; align-items:flex-start; gap:6px; }
-  .rp-sum { flex-wrap:wrap; }
-  .rp-sum .acts { flex-basis:100%; flex-wrap:wrap; }
-  /* fund picker: name on the first line, charge and badges under it */
-  .colhead { display:none; }
-  .pickrow { grid-template-columns:24px minmax(0, 1fr) auto auto; row-gap:6px; gap:6px 12px; padding:13px 16px 13px 13px; }
-  .pickrow input[type=checkbox] { grid-row:1 / span 2; align-self:start; }
-  .pickrow .fn { grid-column:2 / -1; }
-  .pickrow .fc { grid-column:2; grid-row:2; text-align:left; font-size:13px; }
-  .pickrow .fc::before { content:'Charge '; color:var(--muted); }
-  .pickrow .bd:nth-of-type(1) { grid-column:3; grid-row:2; }
-  .pickrow .bd:nth-of-type(2) { grid-column:4; grid-row:2; }
-  /* allocation rows: risk badge under the name, % input to the right */
-  .arow { grid-template-columns:12px minmax(0, 1fr) 104px; gap:10px 12px; padding:16px 18px; align-items:start; }
-  .arow .sw { grid-column:1; grid-row:1; margin-top:5px; }
-  .arow > .fn { grid-column:2; grid-row:1; }
-  .arow > .bd { grid-column:2; grid-row:2; justify-self:start; text-align:left; }
-  .arow > .pin { grid-column:3; grid-row:1 / span 2; }
-  /* results */
-  .tabs { flex-wrap:wrap; gap:8px; }
-  .tablist { overflow-x:auto; gap:20px; max-width:100%; }
-  .tabnote { margin-left:0; flex-basis:100%; padding-bottom:8px; }
-  .kc { padding:18px; }
-  .kc.hero .v { font-size:30px; }
-  .pj-hero b { font-size:30px; }
-  .pj-side, .pj-main { padding:18px; }
-  .tbl th, .tbl td { padding-left:12px; padding-right:12px; }
-  .tcard-h, .rc-foot { flex-wrap:wrap; gap:8px; }
-  .tcard-h { padding:16px 18px; }
-  .qs-col { padding:18px; }
-  /* quotation pack editor */
-  .ed-body { padding:24px 18px 32px; }
-  .ed-body.own[data-empty]::before { top:24px; left:18px; }
-  .ed-tb { flex-wrap:wrap; }
-}
-@media (pointer:coarse) {
-  .btn.sm { height:40px; }
-  .cstep button { width:40px; height:40px; }
-  .tb { padding:8px 11px; }
-  .lnk, .back-link { padding:6px 0; }
-  .info-btn { width:28px; height:28px; line-height:26px; }
-  .info-btn.inl { width:26px; height:26px; line-height:24px; }
-  .ol-row { padding:10px 12px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pf-view, .abar > div, .fcat-b, .pickrow, .gstrip, .tgl input, .tgl input::after, .cbar > div, .qt-pop, .qt-pop.open, .sri-t .blk, .ep-bar div { transition:none; }
-}
-</style>
+<link rel="stylesheet" href="css/quote_tool.css">
 </head>
 <body>
 
@@ -878,7 +16,7 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
   </div>
   <nav class="rail-steps" id="stepnav" aria-label="Steps"></nav>
   <div class="rail-foot">
-    Adviser details are saved in this browser. Client details are cleared when you close the quote.
+    Advisor details are saved in this browser. Client details are cleared when you close the quote.
     <div class="rail-links">
       <button type="button" class="lnk" onclick="exportSettings()">Export settings</button>
       <button type="button" class="lnk" onclick="document.getElementById('imp-file').click()">Import settings</button>
@@ -892,16 +30,16 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
 <div class="main">
 <main class="content"><div class="wrap">
 
-<!-- ═══ Step 1: Adviser ═══ -->
+<!-- ═══ Step 1: Advisor ═══ -->
 <section class="step" id="step-1">
   <header class="ph">
     <div class="eyebrow">Step 1 of 7</div>
-    <h1>Adviser details</h1>
+    <h1>Advisor details</h1>
     <p class="lead">These appear on the cover letter, Statement of Suitability and remuneration statement. Saved in this browser for next time.</p>
   </header>
   <div class="card lite-card">
     <div class="lite-row">
-      <div><h2>Lite mode</h2><p>For quick internal quotes. Skips the adviser details and the risk rating, leaves out the client risk rating and asset split, and builds the pack with the core quotation only.</p></div>
+      <div><h2>Lite mode</h2><p>For quick internal quotes. Skips the advisor details and the risk rating, leaves out the client risk rating and asset split, and builds the pack with the core quotation only.</p></div>
       <label class="tgl"><input type="checkbox" id="lite-toggle" onchange="setLite(this.checked)" aria-label="Lite mode"></label>
     </div>
   </div>
@@ -926,7 +64,7 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
       <section class="card fsec">
         <div class="fsec-h"><h2>You</h2><p>Used for the signature block and contact details.</p></div>
         <div class="fields" style="--cols:2">
-          <div><label class="f" for="b-name">Adviser name</label><input type="text" id="b-name" data-b="name" autocomplete="name"></div>
+          <div><label class="f" for="b-name">Advisor name</label><input type="text" id="b-name" data-b="name" autocomplete="name"></div>
           <div><label class="f" for="b-title">Job title <span class="opt">· optional</span></label><input type="text" id="b-title" data-b="title"></div>
           <div><label class="f" for="b-email">Email</label><input type="email" id="b-email" data-b="email" autocomplete="email"></div>
           <div><label class="f" for="b-phone">Phone</label><input type="tel" id="b-phone" data-b="phone" autocomplete="tel"></div>
@@ -1060,7 +198,7 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
       <div class="rpm-b" id="sri-info-b"></div>
     </div>
   </div>
-  <!-- The risk profiler runs in this dialog. Its result is applied only when the adviser chooses "Use this result". -->
+  <!-- The risk profiler runs in this dialog. Its result is applied only when the advisor chooses "Use this result". -->
   <div class="rpm-bg" id="rpm" hidden>
     <div class="rpm" role="dialog" aria-modal="true" aria-labelledby="rpm-t" aria-describedby="rpm-d">
       <div class="rpm-h"><img src="allianz-logo.svg" alt="Allianz"><div class="t"><h2 id="rpm-t">Risk Profiler</h2><p id="rpm-d"></p></div>
@@ -1209,9 +347,8 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
     </header>
     <div class="cols">
       <div class="stack">
-        <div id="low-sri-note"></div>
         <div class="strat-row" id="strat-opts" role="radiogroup" aria-label="Managed investment strategies"></div>
-        <p class="pf-note">Choosing a strategy outside the client's rating is allowed, with a recorded reason that appears in the Statement of Suitability.</p>
+        <p class="pf-note">Each strategy's risk profile is a description only. It is not matched with the client's rating: whether a strategy suits the client is for you to assess and explain in the Statement of Suitability.</p>
         <div id="mm-slot-managed"></div>
       </div>
       <div class="stick-wrap" id="side-managed"></div>
@@ -1357,10 +494,12 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
 </div>
 </div>
 
+<script src="js/fund_data.js"></script>
 <script src="js/prsa_data.js"></script>
 <script src="js/arf_data.js"></script>
 <script src="js/ib_data.js"></script>
 <script src="js/fund_risk_data.js"></script>
+<script src="js/fund_blend.js"></script>
 <script src="js/quote_common.js"></script>
 <script src="js/risk_profiler_data.js"></script>
 <script src="js/risk_profiler.js"></script>
@@ -1374,15 +513,15 @@ input[type=text], input[type=number], input[type=date], select, textarea { min-w
 <script src="js/quote_pdf.js"></script>
 <script src="js/vendor/pdf-lib.min.js"></script>
 <script src="js/quote_docs.js"></script>
+<script src="js/fund_builder.js"></script>
 <script>
 // ─── State ────────────────────────────────────────────────────────────────────
 var BROKER_KEY = 'agl_qt_broker';
-var STEP_NAMES = ['Adviser', 'Product & client', 'Attitude to risk', 'Plan details', 'Portfolio', 'Results', 'Quotation pack'];
+var STEP_NAMES = ['Advisor', 'Product & client', 'Attitude to risk', 'Plan details', 'Portfolio', 'Results', 'Quotation pack'];
 var PRODUCT_LABELS = { prsa: 'PRSA', arf: 'ARF', ib: 'Investment Bond' };
 // Initial commission +/- step for the product on screen (IB_COMM_STEP / ARF_COMM_STEP; PRSA isn't editable)
 function commStep() { return S.product === 'ib' ? IB_COMM_STEP : ARF_COMM_STEP; }
-var ASSET_COLORS = { eq:'#003781', fi:'#0082be', cash:'#7fb2d9', com:'#c99a3a', alt:'#8a96a3' };
-var SWATCHES = ['#003781', '#3D6FB5', '#0082be', '#7fb2d9'];   // then each fund's own colour
+
 var SECTION_KEYS = ['cover', 'sos', 'riskprofile', 'summary', 'funds', 'projection', 'charges', 'remun', 'important', 'glossary', 'product', 'factsheets', 'kids', 'appform'];
 // The Allianz quotation: always included, and listed in Step 7 (contents, pack order, review) and in the
 // cover letter's "Enclosed" list as ONE item. Compliance to confirm.
@@ -1398,9 +537,9 @@ var COMING_SOON = ['appform'];
 var ATTACH_SECTIONS = ['product', 'factsheets', 'kids'];
 // Sections that cannot be offered right now: KIDs are only held for the Investment Bond, and the risk
 // profile record needs a completed risk profiler (Step 3).
-var LITE_OFF = ['cover', 'sos', 'riskprofile'];   // need adviser details or the client's risk rating
+var LITE_OFF = ['cover', 'sos', 'riskprofile'];   // need advisor details or the client's risk rating
 // Locked lite release (tools/build_lite.sh sets this to true): lite mode cannot be switched off and the tool
-// opens on the client step, so the adviser step with the toggle is never shown. Keep this line exactly as is.
+// opens on the client step, so the advisor step with the toggle is never shown. Keep this line exactly as is.
 var LITE_LOCKED = false;
 function sectionNA(k) { return (S.lite && LITE_OFF.indexOf(k) >= 0) || (k === 'kids' && S.product !== 'ib') || (k === 'riskprofile' && !profilerDone()); }
 function sectionNAText(k) { return S.lite && LITE_OFF.indexOf(k) >= 0 ? 'Not in lite mode' : k === 'riskprofile' ? 'Complete the risk profiler' : 'Investment Bond only'; }
@@ -1414,14 +553,14 @@ var SECTION_SUBS = {
   sos: 'Your Statement of Suitability, from the template or written by you in a later step',
   riskprofile: 'The client\'s risk profiler answers and result, as a record to go with the Statement of Suitability',
   summary: 'One-page summary',
-  funds: 'Fund split, asset split, portfolio risk and fund details',   // lite: see sectionSub
+  funds: (ASSET_SPLIT_ON ? 'Fund split, asset split, portfolio risk and fund details' : 'Fund split, portfolio risk and fund details'),   // lite: see sectionSub
   product: 'The customer brochure provides customers with details of the product',
   factsheets: 'Factsheets for the selected funds',
   kids: 'Key Information Documents for the selected funds',
   appform: 'Pre-filled with client and plan details',
-  remun: 'Initial and trail remuneration paid to the adviser, printed after the charges'
+  remun: 'Initial and trail commission paid to the advisor, printed after the charges'
 };
-// Added to the description of every row the adviser can switch on or off, so all rows read the same way
+// Added to the description of every row the advisor can switch on or off, so all rows read the same way
 var SECTION_SELECT = ' (select to add to the quotation pack)';
 // Auto-filled values in the cover letter / SoS text are wrapped in these (private-use) characters
 // so the guided editor can show them as grey boxes. They are stripped before the pack is built.
@@ -1429,7 +568,7 @@ var AO = '\uE000', AC = '\uE001';
 
 var S = {
   step: 1, maxStep: 1, product: 'prsa',
-  // lite: quick internal quote. Skips the adviser and risk steps, drops the client risk rating and asset split, and limits the pack to the core quotation.
+  // lite: quick internal quote. Skips the advisor and risk steps, drops the client risk rating and asset split, and limits the pack to the core quotation.
   lite: true,   // on by default (set again in init)
   broker: { firm:'', name:'', title:'', email:'', phone:'', address:'', regStatement:'', logo:'' },   // logo: PNG/JPEG data URL, or ''
   consent: false,
@@ -1438,14 +577,14 @@ var S = {
             joint:false, salutation2:'Mr', first2:'', last2:'', dobStr2:'',
             contactSalutation:'Mr', contactFirst:'', contactLast:'', contactRole:'' },   // contact*: optional named contact at a corporate client
   startStr: '',
-  // override: audit record when the adviser proceeds with a portfolio that doesn't match the
+  // override: audit record when the advisor proceeds with a portfolio that doesn't match the
   // client's rating — { key, strategy, clientSri, direction, reason, recordedAt (ISO) }
   // esg: sustainability preferences (true | false | null = not answered); profiler: risk profiler used
   // Risk profiler (js/risk_profiler*.js): pAnswers = the questionnaire answers; pSeen = the scored answers when
   // its result was first shown (changes after that raise flag F6); pSuggested = the rating it gave (null until
-  // complete); pReason = why the adviser chose a lower or higher rating; pDate = when it was completed (YYYY-MM-DD).
+  // complete); pReason = why the advisor chose a lower or higher rating; pDate = when it was completed (YYYY-MM-DD).
   // method: how the attitude to risk was assessed, 'profiler' | 'own' | null (not chosen yet).
-  // pAnswers only changes when the adviser applies a finished questionnaire; work in progress stays in rpUI.
+  // pAnswers only changes when the advisor applies a finished questionnaire; work in progress stays in rpUI.
   risk: { sri: null, reason: '', override: null, esg: null, profiler: '', method: null, pAnswers: {}, pSeen: null, pAccepted: null, pSuggested: null, pReason: '', pDate: '' },
   // ctype: contribution type, e.g. 'sp', 'rp', 'sp_rp', 'ofv_rp' ('' = none chosen), from the Plan step chips
   // diySel: funds ticked in the fund builder; diyAllocs / diyGmab only ever hold ticked funds
@@ -1457,7 +596,7 @@ var S = {
   ib:   { code: 'D1', taxExempt: false, ctype: '', contribution: 0, rp: 0, freq: 'monthly', esc: 0,
           incomeType: 'none', incomeValue: 0, incomeEscalationPct: 0,
           specialDeal: null, spUpOverride: null, rateOverride: null, diySel: {}, diyAllocs: {}, diyGmab: {} },
-  result: null, resTab: 'proj', resSeen: {}, resAllYears: false, remTable: false,
+  result: null, resTab: 'proj', resSeen: {}, resOpen: {}, remTable: false,
   sections: {}, packStage: 'contents', coverMode: 'template', sosMode: 'template',
   text: { cover: null, sos: null }, basis: { cover: null, sos: null }, stale: { cover: false, sos: false },
   own: { cover: '', sos: '' }, docView: { cover: 'edit', sos: 'edit' }
@@ -1467,12 +606,7 @@ SECTION_KEYS.forEach(function(k) { S.sections[k] = COMING_SOON.indexOf(k) < 0; }
 function $(id) { return document.getElementById(id); }
 function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function stripMarks(s) { return String(s || '').replace(/[\uE000\uE001]/g, ''); }
-function sriBadge(n) {
-  var r = Math.round(n);
-  return '<span class="sri-b" style="background:' + ESMA_COLORS[r] + (r === 4 ? ';color:#2A2100' : '') + '" title="ESMA ' + r + '">' + r + '</span>';
-}
-function sfdrBadge(a) { return a ? '<span class="sfdr a' + a + '" title="Sustainable Finance Disclosure Regulation (SFDR) Article ' + a + '">Art. ' + a + '</span>' : '<span class="sfdr none">–</span>'; }
-function shortFundName(f) { return f.name; }   // always the full fund name, never a short form
+
 function pctW(w) { return (+(w * 100).toFixed(1)) + '%'; }
 function fK(n) { return n >= 1000 ? '€' + (+(n / 1000).toFixed(n % 1000 ? 1 : 0)) + 'k' : fEUR(n); }
 function freqShort(f) { return freqInfo(f).short; }
@@ -1571,8 +705,7 @@ function init() {
   liveCommas($('a-ival'), function() { return S.arf.incomeType === 'custom_amount'; });
   liveCommas($('i-ival'), function() { return S.ib.incomeType === 'custom_amount'; });
   $('mismatch-reason').addEventListener('input', function() { S.risk.reason = this.value; this.classList.remove('invalid'); });
-  $('fund-search').addEventListener('input', function() { filterFunds(this.value); });
-  document.addEventListener('click', function(e) { if (popTrigger && !$('qt-pop').contains(e.target)) closePop(false); });
+  fundBuilderEvents({ escape: false });   // fund search and popover closing (js/fund_builder.js)
   document.addEventListener('keydown', function(e) {
     if (!$('rpm').hidden) { profilerKey(e); return; }
     if (confirmState) {
@@ -1588,11 +721,6 @@ function init() {
   $('confirm-yes').addEventListener('click', function() { closeConfirm(true); });
   $('confirm-no').addEventListener('click', function() { closeConfirm(false); });
   $('confirm-bg').addEventListener('click', function(e) { if (e.target === this) closeConfirm(false); });
-  window.addEventListener('resize', function() { if (popTrigger) positionPop(); });
-  $('qt-pop').addEventListener('focusout', function(e) {
-    var to = e.relatedTarget;   // tabbing out of the popover closes it (but not when moving back to its own trigger)
-    if (popTrigger && to && !this.contains(to) && to !== popTrigger) closePop(false);
-  });
 
   renderLetterhead();
   renderSriCards();
@@ -1724,7 +852,7 @@ function stepCaption(s) {
   } catch (e) {}
   return '';
 }
-// Lite mode leaves out the adviser and risk steps (step 1 stays visible while it is the current screen, for the toggle)
+// Lite mode leaves out the advisor and risk steps (step 1 stays visible while it is the current screen, for the toggle)
 function liteSkipped(n) { return S.lite && (n === 1 || n === 3); }
 function liteHidden(n) { return liteSkipped(n) && (n !== S.step || LITE_LOCKED); }
 function renderEyebrows() {
@@ -1741,7 +869,7 @@ function setLite(on) {
   $('step-1').classList.toggle('lite-on', S.lite);
   $('rail-lite').hidden = !S.lite || LITE_LOCKED;
   if (S.lite) {
-    // The core quotation only: nothing else is switched on, and the adviser/risk documents are not offered
+    // The core quotation only: nothing else is switched on, and the advisor/risk documents are not offered
     SECTION_KEYS.forEach(function(k) { if (QUOTE_KEYS.indexOf(k) < 0) S.sections[k] = false; });
     S.risk.override = null; S.risk.reason = '';
   } else {
@@ -1880,8 +1008,8 @@ function validateStep(s) {
     [['b-firm','firm'],['b-name','name'],['b-email','email'],['b-phone','phone'],['b-reg','regStatement']].forEach(function(p) {
       if (!String(S.broker[p[1]] || '').trim()) bad.push(p[0]);
     });
-    if (bad.length) errs.push('Please complete the highlighted adviser details.');
-    else if (!S.consent) errs.push('Please confirm the adviser declaration.');
+    if (bad.length) errs.push('Please complete the highlighted advisor details.');
+    else if (!S.consent) errs.push('Please confirm the advisor declaration.');
   } else if (s === 2) {
     var c = S.client, corp = clientIsCorp(), joint = clientIsJoint();
     if (corp) {
@@ -1953,7 +1081,7 @@ function validateStep(s) {
 }
 
 // ─── Step 1 ───────────────────────────────────────────────────────────────────
-// Live mini letterhead, as the adviser's pages in the pack will show it
+// Live mini letterhead, as the advisor's pages in the pack will show it
 function renderLetterhead() {
   var b = S.broker;
   function v(x, ph) { return x && String(x).trim() ? escHtml(x) : '<span class="ph-t">' + ph + '</span>'; }
@@ -1961,7 +1089,7 @@ function renderLetterhead() {
   var head = b.logo ? '<img class="lh-logo" src="' + escHtml(b.logo) + '" alt="">' : v(b.firm, 'Firm name');
   $('lh').innerHTML = '<div class="lh-top"><div class="lh-firm">' + head + '</div><div class="lh-addr">' + v(b.address, 'Firm address') + '</div></div>' +
     '<div class="lh-lines"><i style="width:70%"></i><i style="width:94%"></i><i style="width:84%"></i><i style="width:40%"></i></div>' +
-    '<div class="lh-sig">Yours sincerely,<b>' + v(b.name, 'Adviser name') + '</b>' + (b.title ? escHtml(b.title) + '<br>' : '') + (contact || '<span class="ph-t">Email · phone</span>') + '</div>' +
+    '<div class="lh-sig">Yours sincerely,<b>' + v(b.name, 'Advisor name') + '</b>' + (b.title ? escHtml(b.title) + '<br>' : '') + (contact || '<span class="ph-t">Email · phone</span>') + '</div>' +
     '<div class="lh-reg">' + v(b.regStatement, 'Regulatory statement') + '</div>';
 }
 
@@ -2057,7 +1185,7 @@ function profilerDone() {
   if (S.risk.method !== 'profiler') return null;
   var r = profilerResult(); return r.complete ? r : null;
 }
-// The profiler's result sets the client's rating. The adviser may lower or raise it (up to RP_MAX_SRI), with a
+// The profiler's result sets the client's rating. The advisor may lower or raise it (up to RP_MAX_SRI), with a
 // reason; a new result replaces the rating and clears the reason. Its sustainability answer sets the client's preference.
 var RP_MAX_SRI = 6;   // the profiler's scale stops at 6: level 7 is not offered
 function applyProfilerResult() {
@@ -2067,7 +1195,7 @@ function applyProfilerResult() {
       if (S.risk.sri !== r.sri) invalidate(3);
       S.risk.sri = r.sri; S.risk.pReason = '';
     }
-    if (r.sustainability) {   // Part E of the profiler is off for now: the adviser records the preference
+    if (r.sustainability) {   // Part E of the profiler is off for now: the advisor records the preference
       var esg = r.sustainability.preference === 'yes';
       if (S.risk.esg !== esg) { invalidate(3); S.risk.esg = esg; }
     }
@@ -2135,7 +1263,7 @@ function profilerKey(e) {
   if (e.shiftKey && (cur === first || !$('rpm').contains(cur))) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && (cur === last || !$('rpm').contains(cur))) { e.preventDefault(); first.focus(); }
 }
-// Under the method choice: the profiler's status and how to open it, or the adviser's own profiler
+// Under the method choice: the profiler's status and how to open it, or the advisor's own profiler
 function renderProfilerSummary() {
   var m = S.risk.method, el = $('rp-sum');
   document.querySelectorAll('#rp-method [data-m]').forEach(function(b) {
@@ -2165,7 +1293,7 @@ function renderProfilerSummary() {
   }
   el.innerHTML = badge + '<div class="txt"><div class="st">' + st + '</div><div class="sub">' + sub + '</div></div><div class="acts">' + acts + '</div>';
 }
-// Above the rating picker: the rating comes from the profiler, which the adviser may lower or raise with a reason; and its flags
+// Above the rating picker: the rating comes from the profiler, which the advisor may lower or raise with a reason; and its flags
 function renderSriApply() {
   var r = profilerDone(), el = $('rp-apply');
   el.hidden = !r;
@@ -2551,7 +1679,7 @@ function renderIbPtype() {
     (corp ? '<div class="exempt-row"><label class="check"><input type="checkbox" id="i-exempt"' + (S.ib.taxExempt ? ' checked' : '') +
       ' onchange="setIbExempt(this.checked)"><span>Tax Exempt</span></label>' +
       '<button type="button" class="info-btn inl" aria-label="About Tax Exempt" aria-haspopup="dialog" aria-expanded="false" aria-controls="qt-pop" onclick="togglePop(event, \'exempt\', \'\')">i</button></div>' +
-      // The adviser confirms the policyholder qualifies (Allianz doesn't say who does): a quiet hint, not an alert
+      // The advisor confirms the policyholder qualifies (Allianz doesn't say who does): a quiet hint, not an alert
       '<div class="hint" style="margin-top:6px">' + escHtml(QT_TEXT.ibExemptInfo.check) + '</div>' : '');
 }
 function setIbExempt(on) {
@@ -2616,11 +1744,10 @@ function prsaTermMonths() { return prsaTerm(S.client.dobStr, S.startStr, S.prsa.
 function renderPortfolio() {
   var isPrsa = S.product === 'prsa';
   $('pf-lead').textContent = 'Build a portfolio fund by fund, or choose one of the managed strategies.';
-  $('managed-lead').textContent = 'Glidepaths that move into lower-risk funds as retirement approaches.' + (S.lite ? '' : ' Strategies suited to the client\'s rating of ' + S.risk.sri + ' are marked.');
+  $('managed-lead').textContent = 'Glidepaths that move into lower-risk funds as retirement approaches.';
   $('mismatch-reason').value = S.risk.reason;
-  mmPromptKey = null;   // the mismatch warning reappears when the adviser next tries to proceed
+  mmPromptKey = null;   // the mismatch warning reappears when the advisor next tries to proceed
   if (isPrsa) {
-    $('low-sri-note').innerHTML = !S.lite && S.risk.sri <= 2 ? '<div class="alert info">' + escHtml(QT_TEXT.lowSriNote) + '</div>' : '';
     closePop(false);
     buildStrategyCards();
     syncStrategyCards();
@@ -2765,19 +1892,20 @@ function buildStrategyCards() {
       '<span class="sb"><span class="sl">' + escHtml(C.managed.name) + '</span><span class="sm">' + escHtml(C.managed.sub) + '</span><span class="prog" hidden></span></span>' +
       '<span class="go">Choose a strategy <span aria-hidden="true">→</span></span></button></div>';
   var h = '';
-  var dis = stratById('dis'), rg = strategySuitableRange(dis), fit = strategyRiskFit(dis, S.risk.sri);
+  // Each strategy shows its risk profile as a description only: never marked against the client's rating (2026-12-03)
+  var dis = stratById('dis');
   h += '<div class="strat" data-strat="dis"><button type="button" class="strat-main" role="radio" aria-checked="false" onclick="pickStrat(\'dis\', this)">' +
     '<span class="sl">' + escHtml(C.dis.name) + '</span><span class="sm">' + escHtml(C.dis[type] || C.dis.nonstandard) + '</span>' +
-    (rg && !S.lite ? '<span class="suit' + (fit.aligned ? ' ok' : '') + '">' + (fit.aligned ? '✓ ' : '') + escHtml(strategyRiskProfile(dis) || 'Medium') + ' risk</span>' : '') +
+    (!S.lite ? '<span class="suit">' + escHtml(strategyRiskProfile(dis) || 'Medium') + ' risk</span>' : '') +
     '</button>' + infoBtnHtml('strat', 'dis', stratName('dis')) + '</div>';
   fams.forEach(function(f) {
     var fc = C[f.label] || { name: f.label };
     h += '<div class="strat strat-fam" data-fam="' + f.key + '"><div class="strat-head"><span class="sl">' + escHtml(fc.name) + '</span>' + (fc.sub ? '<span class="sm">' + escHtml(fc.sub) + '</span>' : '') + '</div>' +
       infoBtnHtml('strat', 'fam:' + f.key, fc.name) + '<div class="sopts-h">Choose an option</div><div class="sopts" role="group" aria-label="' + escHtml(fc.name) + ' options">';
     f.items.forEach(function(s) {
-      var r = strategySuitableRange(s), ok = !!r && strategyRiskFit(s, S.risk.sri).aligned, rp = strategyRiskProfile(s) || 'Medium';
+      var rp = strategyRiskProfile(s) || 'Medium';
       h += '<button type="button" class="sopt" data-strat="' + s.id + '" role="radio" aria-checked="false" aria-label="' + escHtml(stratName(s.id)) + (S.lite ? '' : ', ' + rp + ' risk') + '" onclick="pickStrat(\'' + s.id + '\', this)">' +
-        '<span class="radio-dot" aria-hidden="true"></span><span class="nm">' + escHtml(strategyProfile(s) || s.sub) + '</span>' + (S.lite ? '' : '<span class="rg' + (ok ? ' ok' : '') + '" title="' + escHtml(rp) + ' risk profile">' + (ok ? '✓ ' : '') + escHtml(rp) + '</span>') + '</button>';
+        '<span class="radio-dot" aria-hidden="true"></span><span class="nm">' + escHtml(strategyProfile(s) || s.sub) + '</span>' + (S.lite ? '' : '<span class="rg" title="' + escHtml(rp) + ' risk profile">' + escHtml(rp) + '</span>') + '</button>';
     });
     h += '</div></div>';
   });
@@ -2828,65 +1956,6 @@ function setStrat(id) {
 
 // ── Info popovers: one shared, animated panel for strategies, funds and the guarantee ──
 // Content comes from QT_CONTENT (quote_content.js); figures come from the product data.
-var popTrigger = null;   // the button whose popover is open
-function togglePop(e, kind, id) {
-  e.stopPropagation(); e.preventDefault();
-  var t = e.currentTarget;
-  if (popTrigger === t) { closePop(true); return; }
-  openPop(t, kind === 'strat' ? stratPopHtml(id) : kind === 'fund' ? fundPopHtml(id) : kind === 'exempt' ? exemptPopHtml() : gteePopHtml(id));
-}
-function openPop(trigger, html) {
-  closePop(false);
-  var pop = $('qt-pop');
-  pop.innerHTML = html;
-  popTrigger = trigger;
-  trigger.setAttribute('aria-expanded', 'true');
-  positionPop();
-  pop.scrollTop = 0;
-  pop.classList.add('open');
-  pop.focus({ preventScroll: true });
-}
-// Below the trigger: info buttons right-align to it, fund names left-align; kept on screen
-function positionPop() {
-  if (!popTrigger) return;
-  var pop = $('qt-pop'), r = popTrigger.getBoundingClientRect(), w = pop.offsetWidth, vw = document.documentElement.clientWidth;
-  var host = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
-  var left = popTrigger.classList.contains('info-btn') ? r.right - w : r.left;
-  pop.style.left = (Math.max(8, Math.min(left, vw - w - 8)) - host.left) + 'px';
-  pop.style.top = (r.bottom + 6 - host.top) + 'px';
-}
-function closePop(returnFocus) {
-  if (!popTrigger) return;
-  var t = popTrigger;
-  popTrigger = null;
-  $('qt-pop').classList.remove('open');
-  t.setAttribute('aria-expanded', 'false');
-  if (returnFocus && document.contains(t)) t.focus({ preventScroll: true });
-}
-function popHead(title, sub) {
-  return '<div class="pp-h"><div><h4 id="qt-pop-title">' + escHtml(title) + '</h4>' + (sub ? '<div class="pp-sub">' + escHtml(sub) + '</div>' : '') + '</div>' +
-    '<button type="button" class="lnk" onclick="closePop(true)">Close</button></div>';
-}
-function popTable(rows) {
-  return '<table>' + rows.map(function(r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>';
-}
-function popList(title, items, cls) {
-  return '<div class="pp-sec"><div class="pp-sh">' + escHtml(title) + '</div><ul class="' + cls + '">' +
-    items.map(function(x) { return '<li>' + escHtml(x) + '</li>'; }).join('') + '</ul></div>';
-}
-// Protection level for a guarantee-eligible fund (e.g. 0.90), or null. The levels are a product feature
-// shared by the PRSA, ARF and Investment Bond ranges (same fund ids).
-function gteeLevel(fundId) {
-  var L = QT_CONTENT.guarantee.levels[fundId];
-  return L ? L.protected : null;
-}
-function guaranteeLevelsHtml() {
-  var L = QT_CONTENT.guarantee.levels, c = diyContext();
-  return '<div class="pp-sec"><div class="pp-sh">Guarantee levels</div><ul class="pp-levels">' + Object.keys(L).map(function(id) {
-    var f = c.funds.filter(function(x) { return x.id === id; })[0] || FUNDS_MAP[id];   // the current product's fund, for its guarantee charge
-    return '<li><span>' + escHtml(f.name) + '</span><b>' + Math.round(L[id].protected * 100) + '% protected</b><small>+' + pct(c.gteeCharge(f)) + ' a year</small></li>';
-  }).join('') + '</ul></div>';
-}
 function stratPopHtml(id) {
   var C = QT_CONTENT.strategies, s = C[id] || { name: id };
   if (id === 'diy') return popHead(s.name) + '<p>' + escHtml(s.desc) + '</p>';
@@ -2903,24 +1972,13 @@ function stratPopHtml(id) {
     ['Sustainable Finance Disclosure Regulation (SFDR) classification', escHtml(C.dis.sfdr)]
   ]);
 }
-// Fund popover: name, category and the brochure description — nothing else.
-function fundPopHtml(id) {
-  var f = diyContext().funds.filter(function(x) { return x.id === id; })[0], F = qtFundInfo(id) || {};
-  return popHead(f.name, F.category) + (F.desc ? '<p>' + escHtml(F.desc) + '</p>' : '');
-}
 // Investment Bond: what ticking Tax Exempt means (QT_TEXT.ibExemptInfo). Names no qualifying bodies on purpose.
 function exemptPopHtml() {
   var X = QT_TEXT.ibExemptInfo;
   return popHead(X.title) + '<p>' + escHtml(X.lead) + '</p><p><b>' + escHtml(X.check) + '</b></p>';
 }
-function gteePopHtml() {
-  var G = QT_CONTENT.guarantee;
-  return popHead(G.label) + popList('How it works', [G.marketsDown, G.marketsUp], 'pp-plain') +
-    guaranteeLevelsHtml();
-}
-
 // ── Risk mismatch: proceed with a recorded reason, or go back ──
-// The summary flags a mismatch straight away; the inline warning appears when the adviser
+// The summary flags a mismatch straight away; the inline warning appears when the advisor
 // tries to proceed (mmPromptKey = the selection it was raised for).
 var mmPromptKey = null;
 function mismatchKey() { return S.product === 'prsa' ? S.prsa.strat : S.product + ':diy'; }
@@ -2968,193 +2026,28 @@ function mismatchGoBack() {
     else { setPfView('alloc', true); setTimeout(focusFund, 260); }
   }
 }
+// The fund builder (js/fund_builder.js) asks the page for its context and tells it about changes
+var FB_HOST = {
+  context: function() { return diyContext(); },
+  changed: function(kind) { if (kind === 'sel') footErr = ''; invalidate(5); syncDiyFunds(); renderPfSummary(); },
+  afterSync: function() { if (S.product === 'prsa') syncStrategyCards(); if (S.step === 5) renderFoot(); }
+};
+POP_KINDS.strat = function(id) { return stratPopHtml(id); };
+POP_KINDS.exempt = function() { return exemptPopHtml(); };
 function diyContext() {
   if (S.product === 'prsa') {
     // Every PRSA fund is listed; on a Standard PRSA the Non-Standard-only ones are greyed out
     // (availability: prsa_data.js fund list, narrowed by QT_CONTENT.funds[id].availability).
     var type = S.prsa.prsaType, ids = prsaFundIds(type);
-    return { o: S.prsa, funds: prsaFundIds('nonstandard').map(function(id) { return FUNDS_MAP[id]; }),
+    return { key: 'prsa:' + type, o: S.prsa, funds: prsaFundIds('nonstandard').map(function(id) { return FUNDS_MAP[id]; }),
+             unavailLabel: 'Non-Standard PRSA only', gteeNote: 'Strategy Select funds can carry the ' + QT_CONTENT.guarantee.label + ' — switch it on in the next step.',
              avail: function(f) { return ids.indexOf(f.id) >= 0 && !(type === 'standard' && (QT_CONTENT.funds[f.id] || {}).availability === 'nonstandard'); },
              charge: function(f) { return f.chargeQuoted; }, gteeOk: function(f) { return type === 'nonstandard' && f.gmab > 0; },
              gteeCharge: function(f) { return f.gmab; } };
   }
-  return { o: S.product === 'arf' ? S.arf : S.ib, funds: ARF_FUNDS, avail: function() { return true; },
+  return { key: S.product + ':', o: S.product === 'arf' ? S.arf : S.ib, funds: ARF_FUNDS, avail: function() { return true; },
+           unavailLabel: '', gteeNote: 'Funds marked "Guarantee available" can carry the ' + QT_CONTENT.guarantee.label + ' — switch it on in the next step.',
            charge: function(f) { return f.extFund; }, gteeOk: function(f) { return !!f.gmab; }, gteeCharge: function(f) { return f.gteeCharge; } };
-}
-// ── Fund builder: 1. tick the funds to use → 2. allocate %s and switch guarantees ──
-// Both lists are built once per product / PRSA type and then updated in place, so transitions run.
-var diyBuiltKey = null;
-function diySelIds(c) {
-  c = c || diyContext();
-  return c.funds.filter(function(f) { return c.o.diySel[f.id] && c.avail(f); }).map(function(f) { return f.id; });
-}
-// "Factsheet" link for a fund, opening the PDF in a new tab (empty if none is held)
-function fsLink(id) {
-  var d = typeof qtFactsheetFor === 'function' ? qtFactsheetFor(id) : null;
-  return d ? '<a class="fs-link" href="' + escHtml(d.path) + '" target="_blank" rel="noopener" title="' + escHtml(d.title + ' (' + d.asOf + ')') + '" onclick="event.stopPropagation()">Factsheet ↗</a>' : '';
-}
-function buildDiyFunds() {
-  var key = S.product + ':' + (S.product === 'prsa' ? S.prsa.prsaType : '');
-  if (diyBuiltKey === key) return;
-  diyBuiltKey = key;
-  var c = diyContext(), pick = '', rows = '', G = QT_CONTENT.guarantee;
-  var gInfo = '<button type="button" class="info-btn inl" aria-label="About the ' + escHtml(G.label) + '" aria-haspopup="dialog" aria-expanded="false" aria-controls="qt-pop" onclick="togglePop(event, \'gtee\', \'\')">i</button>';
-  FUND_CATEGORIES.forEach(function(cat) {
-    var fs = c.funds.filter(function(f) { return FUND_CATEGORY_OF[f.id] === cat.key; });
-    if (!fs.length) return;
-    var hasG = fs.some(function(f) { return c.avail(f) && c.gteeOk(f); });
-    pick += '<div class="fcat" data-cat="' + cat.key + '">' +
-      '<button type="button" class="fcat-h" aria-expanded="true" aria-controls="fundcat-' + cat.key + '" onclick="toggleFundCat(\'' + cat.key + '\')">' +
-      '<span class="t">' + escHtml(cat.label) + '</span><span class="sub" id="fundcat-sub-' + cat.key + '"></span><span class="chev" aria-hidden="true">▾</span></button>' +
-      '<div class="fcat-b" id="fundcat-' + cat.key + '" role="region" aria-label="' + escHtml(cat.label) + '"><div>' +
-      (hasG ? '<div class="fcat-note"><span>' + escHtml(S.product === 'prsa' ? 'Strategy Select funds can carry the ' + G.label + ' — switch it on in the next step.'
-                                                                           : 'Funds marked "Guarantee available" can carry the ' + G.label + ' — switch it on in the next step.') + '</span>' + gInfo + '</div>' : '');
-    fs.forEach(function(f) {
-      var info = qtFundInfo(f.id), ok = c.avail(f), gOk = ok && c.gteeOk(f), sf = info && info.sfdr, sub = [];
-      if (info && info.volatility) sub.push('Volatility ' + info.volatility);
-      else if (info && info.note) sub.push(info.note);
-      if (gOk) sub.push('Guarantee available');
-      // Step 1 row: tick box; the fund name opens its info popover (where there's brochure content for it)
-      var nm = info && info.desc ? '<button type="button" class="fn-name" data-finfo="' + f.id + '" aria-haspopup="dialog" aria-expanded="false" aria-controls="qt-pop" onclick="togglePop(event, \'fund\', \'' + f.id + '\')">' + escHtml(f.name) + '</button>' : escHtml(f.name);
-      pick += '<label class="pickrow' + (ok ? '' : ' unavail') + '" data-pick="' + f.id + '" data-sfdr="' + (sf || '') + '" data-name="' + escHtml(f.name.toLowerCase()) + '">' +
-        '<input type="checkbox" data-sel="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-label="Use ' + escHtml(f.name) + (ok ? '' : ' (Non-Standard PRSA only)') + '">' +
-        '<span class="fn"><span class="nm">' + nm + '</span><small>' + escHtml(sub.join(' · ')) + '</small>' + fsLink(f.id) +
-        '<span class="na">Non-Standard PRSA only</span></span>' +
-        '<span class="fc">' + pct(c.charge(f)) + '</span><span class="bd">' + sriBadge(f.esma) + '</span><span class="bd">' + sfdrBadge(sf) + '</span></label>';
-      if (!ok) return;
-      // Step 2 row: allocation and guarantee (shown only while the fund is ticked)
-      rows += '<div class="arow" data-row="' + f.id + '" hidden><span class="sw" aria-hidden="true"></span>' +
-        '<div class="fn"><span class="nm">' + escHtml(f.name) + '</span><small>' + escHtml(cat.short) + ' · FMC ' + pct(c.charge(f)) + '</small>' + fsLink(f.id) + '</div>' +
-        '<span class="bd">' + sriBadge(f.esma) + '</span>' +
-        '<div class="pin"><input type="text" inputmode="decimal" maxlength="5" data-fund="' + f.id + '" placeholder="0" aria-label="Allocation % to ' + escHtml(f.name) + '"><span aria-hidden="true">%</span></div>';
-      if (gOk) {
-        var lvl = gteeLevel(f.id);
-        rows += '<div class="gstrip" data-g="' + f.id + '"><label class="tgl grn"><input type="checkbox" role="switch" data-gtee="' + f.id + '" aria-label="' + escHtml(G.label) + ' on ' + escHtml(f.name) + '" aria-describedby="gt-' + f.id + '"></label>' +
-          '<div class="gt" id="gt-' + f.id + '"><b>' + escHtml(G.label) + '</b>' + (lvl ? ' · <span class="gl">' + Math.round(lvl * 100) + '% protected</span>' : '') +
-          '<small>Reset each policy anniversary · extra charge ' + pct(c.gteeCharge(f)) + ' a year on the money in this fund only</small></div>' +
-          '<button type="button" class="info-btn inl" data-ginfo="' + f.id + '" aria-label="About the ' + escHtml(G.label) + '" aria-haspopup="dialog" aria-expanded="false" aria-controls="qt-pop" onclick="togglePop(event, \'gtee\', \'' + f.id + '\')">i</button></div>';
-      }
-      rows += '</div>';
-    });
-    pick += '</div></div></div>';
-  });
-  $('pick-funds').innerHTML = pick;
-  $('diy-funds').innerHTML = rows;
-  $('fund-search').value = '';
-  document.querySelectorAll('#pick-funds [data-sel]').forEach(function(el) {
-    el.addEventListener('change', function() {
-      var id = el.getAttribute('data-sel');
-      if (el.checked) c.o.diySel[id] = true;
-      else { delete c.o.diySel[id]; delete c.o.diyAllocs[id]; delete c.o.diyGmab[id]; }
-      footErr = '';
-      invalidate(5); syncDiyFunds(); renderPfSummary();
-    });
-  });
-  document.querySelectorAll('#diy-funds [data-fund]').forEach(function(el) {
-    el.addEventListener('input', function() {
-      // 0–100 with at most one decimal place (a comma is read as the decimal point)
-      var id = el.getAttribute('data-fund'), m = el.value.replace(/,/g, '.').replace(/[^\d.]/g, '').match(/^(\d*)(\.?)(\d?)/);
-      var shown = m[1].replace(/^0+(?=\d)/, '') + m[2] + m[3], v = parseFloat(shown) || 0;
-      if (v > 100) { v = 100; shown = '100'; }
-      if (el.value !== shown) el.value = shown;
-      if (v > 0) c.o.diyAllocs[id] = v; else delete c.o.diyAllocs[id];
-      invalidate(5); syncDiyFunds(); renderPfSummary();
-    });
-    el.addEventListener('blur', function() { var v = parseFloat(el.value); el.value = v > 0 ? String(v) : ''; });
-  });
-  document.querySelectorAll('#diy-funds [data-gtee]').forEach(function(el) {
-    el.addEventListener('change', function() { c.o.diyGmab[el.getAttribute('data-gtee')] = el.checked; invalidate(5); syncDiyFunds(); renderPfSummary(); });
-  });
-}
-function filterFunds(q) {
-  q = String(q || '').trim().toLowerCase();
-  document.querySelectorAll('#pick-funds .fcat').forEach(function(cat) {
-    var any = false;
-    cat.querySelectorAll('[data-pick]').forEach(function(r) {
-      var hit = !q || r.getAttribute('data-name').indexOf(q) >= 0;
-      r.classList.toggle('off', !hit); any = any || hit;
-    });
-    cat.hidden = !any;
-  });
-}
-// Even split to one decimal place across the ticked funds (any remainder goes to the first ones)
-function splitEqually() {
-  var c = diyContext(), ids = diySelIds(c), n = ids.length;
-  if (!n) return;
-  var base = Math.floor(1000 / n), extra = 1000 - base * n;   // in tenths of a percent
-  ids.forEach(function(id, i) { c.o.diyAllocs[id] = (base + (i < extra ? 1 : 0)) / 10; });
-  invalidate(5); syncDiyFunds(); renderPfSummary();
-}
-function swatchColor(i, f) { return i < SWATCHES.length ? SWATCHES[i] : f.color; }
-// Tick boxes and category counts (step 1); row visibility, swatches, guarantee switches
-// and the allocation bar (step 2).
-function syncDiyFunds() {
-  var c = diyContext(), o = c.o, catN = {}, catT = {}, total = 0, sel = [];
-  c.funds.forEach(function(f) {
-    var on = !!(c.avail(f) && o.diySel[f.id]), k = FUND_CATEGORY_OF[f.id];
-    if (c.avail(f)) catT[k] = (catT[k] || 0) + 1;
-    var pr = document.querySelector('#pick-funds [data-pick="' + f.id + '"]');
-    if (pr) {
-      pr.classList.toggle('on', on); pr.querySelector('[data-sel]').checked = on;
-    }
-    if (on) { catN[k] = (catN[k] || 0) + 1; sel.push(f); }
-    var row = document.querySelector('#diy-funds [data-row="' + f.id + '"]');
-    if (!row) return;
-    row.hidden = !on;
-    var v = on ? o.diyAllocs[f.id] || 0 : 0, g = !!(on && o.diyGmab[f.id] && c.gteeOk(f));
-    var inp = row.querySelector('[data-fund]');
-    if (document.activeElement !== inp) inp.value = v ? v : '';
-    row.classList.toggle('active', v > 0);
-    var sw = row.querySelector('[data-gtee]');
-    if (sw) { sw.checked = g; row.querySelector('.gstrip').classList.toggle('on', g); }
-    total += v;
-  });
-  FUND_CATEGORIES.forEach(function(cat) {
-    var el = $('fundcat-sub-' + cat.key);
-    if (el) el.textContent = catT[cat.key] ? (catN[cat.key] || 0) + ' of ' + catT[cat.key] + ' selected' : 'Non-Standard PRSA only';
-  });
-  // Swatches follow the order the funds are listed in; the first visible row has no top border
-  var bar = '', first = true;
-  total = Math.round(total * 10) / 10;
-  sel.forEach(function(f, i) {
-    var row = document.querySelector('#diy-funds [data-row="' + f.id + '"]'), col = swatchColor(i, f), v = o.diyAllocs[f.id] || 0;
-    if (!row) return;
-    row.querySelector('.sw').style.background = col;
-    row.classList.toggle('first', first); first = false;
-    if (v > 0) bar += '<div style="width:' + (total > 100 ? v / total * 100 : v) + '%; background:' + col + '"></div>';
-  });
-  renderPickSide(sel);
-  $('alloc-split').hidden = sel.length < 2;
-  var st = allocStatus(total), rem = Math.round((100 - total) * 10) / 10;
-  $('alloc-prog').className = 'card alloc-card ' + st;
-  $('alloc-text').innerHTML = '<b>' + total + '%</b> allocated';
-  $('alloc-rem').textContent = rem > 0 ? '· ' + rem + '% left to allocate' : rem < 0 ? '· over by ' + (-rem) + '%' : '';
-  $('alloc-bar').innerHTML = bar;
-  $('alloc-bar').setAttribute('aria-valuenow', String(total));
-  $('alloc-err').hidden = st !== 'over';
-  $('alloc-err').textContent = st === 'over' ? 'Allocations total more than 100%. Reduce them by ' + (-rem) + '%.' : '';
-  if (S.product === 'prsa') syncStrategyCards();
-  if (S.step === 5) renderFoot();
-}
-// Choose funds: the ticked funds beside the list
-function renderPickSide(sel) {
-  $('pick-list').innerHTML = sel.length ? sel.map(function(f) {
-    return '<div class="sf"><span>' + escHtml(shortFundName(f)) + '</span>' + sriBadge(f.esma) + '</div>';
-  }).join('') : '<div class="side-note" style="margin:0">No funds selected yet.</div>';
-  $('pick-next').innerHTML = 'Allocate' + (sel.length ? ' ' + sel.length + (sel.length === 1 ? ' fund' : ' funds') : '') + ' <span aria-hidden="true">→</span>';
-  $('pick-next').disabled = !sel.length;
-}
-// none (0%) · part (1–99%, amber) · full (100%, green) · over (>100%, red)
-// Allocations have at most one decimal place, so "full" means exactly 100 (the epsilon absorbs float sums).
-function allocStatus(total) {
-  return total <= 0 ? 'none' : Math.abs(total - 100) < 0.001 ? 'full' : total > 100 ? 'over' : 'part';
-}
-function toggleFundCat(k) {
-  var btn = document.querySelector('#pick-funds [data-cat="' + k + '"] .fcat-h'), body = $('fundcat-' + k);
-  var open = btn.getAttribute('aria-expanded') !== 'true';
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  body.classList.toggle('closed', !open);
-  body.inert = !open;
 }
 // Current portfolio mix and readiness, computed without running the full projection.
 function portfolioState() {
@@ -3184,53 +2077,17 @@ function portfolioState() {
   });
   var chg = admin + fmc + gch;
   var ready = mix.length > 0 && Math.abs(total - 100) < 0.001;
-  // Glidepath strategies don't have a published SRI, so suitability is checked against the
-  // ratings their risk profile suits (strategyRiskFit) rather than a numeric comparison.
-  var profile = isGlidepath ? strategyRiskProfile(stratObj) : null;
-  var fit = isGlidepath ? strategyRiskFit(stratObj, S.risk.sri) : null, pr = Math.round(sri);
-  // PORTFOLIO_SRI_ON false: an own fund selection has no portfolio figure, so it is not compared with the client's rating
-  var differs = !S.lite && ready && (isGlidepath ? !fit.aligned : PORTFOLIO_SRI_ON && pr !== S.risk.sri);   // lite: no client rating to compare with
-  var direction = !differs ? null : isGlidepath ? fit.direction : (pr > S.risk.sri ? 'higher' : 'lower');
+  // Glidepath strategies are described by their risk profile only and never compared with the client's rating
+  // (decided 2026-12-03), so they have no direction and need no recorded reason.
+  var profile = isGlidepath ? strategyRiskProfile(stratObj) : null, pr = Math.round(sri);
+  // portfolioRiskOn(S.lite) false: an own fund selection has no portfolio figure, so it is not compared with the client's rating
+  var differs = !S.lite && ready && !isGlidepath && portfolioRiskOn(S.lite) && pr !== S.risk.sri;   // lite: no client rating to compare with
+  var direction = !differs ? null : (pr > S.risk.sri ? 'higher' : 'lower');
   var mismatch = direction === 'higher';   // only a higher-risk portfolio needs a recorded reason; lower risk needs none
   var message = mix.length ? 'Fund allocations must total 100% (currently ' + (+total.toFixed(2)) + '%).'
     : diySelIds().length ? 'Please enter the allocation for the selected funds.' : 'Please choose at least one fund.';
   return { ready: ready, message: message,
-           mix: mix, total: total, sri: sri, vol: risk.vol, charge: chg, admin: admin, fmc: fmc, gteeCharge: gch, mismatch: mismatch, direction: direction, fit: fit, isGlidepath: isGlidepath, profile: profile, stratObj: stratObj };
-}
-// Guaranteed funds in the portfolio, as qtGteeExplain wants them (share of the allocation so far)
-function pfGteeRows(pf) {
-  var wsum = pf.total / 100 || 1, isPrsa = S.product === 'prsa';
-  return pf.mix.filter(function(m) { return m.gmab; }).map(function(m) {
-    return { name: m.fund.name, weight: m.weight / wsum, rate: isPrsa ? m.fund.gmab : m.fund.gteeCharge };
-  });
-}
-// ── Policy at a glance ──
-// Built once, then updated in place so the bars animate.
-function buildPfSummary() {
-  if ($('pf-summary').getAttribute('data-built')) return;
-  var cells = '', cat = '', leg = '';
-  for (var i = 1; i <= 7; i++) cells += '<div style="background:' + ESMA_COLORS[i] + '" data-sri="' + i + '" title="ESMA ' + i + '"></div>';
-  ASSET_CLASSES.forEach(function(c) {
-    cat += '<div data-asset="' + c.key + '" style="background:' + ASSET_COLORS[c.key] + '"></div>';
-    leg += '<span data-assetl="' + c.key + '"><i style="background:' + ASSET_COLORS[c.key] + '"></i>' + escHtml(c.label) + ' <b data-assetp="' + c.key + '">0%</b></span>';
-  });
-  function line(id, label, cls) { return '<div class="crow' + (cls ? ' ' + cls : '') + '" id="' + id + '"><span class="cl-label">' + label + '</span><span class="cl-val"></span></div>'; }
-  $('pf-summary').innerHTML =
-    '<div id="ps-empty"><div class="kv lite-x"><span>Client risk rating</span><b id="ps-client0"></b></div><div class="kv lite-x"><span>Sustainability preference</span><b id="ps-esg0"></b></div>' +
-      '<div class="empty">' + (PORTFOLIO_SRI_ON ? 'Portfolio risk and charges' : 'Charges') + ' appear here as you build.</div></div>' +
-    '<div id="ps-full">' +
-      '<div class="tiles"><div class="tile lite-x"><span class="k">Client</span><span class="v" id="ps-client"></span><span class="s" id="ps-client-l"></span></div>' +
-        '<div class="tile"><span class="k" id="ps-risk-k">Portfolio</span><span class="v" id="ps-risk"></span><span class="s" id="ps-risk-l"></span></div></div>' +
-      '<div class="sstrip" id="ps-scale" aria-hidden="true">' + cells + '</div>' +
-      '<div class="apill" id="ps-align" role="status"></div>' +
-      '<div class="gsec lite-x"><div class="gsec-h">Asset split <small id="ps-cat-note"></small></div><div class="cbar" id="ps-cat">' + cat + '</div><div class="cleg">' + leg + '</div>' +
-        '<div class="cnote" id="ps-cat-tm"></div></div>' +
-      '<div class="gsec"><div class="gsec-h">Annual charges <small id="ps-chg-note"></small></div>' +
-        line('ps-amc', '') + line('ps-fmc', 'Blended Fund Management Charge (FMC)') + line('ps-gch', 'Blended Guarantee Charge') + '<div class="cnote" id="ps-gch-note" hidden></div>' + line('ps-total', 'Total Annual Charge', 'total') +
-        '<div class="cnote">' + escHtml(QT_TEXT.fundChargeMixShort) + '</div></div>' +
-      '<div class="gsec sfdr-line"><span>Sustainable Finance Disclosure Regulation (SFDR)</span><b id="ps-sfdr"></b></div>' +
-    '</div>';
-  $('pf-summary').setAttribute('data-built', '1');
+           mix: mix, total: total, sri: sri, vol: risk.vol, volAsOf: risk.asOf, single: risk.basis === 'published', charge: chg, admin: admin, fmc: fmc, gteeCharge: gch, mismatch: mismatch, direction: direction, isGlidepath: isGlidepath, profile: profile, stratObj: stratObj };
 }
 function esgText() { return S.risk.esg === true ? 'Yes' : S.risk.esg === false ? 'No' : 'Not recorded'; }
 function renderPfSummary() {
@@ -3242,87 +2099,58 @@ function renderPfSummary() {
   function setLine(id, val) { $(id).querySelector('.cl-val').textContent = val; }
   var full = !!pf.isGlidepath || pfView === 'alloc' || (isPrsa && S.prsa.strat === 'diy' && hasMix);
   $('ps-empty').hidden = full; $('ps-full').hidden = !full;
-  var client = S.risk.sri ? S.risk.sri + ' — ' + ESMA_LABELS[S.risk.sri] : '–';
+  var client = S.risk.sri ? S.risk.sri + ' – ' + ESMA_LABELS[S.risk.sri] : '–';
   $('ps-client0').textContent = client; $('ps-esg0').textContent = esgText();
   $('ps-client').textContent = S.risk.sri || '–'; $('ps-client-l').textContent = S.risk.sri ? ESMA_LABELS[S.risk.sri] : '';
-  // Portfolio risk: indicative blended ESMA rating, or a glidepath's start → retirement path.
-  // With PORTFOLIO_SRI_ON false: a glidepath shows its risk profile; an own selection shows nothing.
-  var markAt = null, markRange = null, showPf = PORTFOLIO_SRI_ON || pf.isGlidepath;
-  $('ps-risk').parentNode.hidden = !showPf;
-  $('pf-summary').querySelector('.tiles').style.gridTemplateColumns = S.lite || !showPf ? '1fr' : '';
-  $('pf-summary').querySelector('.tiles').hidden = S.lite && !showPf;
-  $('ps-scale').hidden = S.lite && !showPf;
-  if (pf.isGlidepath && !PORTFOLIO_SRI_ON) {
-    var rg = strategySuitableRange(pf.stratObj);
-    $('ps-risk-k').textContent = 'Strategy';
-    $('ps-risk').textContent = pf.profile || 'Medium';
-    $('ps-risk-l').textContent = 'risk profile';
-  } else if (pf.isGlidepath) {
-    var path = glidepathSriPath(pf.stratObj, prsaTermMonths());
-    $('ps-risk-k').textContent = 'Strategy';
-    $('ps-risk').textContent = path ? fmtRisk(path.start) + ' → ' + fmtRisk(path.end) : '–';
-    $('ps-risk-l').textContent = (pf.profile || 'Medium') + ' risk · start → retirement';
-    if (path) markAt = Math.round(path.start);
-  } else {
-    $('ps-risk-k').textContent = 'Portfolio';
-    $('ps-risk').innerHTML = hasMix ? fmtRisk(pf.sri) + ' <small>(' + fmtVol(pf.vol) + ' volatility)</small>' : '—';
-    $('ps-risk-l').textContent = hasMix ? ESMA_LABELS[Math.round(pf.sri)] : 'Allocate to see';
-    if (hasMix) markAt = Math.round(pf.sri);
+  // Risk rows: a glidepath shows the strategy's risk profile only (no calculated rating, decided 2026-12-02); an own
+  // selection shows its indicative risk rating once the allocations total 100% (while portfolioRiskOn(S.lite)).
+  var on = portfolioRiskOn(S.lite), markAt = null, markRange = null, vol = null;
+  var showPf = on || pf.isGlidepath;
+  $('ps-prof-row').hidden = !pf.isGlidepath;
+  $('ps-risk-row').hidden = !on || !!pf.isGlidepath;
+  $('ps-risk-sec').hidden = S.lite && !showPf;
+  $('ps-scale').hidden = S.lite && !on;
+  if (pf.isGlidepath) {
+    $('ps-prof').textContent = pf.profile || 'Medium';
+    $('ps-prof-l').textContent = '';
   }
-  [].forEach.call($('ps-scale').querySelectorAll('[data-sri]'), function(d) {
-    var n = +d.getAttribute('data-sri');
-    d.classList.toggle('pf', markRange ? n >= markRange[0] && n <= markRange[1] : n === markAt); d.classList.toggle('cl', n === S.risk.sri);
-  });
+  if (on && !pf.isGlidepath) {
+    $('ps-risk-k').textContent = 'Portfolio (indicative)';
+    $('ps-risk').textContent = pf.ready ? fmtRisk(pf.sri) : '–';
+    $('ps-risk-l').textContent = pf.ready ? ESMA_LABELS[Math.round(pf.sri)] : pfRiskPending(pf.total);
+    // A blend shows its volatility under the rating (explained in the row's info popover); one fund shows its published rating only
+    if (pf.ready) { markAt = Math.round(pf.sri); if (!pf.single) vol = pf.vol; }
+  }
+  pfMarkScale(markAt, S.lite ? null : S.risk.sri, markRange);
+  pfSetVol(vol, pf.volAsOf, pfGteeNames(pf));
+  $('ps-risk-note').hidden = true;
   var al = $('ps-align');
-  al.hidden = !pf.ready || S.lite || !showPf;
+  al.hidden = !pf.ready || S.lite || !on || !!pf.isGlidepath;   // a glidepath is not compared with the client's rating
   if (pf.ready) {
     var done = pf.mismatch && overrideValid();
     al.className = 'apill ' + (pf.mismatch ? 'warn' : 'ok');
-    al.textContent = pf.direction === 'lower' ? '✓ Lower risk than the client\'s rating — no reason needed'
-      : !pf.mismatch ? '✓ Aligned with the client\'s rating' : done ? 'Override recorded — higher risk than the client\'s rating'
-      : 'Higher risk than the client\'s rating — a reason is needed';
+    al.textContent = pf.direction === 'lower' ? '✓ Lower than the client’s attitude to risk – no reason needed'
+      : !pf.mismatch ? '✓ In line with the client’s attitude to risk' : done ? 'Reason recorded – higher than the client’s attitude to risk'
+      : 'Higher than the client’s attitude to risk – a reason is needed';
   }
-  // Asset split (indicative: DMAS from rescaled factsheet exposure, Strategy Select at its target mix)
-  var split = assetSplit(pf.mix);
-  ASSET_CLASSES.forEach(function(k) {
-    var p = hasMix ? split[k.key] * 100 : 0;
-    $('ps-cat').querySelector('[data-asset="' + k.key + '"]').style.width = p + '%';
-    document.querySelector('#pf-summary [data-assetp="' + k.key + '"]').textContent = Math.round(p) + '%';
-    document.querySelector('#pf-summary [data-assetl="' + k.key + '"]').hidden = k.key !== 'eq' && k.key !== 'fi' && !(p > 0);
-  });
-  $('ps-cat-note').textContent = pf.isGlidepath ? '(indicative, at start)' : '(indicative)';
-  $('ps-cat-tm').textContent = qtAssetNote(pf.mix, true);
-  $('ps-cat-tm').hidden = !$('ps-cat-tm').textContent;
   // Charges: AMC (trail is part of it, not on top) + blended fund charge + guarantee = total
   var code = codeTableFor(S.product)[S[S.product].code];
-  $('ps-amc').querySelector('.cl-label').textContent = (isPrsa ? 'Annual Management Charge (AMC), incl. ' + pct(code.ongoing) + ' trail commission' : 'Policy Charge (incl. ' + pct(code.ongoing) + ' trail commission)');
+  $('ps-amc').querySelector('.cl-text').textContent = isPrsa ? 'Annual Management Charge' : 'Policy Charge';
+  $('ps-amc').querySelector('.crow-sub').textContent = 'incl. ' + pct(code.ongoing) + ' trail commission';
   setLine('ps-amc', pct(code.admin));
-  setLine('ps-fmc', hasMix ? pct(pf.fmc) : '–');
-  $('ps-gch').hidden = !(pf.gteeCharge > 0);
-  setLine('ps-gch', pct(pf.gteeCharge || 0));
-  // The guaranteed funds' own rate, and how it becomes the smaller whole-policy figure (weighted by allocation)
-  var gNote = pf.gteeCharge > 0 ? qtGteeExplain(pfGteeRows(pf), true) : '';
-  $('ps-gch-note').textContent = gNote;
-  $('ps-gch-note').hidden = !gNote;
-  setLine('ps-total', hasMix ? pct(pf.charge) : '–');
-  $('ps-chg-note').textContent = '(at starting allocation)';
-  // SFDR: share of the portfolio in Article 8 funds
-  var sp = qtSfdrSplit(pf.mix), sf = $('ps-sfdr');
-  sf.className = '';
-  if (!hasMix) sf.textContent = '–';
-  else if (sp.unknown > 0.0001) sf.textContent = 'See fund details';
-  else if (sp.art8 > 0.9999) sf.textContent = '100% Article 8';   // no tick: Article 8 does not mean the client's preferences are met
-  else { sf.textContent = Math.round(sp.art8 * 100) + '% Article 8 · ' + Math.round(sp.art6 * 100) + '% Article 6'; if (S.risk.esg) sf.className = 'warn'; }
-  // Mismatch warning: appears once the adviser tries to proceed (or after an override is recorded)
+  renderGlanceParts(pf, { esgWarn: !!S.risk.esg });
+  // Mismatch warning: appears once the advisor tries to proceed (or after an override is recorded)
   var rec = pf.mismatch && overrideValid();
   var showMm = pf.mismatch && (mmPromptKey === mismatchKey() || rec);
   $('mismatch-card').style.display = showMm ? '' : 'none';
   if (showMm) {
     var T = QT_TEXT;
-    $('mismatch-text').innerHTML = escHtml(qtFill(T.mismatchPrompt, { sri: client })) + '<br><small>' + escHtml(pf.isGlidepath
-      ? qtFill(T.mismatchDetailManaged, { name: stratName(S.prsa.strat), profile: pf.profile || 'Medium' })
-      : qtFill(T.mismatchDetailCustom, { risk: fmtRisk(pf.sri) })) + '</small>';
-    $('mm-back').innerHTML = '<span aria-hidden="true">← </span>' + (pf.isGlidepath ? 'Choose another strategy' : 'Adjust allocation');
+    // Only a higher-risk own fund selection reaches here (pf.mismatch; never a glidepath); the client's figure is
+    // printed as e.g. "4 – Medium"
+    var pr = Math.round(pf.sri);
+    $('mismatch-text').innerHTML = escHtml(qtFill(T.mismatchPrompt, { risk: pr + ' – ' + ESMA_LABELS[pr], client: client })) +
+        '<br><small>' + escHtml(qtFill(T.mismatchDetailCustom, { vol: fmtVol(pf.vol) })) + '</small>';
+    $('mm-back').innerHTML = '<span aria-hidden="true">← </span>Adjust allocation';
     $('mm-edit').hidden = rec;
     $('mm-done').hidden = !rec;
     if (rec) {
@@ -3347,7 +2175,7 @@ function engineInput() {
              diyAllocs: a.diyAllocs, diyGmab: a.diyGmab, incomeType: a.incomeType,
              incomeValue: a.incomeType === 'default' ? 0 : a.incomeValue, incomeStartAge: a.incomeStartAge,
              incomeEscalationPct: a.incomeType === 'custom_amount' ? a.incomeEscalationPct : null,
-             specialDeal: a.specialDeal, spUpOverride: a.spUpOverride, rate1Override: a.rate1Override, rate2Override: a.rate2Override };
+             specialDeal: a.specialDeal, spUpOverride: a.spUpOverride, rate1Override: rateFlexOn() ? a.rate1Override : null, rate2Override: rateFlexOn() ? a.rate2Override : null };
   }
   var i = S.ib;
   return { dobStr: clientDob(), dobStr2: clientIsJoint() ? S.client.dobStr2 : '', startStr: S.startStr, code: i.code, policyholderType: ibPolicyholderType(),
@@ -3355,7 +2183,7 @@ function engineInput() {
            diyAllocs: i.diyAllocs, diyGmab: i.diyGmab, incomeType: IB_WITHDRAWALS_ON ? i.incomeType : 'none',
            incomeValue: !IB_WITHDRAWALS_ON || i.incomeType === 'none' ? 0 : i.incomeValue,
            incomeEscalationPct: i.incomeType === 'custom_amount' ? i.incomeEscalationPct : null,
-           specialDeal: i.specialDeal, spUpOverride: i.spUpOverride, rateOverride: i.rateOverride };
+           specialDeal: i.specialDeal, spUpOverride: i.spUpOverride, rateOverride: rateFlexOn() ? i.rateOverride : null };
 }
 function compute() {
   S.result = S.product === 'prsa' ? runPrsaQuote(engineInput()) : S.product === 'arf' ? runArfQuote(engineInput()) : runIbQuote(engineInput());
@@ -3391,7 +2219,7 @@ function resPrevTab() {
   return i > 0 ? RES_TABS[i - 1] : null;
 }
 function setResTab(t) { S.resTab = t; S.resSeen[t] = true; footErr = ''; renderResults(); renderFoot(); }
-function toggleAllYears() { S.resAllYears = !S.resAllYears; renderResults(); }
+function toggleAllYears(k) { S.resOpen[k] = !S.resOpen[k]; renderResults(); }
 function toggleRemTable() { S.remTable = !S.remTable; renderResults(); }
 function renderResults() {
   var r = S.result;
@@ -3424,13 +2252,13 @@ function kc(k, v, s, hero) { return '<div class="kc' + (hero ? ' hero' : '') + '
 // The Investment Bond headline row: year 10, or the last projected year if sooner
 function ibHeadlineRow(r) { var rows = r.p.rows; return rows.filter(function(x) { return x.year === 10; })[0] || rows[rows.length - 1]; }
 // One column of the quote summary card. rows are [label, value] and may be falsy.
-function sumCol(label, step, head, sub, rows) {
+function sumCol(label, step, head, sub, rows, extra) {
   return '<div class="qs-col"><div class="qs-h"><span>' + escHtml(label) + '</span>' +
     '<button type="button" class="lnk" onclick="goStep(' + step + ')">Edit</button></div>' +
     '<div class="qs-t"><b>' + head + '</b><span>' + sub + '</span></div>' +
     '<div class="qs-rows">' + rows.filter(Boolean).map(function(x) {
       return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>';
-    }).join('') + '</div></div>';
+    }).join('') + (extra || '') + '</div></div>';
 }
 // Quote summary card: stays visible on all three tabs. Kept to what identifies the quotation;
 // charges and remuneration are on their own tabs.
@@ -3470,13 +2298,16 @@ function resSummary(r) {
   var rows = qtFundRows({ product: S.product, r: r });
   var pf = portfolioState(), pr = Math.round(r.portfolioSri);
   var fitTxt = r.isGlidepath ? escHtml(strategyRiskProfile(r.stratObj) || 'Medium') + ' risk profile'
-    : !PORTFOLIO_SRI_ON ? 'Own fund selection'
-    : 'Portfolio risk ' + pr + (S.lite ? '' : ' · ' + (pr === S.risk.sri ? 'matches client' : 'differs from client'));
-  var funds = sumCol('Funds', 5, escHtml(strategyName()), fitTxt,
-    rows.slice(0, 4).map(function(fr) {
-      return [escHtml(fr.fund.name) + (fr.gmab ? ' <span class="g">· Guarantee</span>' : ''),
-              (+(fr.weight * 100).toFixed(1)) + '%'];
-    }).concat(rows.length > 4 ? [['+ ' + (rows.length - 4) + ' more', '']] : []));
+    : !portfolioRiskOn(S.lite) ? 'Own fund selection'
+    : 'Indicative risk rating ' + pr;
+  var fRows = rows.map(function(fr) {
+    return [escHtml(fr.fund.name) + (fr.gmab ? ' <span class="g">· ' + qtGteeLabel(fr.fund.id) + '</span>' : ''),
+            (+(fr.weight * 100).toFixed(1)) + '%'];
+  });
+  // The first four funds, then the rest behind "+ n more" (expands in place)
+  var more = fRows.length > 4 ? '<details class="qs-more"><summary>+ ' + (fRows.length - 4) + ' more</summary>' +
+    fRows.slice(4).map(function(x) { return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('') + '</details>' : '';
+  var funds = sumCol('Funds', 5, escHtml(strategyName()), fitTxt, fRows.slice(0, 4), more);
 
   return '<section class="qsum">' + client + plan + funds + '</section>';
 }
@@ -3503,13 +2334,15 @@ function projChart(svg, legend) {
   return '<div class="pj-main"><div class="pj-ch"><h3 class="card-t">How the fund could grow</h3>' + legendHtml(legend) + '</div>' +
     svg + '<div class="wbox">' + escHtml(QT_TEXT.packWarnings.estimates) + '</div></div>';
 }
-// Year-by-year table, collapsed until asked for.
-function projTableCard(title, sub, cols, rows) {
+// Year-by-year table, collapsed until asked for. key: which table (each opens on its own; default 'main').
+function projTableCard(title, sub, cols, rows, key) {
+  key = key || 'main';
+  var open = !!S.resOpen[key];
   return '<section class="card flush"><div class="tcard-h"><div><h3 class="card-t">' + escHtml(title) + '</h3>' +
     '<p class="tcard-s">' + escHtml(sub) + '</p></div>' +
-    '<button type="button" class="btn sm" aria-expanded="' + !!S.resAllYears + '" onclick="toggleAllYears()">' +
-    (S.resAllYears ? 'Hide table' : 'Show table') + ' <span aria-hidden="true">' + (S.resAllYears ? '⌃' : '⌄') + '</span></button></div>' +
-    (S.resAllYears ? projTable(cols, rows) : '') + '</section>';
+    '<button type="button" class="btn sm" aria-expanded="' + open + '" onclick="toggleAllYears(\'' + key + '\')">' +
+    (open ? 'Hide table' : 'Show table') + ' <span aria-hidden="true">' + (open ? '⌃' : '⌄') + '</span></button></div>' +
+    (open ? projTable(cols, rows) : '') + '</section>';
 }
 function resPrsaProjection(r) {
   var gp = r.isGlidepath;
@@ -3528,7 +2361,13 @@ function resPrsaProjection(r) {
     projTableCard('Projected benefits by year', 'Total paid in and projected value for each year to retirement',
       ['Year', 'Age', 'Total paid in', 'Projected value'], rows);
 }
+// Whether the ARF / Investment Bond growth rates can be changed on the results page. Off everywhere, lite mode
+// included (2026-12-02): the projection always uses the default rates, shown read-only. Kept as a switch in case an
+// internal-only build wants it back.
+var RATE_FLEX_ON = false;
+function rateFlexOn() { return RATE_FLEX_ON; }
 function rateInput(id, label, val, def, over, max, onchange) {
+  if (!rateFlexOn()) return '<div class="pj-rows"><div><span>' + label + '</span><b>' + pct(val) + '</b></div></div>';
   return '<div class="f-row"><label class="f" for="' + id + '">' + label + '</label>' +
     '<div class="affix has-suf"><input type="number" id="' + id + '" min="0" max="' + (max * 100) + '" step="0.05" value="' + (val * 100).toFixed(2) + '" onchange="' + onchange + '"><span class="suf">%</span></div>' +
     '<div class="hint">' + (over ? '<span class="ovr">Edited</span> · <button type="button" class="lnk" onclick="' + onchange.replace('this.value', 'null') + '">Reset to ' + pct(def) + '</button>' : 'Default ' + pct(def)) + '</div></div>';
@@ -3548,16 +2387,16 @@ function resArfProjection(r) {
   var rates = '<div class="card side rates"><h3 class="card-t" style="margin-bottom:14px">Growth rates</h3>' +
     rateInput('rate1', 'Growth rate 1 (a year)', r.rate1, arfDefaultRate1(inp), r.rate1Overridden, ARF_MAX_RATE, "setArfRate('rate1', this.value)") +
     rateInput('rate2', 'Growth rate 2 (a year)', r.rate2, arfDefaultRate2(), r.rate2Overridden, ARF_MAX_RATE, "setArfRate('rate2', this.value)") +
-    '<p class="hint" style="margin:0">Rate 1 defaults to the portfolio\'s blended growth rate; rate 2 to the Euro Cash rate. Maximum ' + pct(ARF_MAX_RATE) + '.</p></div>';
+    '<p class="hint" style="margin:0">' + (rateFlexOn() ? 'Rate 1 defaults to the portfolio\'s blended growth rate; rate 2 to the Euro Cash rate. Maximum ' + pct(ARF_MAX_RATE) + '.' : 'Rate 1 is the portfolio\'s blended growth rate; rate 2 is the Euro Cash rate.') + '</p></div>';
   var chart = '<div class="card"><div class="cc-h"><h3 class="card-t">How the fund could last</h3>' + legendHtml([['', 'At ' + pct(r.rate1) + ' growth'], ['dash', 'At ' + pct(r.rate2) + ' growth']]) + '</div>' +
     qtArfChart(r, 660, 300, { legend: false }) + '<p class="foot-note">Fund value after income and charges.</p>' +
     '<div class="wbox">' + escHtml(QT_TEXT.packWarnings.estimates) + '</div></div>';
   var h = '<div class="cols">' + chart + '<div class="stack">' + rates + '</div></div>';
-  [[r.p1, r.rate1], [r.p2, r.rate2]].forEach(function(x) {
+  [[r.p1, r.rate1], [r.p2, r.rate2]].forEach(function(x, xi) {
     var pp = x[0];
-    h += '<div class="card flush"><div class="tcard-h"><h3 class="card-t">At ' + pct(x[1]) + ' growth a year</h3></div>' +
-      projTable(['Year', 'Age', 'A. Contribution', 'B. Growth to date', 'C. Charges to date', 'D. Income to date', 'E. Projected value'],
-        pp.rows.map(function(rw) { return { tot: pp.fundZeroYear === rw.year, c: [rw.year, rw.age, fEUR(rw.A), fEUR(rw.B), fEUR(rw.C), fEUR(rw.D), fEUR(rw.E)] }; })) + '</div>';
+    h += projTableCard('At ' + pct(x[1]) + ' growth a year', 'Income, charges and projected value for each year',
+      ['Year', 'Age', 'A. Contribution', 'B. Growth to date', 'C. Charges to date', 'D. Income to date', 'E. Projected value'],
+      pp.rows.map(function(rw) { return { tot: pp.fundZeroYear === rw.year, c: [rw.year, rw.age, fEUR(rw.A), fEUR(rw.B), fEUR(rw.C), fEUR(rw.D), fEUR(rw.E)] }; }), 'arf' + (xi + 1));
   });
   return h;
 }
@@ -3574,14 +2413,14 @@ function resIbProjection(r) {
   var p = r.p, inp = engineInput(), hasAge = r.startAge != null;   // no ages for a corporate policyholder
   var rates = '<div class="card side rates"><h3 class="card-t" style="margin-bottom:14px">Growth rate</h3>' +
     rateInput('i-rate', 'Growth rate (a year)', r.rate, ibDefaultRate(inp), r.rateOverridden, IB_MAX_RATE, 'setIbRate(this.value)') +
-    '<p class="hint" style="margin:0">Defaults to the portfolio\'s blended growth rate, capped at ' + pct(IB_MAX_RATE) + '.</p></div>';
+    '<p class="hint" style="margin:0">' + (rateFlexOn() ? 'Defaults to the portfolio\'s blended growth rate, capped at ' + pct(IB_MAX_RATE) + '.' : 'The portfolio\'s blended growth rate, capped at ' + pct(IB_MAX_RATE) + '.') + '</p></div>';
   var chart = '<div class="card"><div class="cc-h"><h3 class="card-t">How the fund could grow</h3>' + legendHtml([['', 'At ' + pct(r.rate) + ' growth']]) + '</div>' +
     qtIbChart(r, 660, 300, { legend: false }) + '<p class="foot-note">Fund value after charges, regular withdrawals and exit tax.</p>' +
     '<div class="wbox">' + escHtml(QT_TEXT.packWarnings.estimates) + '</div></div>';
   return '<div class="cols">' + chart + '<div class="stack">' + rates + '</div></div>' +
-    '<div class="card flush"><div class="tcard-h"><h3 class="card-t">Projected values</h3></div>' +
-    projTable((hasAge ? ['Year', 'Age'] : ['Year']).concat(['A. Contributions', 'B. Growth to date', 'C. Charges to date', 'D. Tax to date', 'E. Regular withdrawals to date (after tax)', 'F. Projected value']),
-      p.rows.map(function(rw) { return { tot: p.fundZeroYear === rw.year, c: (hasAge ? [rw.year, rw.age] : [rw.year]).concat([fEUR(rw.A), fEUR(rw.B), fEUR(rw.C), fEUR(rw.D), fEUR(rw.E), fEUR(rw.F)]) }; })) + '</div>';
+    projTableCard('Projected values', 'Charges, tax and projected value for each year',
+      (hasAge ? ['Year', 'Age'] : ['Year']).concat(['A. Contributions', 'B. Growth to date', 'C. Charges to date', 'D. Tax to date', 'E. Regular withdrawals to date (after tax)', 'F. Projected value']),
+      p.rows.map(function(rw) { return { tot: p.fundZeroYear === rw.year, c: (hasAge ? [rw.year, rw.age] : [rw.year]).concat([fEUR(rw.A), fEUR(rw.B), fEUR(rw.C), fEUR(rw.D), fEUR(rw.E), fEUR(rw.F)]) }; }), 'ib');
 }
 function stat3(k, v, s) { return '<div><div class="k">' + k + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; }
 function resCharges(r) {
@@ -3626,7 +2465,7 @@ function remBars(bars) {
   var top = Math.max(step, Math.ceil((mx || 1) / step) * step), ph = H - pt - pb, pw = W - pl - pr;
   function y(v) { return pt + ph - v / top * ph; }
   var slot = pw / n, bw = Math.max(2, Math.min(46, slot * 0.78)), every = Math.max(1, Math.ceil(n / 14));
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Remuneration by policy year" style="display:block;font-family:inherit">';
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Commission by policy year" style="display:block;font-family:inherit">';
   for (var g = 0; g <= top + 1e-9; g += step) {
     var gy = y(g).toFixed(1);
     svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + gy + '" y2="' + gy + '" stroke="' + (g ? '#EEF2F6' : '#D5DDE6') + '"/>' +
@@ -3651,9 +2490,9 @@ function resRemuneration(r) {
     if (r.spRaw > 0) il.push(fEUR(r.spUpfrontComm) + ' · ' + pct(r.spUpRate) + ' of single' + sdTag);
     if (r.ofvRaw > 0) il.push(fEUR(r.ofvUpfrontComm) + ' · ' + pct(r.spUpRate) + ' of transfer' + sdTag);
     if (r.rpRaw > 0) il.push(fEUR(r.rpUpfrontComm) + ' · ' + pct(r.rpUpfrontPct) + ' of year-1 regular');
-    h += kcard('Initial remuneration', fEUR(r.totalInitialComm), il.join('<br>'));
-    h += kcard('Trail remuneration', fEUR(r.totalOngoingComm), pct(r.cc.ongoing) + ' a year of fund value, projected to retirement');
-    h += kcard('Clawback', r.clawback ? 'Applies' : 'None', r.clawback ? 'on cool-off, or on surrender/transfer to another PRSA provider, in the first 5 years' : '', r.clawback ? 'amb' : '');
+    h += kcard('Initial commission', fEUR(r.totalInitialComm), il.join('<br>'));
+    h += kcard('Trail commission', fEUR(r.totalOngoingComm), pct(r.cc.ongoing) + ' a year of fund value, projected to retirement');
+    h += kcard('Clawback', r.clawback ? 'Applies' : 'None', r.clawback ? 'on cancelling in the cooling-off period, or on surrender/transfer to another PRSA provider, in the first 5 years' : '', r.clawback ? 'amb' : '');
     r.snapshots.forEach(function(s) {
       var init = s.year === 1 && !s.isMat ? r.totalInitialComm : 0;
       bars.push({ label: s.isMat ? 'Ret.' : String(s.year), isMat: s.isMat, init: init, trail: Math.max(0, s.commInYear - init) });
@@ -3665,9 +2504,9 @@ function resRemuneration(r) {
     var il2 = [fEUR(spPart) + ' · ' + pct(r.spUpRate) + ' of ' + (S.product === 'ib' ? 'single' : 'contribution') +
       (r.tieredBonus > 0 ? ' <span class="ovr">Tiered bonus</span>' : '') + (r.specialDeal > 0 ? ' <span class="ovr">Special deal</span>' : '') + (r.spUpOverridden ? ' <span class="ovr">Edited</span>' : '')];
     if (S.product === 'ib' && r.rpInitialComm > 0) il2.push(fEUR(r.rpInitialComm) + ' · ' + pct(IB_CODES[r.code].rpUp) + ' of year-1 regular');
-    h += kcard('Initial remuneration', fEUR(r.initialComm), il2.join('<br>'));
-    h += kcard('Trail remuneration', fEUR(trail), pct(r.cc.ongoing) + ' a year of fund value, over ' + (S.product === 'ib' ? r.years : 40) + ' years at ' + pct(rate));
-    h += kcard('Clawback', r.clawback ? 'Applies' : 'None', r.clawback ? (S.product === 'arf' ? 'on cool-off only' : 'on cool-off, and as set out in the charges') : '', r.clawback ? 'amb' : '');
+    h += kcard('Initial commission', fEUR(r.initialComm), il2.join('<br>'));
+    h += kcard('Trail commission', fEUR(trail), pct(r.cc.ongoing) + ' a year of fund value, over ' + (S.product === 'ib' ? r.years : 40) + ' years at ' + pct(rate));
+    h += kcard('Clawback', r.clawback ? 'Applies' : 'None', r.clawback ? (S.product === 'arf' ? 'on cancelling in the cooling-off period only' : 'on cancelling in the cooling-off period, and as set out in the charges') : '', r.clawback ? 'amb' : '');
     var last = 0;
     yearly.forEach(function(y, i) { if (y.comm >= 0.5) last = i; });
     yearly.slice(0, last + 1).forEach(function(y) {
@@ -3680,18 +2519,18 @@ function resRemuneration(r) {
   if (S.remTable) {
     var trs = [], head;
     if (isPrsa) {
-      head = ['Year', 'Contributions in year', 'Remuneration in year'];
+      head = ['Year', 'Contributions in year', 'Commission in year'];
       qtPrsaRows(r).forEach(function(s) { var c = qtPrsaContribInYear(r, s); trs.push({ tot: s.isMat, c: [s.isMat ? 'Retirement' : s.year, c > 0 ? fEUR(c) : '–', fEUR(s.commInYear)] }); });
     } else if (S.product === 'arf') {
       head = ['Year', 'Contributions in year', 'At ' + pct(r.rate1), 'At ' + pct(r.rate2)];
       r.p1.commRows.forEach(function(c1, i) { trs.push({ c: [c1.year, c1.contrib > 0 ? fEUR(c1.contrib) : '–', fEUR(c1.comm), fEUR((r.p2.commRows[i] || {}).comm)] }); });
     } else {
-      head = ['Year', 'Contributions in year', 'Remuneration in year'];
+      head = ['Year', 'Contributions in year', 'Commission in year'];
       r.p.commRows.forEach(function(c1) { trs.push({ c: [c1.year, c1.contrib > 0 ? fEUR(c1.contrib) : '–', fEUR(c1.comm)] }); });
     }
     t = '<div style="margin:16px -28px -28px; border-top:1px solid var(--line)">' + projTable(head, trs) + '</div>';
   }
-  return '<div class="kcards">' + h + '</div><div class="card"><h3 class="card-t">Remuneration by year</h3><div class="remchart">' + remBars(bars) + '</div>' +
+  return '<div class="kcards">' + h + '</div><div class="card"><h3 class="card-t">Commission by year</h3><div class="remchart">' + remBars(bars) + '</div>' +
     '<div class="rc-foot">' + legendHtml([['sq', 'Initial', 'background:#003781'], ['sq', 'Trail', 'background:#7fb2d9']]) +
     '<span class="hint" style="margin:0 0 0 auto; padding-right:16px">' + note + 'Projected figures, not guaranteed.</span><button type="button" class="lnk" onclick="toggleRemTable()">' + (S.remTable ? 'Hide table' : 'Show table') + '</button></div>' + t + '</div>';
 }
@@ -3727,7 +2566,7 @@ function setMode(k, m) {
   if (k === 'cover') S.coverMode = m; else S.sosMode = m;
   renderReport();
 }
-// True once the adviser has changed the Statement of Suitability from the template (or written their own)
+// True once the advisor has changed the Statement of Suitability from the template (or written their own)
 function sosEdited() {
   if (modeOf('sos') === 'own') return !!S.own.sos.trim();
   return S.text.sos != null && S.text.sos !== S.basis.sos;
@@ -3769,22 +2608,19 @@ function textContext() {
   var r = S.result, T = QT_TEXT, isPrsa = S.product === 'prsa';
   var isGlidepath = isPrsa && !!r.isGlidepath;
   var riskSentence, portfolioRiskSentence;
+  var gtee = qtRiskGteeSlot(qtFundRows({ r: r, product: S.product }).filter(function(fr) { return fr.gmab; }).map(function(fr) { return fr.fund.name; }));
   if (isGlidepath) {
-    var profile = strategyRiskProfile(r.stratObj), fit = strategyRiskFit(r.stratObj, S.risk.sri);
-    riskSentence = fit.aligned ? T.sosRiskMatch
-      : qtFill(fit.direction === 'higher' ? T.sosRiskHigher : T.sosRiskLower, { reason: S.risk.reason.trim() });
-    // The SoS is printed, so indicative figures are rounded (decimals are shown on screen only)
-    var path = glidepathSriPath(r.stratObj, r.termMonths);
-    portfolioRiskSentence = !PORTFOLIO_SRI_ON ? qtFill(T.sosPortfolioRiskGlidepathNoSri, { profile: profile || 'Medium' })
-      : qtFill(T.sosPortfolioRiskGlidepath, { profile: profile || 'Medium',
-      sriStart: path ? fmtRisk(path.start) : '–', sriEnd: path ? fmtRisk(path.end) : '–' });
-  } else if (!PORTFOLIO_SRI_ON) {
+    var profile = strategyRiskProfile(r.stratObj);
+    riskSentence = '';   // described only: not compared with the client's attitude to risk (decided 2026-12-03)
+    // No calculated rating for a glidepath: its risk profile is stated as a description
+    portfolioRiskSentence = qtFill(T.sosPortfolioRiskGlidepathNoSri, { profile: profile || 'Medium' });
+  } else if (!portfolioRiskOn(S.lite)) {
     riskSentence = '';   // no portfolio figure to compare with the client's rating
     portfolioRiskSentence = T.sosPortfolioRiskFunds;
   } else {
     var pr = Math.round(r.portfolioSri);
     riskSentence = pr === S.risk.sri ? T.sosRiskMatch : qtFill(pr > S.risk.sri ? T.sosRiskHigher : T.sosRiskLower, { reason: S.risk.reason.trim() });
-    portfolioRiskSentence = qtFill(T.sosPortfolioRiskNumeric, { portfolioSri: pr, portfolioSriLabel: ESMA_LABELS[pr] });
+    portfolioRiskSentence = qtFill(T.sosPortfolioRiskNumeric, { portfolioSri: pr, portfolioSriLabel: ESMA_LABELS[pr], gtee: gtee });
   }
   // Cover letter "Enclosed:" list, from the sections in the pack
   var enc = ['sos', 'riskprofile'].filter(function(k) { return S.sections[k] && !sectionNA(k); });
@@ -3793,12 +2629,12 @@ function textContext() {
   var enclosedList = enc.length ? enc.map(function(k) { return '- ' + T.coverEnclosed[k]; }).join('\n') : '- Your personal quotation';
   var initial = isPrsa ? r.totalInitialComm : r.initialComm;
   var remun = initial > 0
-    ? 'We will receive initial remuneration of ' + fEUR(initial) + (r.cc.ongoing > 0 ? ' and trail remuneration of ' + pct(r.cc.ongoing) + ' a year of your fund value' : '') + ', paid by Allianz Global Life from its charges.'
-    : (r.cc.ongoing > 0 ? 'We will receive trail remuneration of ' + pct(r.cc.ongoing) + ' a year of your fund value, paid by Allianz Global Life from its charges.' : 'We do not receive remuneration from Allianz Global Life for this policy.');
+    ? 'We will receive initial commission of ' + fEUR(initial) + (r.cc.ongoing > 0 ? ' and trail commission of ' + pct(r.cc.ongoing) + ' a year of your fund value' : '') + ', paid by Allianz Global Life from its charges.'
+    : (r.cc.ongoing > 0 ? 'We will receive trail commission of ' + pct(r.cc.ongoing) + ' a year of your fund value, paid by Allianz Global Life from its charges.' : 'We do not receive commission from Allianz Global Life for this policy.');
   // Risk profiler answers (Step 3) fill the circumstances, attitude-to-risk and sustainability passages
   var prof = profilerDone(), narr = null, esg;
   if (prof) narr = RiskProfiler.narrative(S.risk.pAnswers, rpContext(), prof, { suggestedSri: prof.sri, chosenSri: S.risk.sri, overrideReason: S.risk.pReason });
-  // Sustainability preferences, from Step 3. With preferences, the adviser writes how the funds meet them
+  // Sustainability preferences, from Step 3. With preferences, the advisor writes how the funds meet them
   // (sosEsgPrompt): the tool makes no claim that they do. DRAFT wording.
   var esgLead = narr && narr.sustainability ? narr.sustainability : null;
   if (S.risk.esg === false) esg = esgLead || T.sosEsgNo;
@@ -3822,6 +2658,7 @@ function textContext() {
   var gNote = qtGuaranteeNote(qtFundRows({ r: r, product: S.product }));
   ctx.guaranteeNote = gNote;
   ctx.guaranteeClause = gNote ? T.sosGuaranteeClause : '';
+  ctx.prsaRiskSentence = T.sosPrsaRisk + (gNote ? T.sosPrsaRiskGuarantee : T.sosPrsaRiskNoGuarantee);
   if (isPrsa) {
     var parts = [];
     if (r.ofvRaw > 0) parts.push('a transfer value of ' + fEUR(r.ofvRaw));
@@ -3922,7 +2759,7 @@ function attachDocs() {
   var ct = S.ib.ctype || '';
   return qtSupportingDocs({ product: S.product, fundIds: ids, single: ctHas(ct, 'sp'), regular: ctHas(ct, 'rp') });
 }
-// What the adviser has switched on: { product: bool, kids: bool, factsheets: bool }
+// What the advisor has switched on: { product: bool, kids: bool, factsheets: bool }
 function attachInclude() { return { product: !!S.sections.product, kids: !!S.sections.kids && !sectionNA('kids'), factsheets: !!S.sections.factsheets }; }
 function attachedList() {
   var d = attachDocs(), inc = attachInclude();
@@ -4016,7 +2853,7 @@ function promptsIn(text) {
 
 // ── Document editor (Use the Allianz template) ──
 // The text is stored as plain markup: "## " heading, "- " bullet, blank line = new paragraph, [[prompts]].
-// It is shown as a document the adviser can type anywhere in: auto-filled values in grey boxes, and
+// It is shown as a document the advisor can type anywhere in: auto-filled values in grey boxes, and
 // [[guidance]] as ordinary editable text under a soft amber highlight. The highlight is a marker, not
 // a control -- it clears itself as soon as the text differs from the guidance it started as.
 function edInline(s) {
@@ -4288,10 +3125,10 @@ function reviewChecks() {
     if (k === 'sos' && sosEsgMissing()) out.push({ ok: false, text: 'Statement of Suitability: set out the client\'s sustainability preferences' });
   });
   out.push({ ok: allTabsSeen(), text: allTabsSeen() ? 'Results reviewed' : 'Results: review all three tabs' });
-  if (!S.lite && (PORTFOLIO_SRI_ON || pf.isGlidepath)) out.push({ ok: !pf.mismatch || overrideValid(), text: pf.mismatch ? 'Risk higher than the client\'s rating, reason recorded' : pf.direction === 'lower' ? 'Risk lower than the client\'s rating, no reason needed' : 'Risk aligned, no override needed' });
+  if (!S.lite && portfolioRiskOn(S.lite) && !pf.isGlidepath) out.push({ ok: !pf.mismatch || overrideValid(), text: pf.mismatch ? 'Risk higher than the client\'s rating, reason recorded' : pf.direction === 'lower' ? 'Risk lower than the client\'s rating, no reason needed' : 'Risk aligned, no override needed' });
   return out;
 }
-// Warnings are the adviser's call to make; only hard failures hold the pack back.
+// Warnings are the advisor's call to make; only hard failures hold the pack back.
 function packReady(checks) {
   return (checks || reviewChecks()).every(function(c) { return c.ok || c.warn; });
 }
@@ -4371,7 +3208,7 @@ function profilePackData() {
 }
 function packData(noAutoPrint) {
   return {
-    // Lite mode: the pack carries no adviser details, even if some were entered before lite was switched on
+    // Lite mode: the pack carries no advisor details, even if some were entered before lite was switched on
     product: S.product, r: S.result, broker: S.lite ? { firm:'', name:'', title:'', email:'', phone:'', address:'', regStatement:'', logo:'' } : S.broker, client: effClient(), risk: S.risk, lite: S.lite,
     productName: productName(), strategyName: strategyName(),
     sections: packSectionFlags(), profile: profilePackData(), coverText: docText('cover'), sosText: docText('sos'), noAutoPrint: !!noAutoPrint,

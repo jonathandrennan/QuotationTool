@@ -29,7 +29,7 @@ function arfBaseSpUp(inp) {
 function arfSpUpRate(inp) {
   return inp.spUpOverride != null ? inp.spUpOverride : arfBaseSpUp(inp);
 }
-// Lowest and highest initial commission the adviser can set: the code's range (ARF_SP_COMM_RANGE)
+// Lowest and highest initial commission the advisor can set: the code's range (ARF_SP_COMM_RANGE)
 // shifted up by any special deal, so the special deal always sits on top and the allocation
 // stays inside the range the spec allows.
 function arfSpCommLimits(inp) {
@@ -295,6 +295,7 @@ function runArfQuote(inp) {
     var a = (inp.diyAllocs[f.id] || 0) / 100;
     if (a > 0) mix.push({ fund: f, weight: a, gmab: !!(inp.diyGmab[f.id] && f.gmab) });
   });
+  var risk = mixRisk(mix);
   return {
     product: 'arf', inputs: inp, code: inp.code, cc: cc,
     p1: p1, p2: p2, rate1: rate1, rate2: rate2, bm: bm,
@@ -307,6 +308,6 @@ function runArfQuote(inp) {
     hasSurrender: cc.surrender.some(function(x){ return x > 0; }),
     hasGuarantee: mix.some(function(x){ return x.gmab; }),
     mix: mix,
-    portfolioRisk: mixRisk(mix), portfolioSri: (mixRisk(mix) || {}).cls || 0, portfolioVol: (mixRisk(mix) || {}).vol || 0
+    portfolioRisk: risk, portfolioSri: risk ? risk.cls : 0, portfolioVol: risk ? risk.vol : 0
   };
 }

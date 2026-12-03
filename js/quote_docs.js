@@ -9,16 +9,18 @@
 //   docs/kids/<fund>_recurrent.pdf    Investment Bond fund KIDs, recurrent contribution
 //   docs/kids/generic_single.pdf, generic_recurrent.pdf
 //   docs/Brochures/<file>             customer brochure for each product (QT_DOCS.brochures)
-// Downloaded 09/10/2026 from allianzgloballife.ie (fund centre and Investment Bond pages). Refresh by replacing the
-// files and updating the dates below. KIDs are only held for the Investment Bond; no PRSA / ARF KIDs are held yet.
+// Downloaded from allianzgloballife.ie (fund centre and Investment Bond pages). Refresh the factsheets monthly with
+// tools/refresh_factsheets.py (it replaces the PDFs and the dates below); KIDs are replaced by hand. KIDs are only held for the Investment Bond; no PRSA / ARF KIDs are held yet.
 //
 // Requires js/vendor/pdf-lib.min.js (only for qtBuildSupportingPdf).
 
 var QT_DOCS = {
   dir: 'docs/',
+  // Fund Centre page, linked from the pack text. Refresh the factsheets monthly with tools/refresh_factsheets.py
+  fundCentreUrl: 'https://www.allianzgloballife.ie/products/fund-centre.html',
   // Factsheet "as of" dates, read from each PDF. HSBC ETF factsheets carry no machine-readable date (2026 edition).
-  factsheetAsOf: { cash: '31/08/2026', afisd: '31/08/2026', afie: '31/08/2026', ss30: '31/08/2026', ss50: '31/08/2026', ss75: '31/08/2026',
-                   dm15: '31/08/2026', dm50: '31/08/2026', dm75: '31/08/2026', bsri: '31/08/2026', etfe: '2026', etfw: '2026', etfs: '2026' },
+  factsheetAsOf: { cash: '31/10/2026', afisd: '31/10/2026', afie: '31/10/2026', ss30: '31/10/2026', ss50: '31/10/2026', ss75: '31/10/2026',
+                   dm15: '31/10/2026', dm50: '31/10/2026', dm75: '31/10/2026', bsri: '31/10/2026', etfe: '2026', etfw: '2026', etfs: '2026' },
   kidFunds: ['cash', 'afisd', 'afie', 'ss30', 'ss50', 'ss75', 'dm15', 'dm50', 'dm75', 'bsri', 'etfe', 'etfw', 'etfs'],
   kidProducts: ['ib'],
   // Customer brochure for each product, in docs/Brochures/
@@ -27,7 +29,7 @@ var QT_DOCS = {
 
 function qtDocFundId(id) { return (typeof QT_FUND_ALIAS !== 'undefined' && QT_FUND_ALIAS[id]) || id; }
 function qtDocFundName(id) {
-  var f = (typeof FUNDS_MAP !== 'undefined' && FUNDS_MAP[id]) || null;
+  var f = (typeof FUND_BY_ID !== 'undefined' && FUND_BY_ID[id]) || null;
   return f ? f.name : id;
 }
 

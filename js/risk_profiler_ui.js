@@ -1,7 +1,7 @@
 // risk_profiler_ui.js — the Risk Profiler questionnaire, as a component you mount into any element.
 // The questions are split into parts (one shown at a time, with a step strip and Back / Continue),
 // and the result has its own final screen: the risk rating, capacity for loss, knowledge level, any limit
-// that applies and, for the adviser, the flags. It injects its own scoped styles (everything is under
+// that applies and, for the advisor, the flags. It injects its own scoped styles (everything is under
 // .rp) and reads the host's CSS variables (--navy, --line, ...) when they exist, so it matches the
 // Quotation Tool and still looks right on a plain page.
 //
@@ -10,7 +10,7 @@
 //     seen: null,                                   // optional: the answers when the result was first shown (flag F6)
 //     context: { dob: '1985-06-15' },               // optional, see RiskProfiler.evaluate
 //     sri: { labels: [...], colors: [...] },        // optional, defaults to RP_CONFIG
-//     showFlags: true,                              // optional: list the adviser's flags on the result
+//     showFlags: true,                              // optional: list the advisor's flags on the result
 //     onChange: function(state) { ... },            // state = { answers, seen, result }
 //     onFinish: function(state) { ... },            // optional: adds a button to the completed result
 //     finishLabel: 'Use this result',               // its label
@@ -498,14 +498,14 @@ var RiskProfilerUI = (function() {
       if (lim.timeApplied && lim.time === lim.ceiling) notes.push('<div class="rp-note">' + esc(fill(T.limitTime, { horizon: r.horizon.term, cap: lim.time })) + '</div>');
       if (lim.capacityApplied && lim.capacity === lim.ceiling) notes.push('<div class="rp-note">' + esc(fill(T.limitCapacity, { cap: lim.capacity })) + '</div>');
       if (notes.length) h += '<div class="rp-notes">' + notes.join('') + '</div>';
-      // The answers, then the adviser's flags
+      // The answers, then the advisor's flags
       h += '<div class="rp-ans" data-answers><h3>Your answers</h3>' + RP.summary(answers, ctx).map(function(sec) {
         return '<h4>' + esc(sec.title) + '</h4><dl>' + sec.rows.map(function(rw) {
           return '<div class="r"><dt>' + esc((rw.num ? 'Q' + rw.num + '. ' : '') + rw.q) + '</dt><dd>' + rw.a.map(esc).join('<br>') + '</dd></div>';
         }).join('') + '</dl>';
       }).join('') + '</div>';
       if (opts.showFlags !== false && r.flags.length) {
-        h += '<div class="rp-notes"><div class="rp-note warn" data-flags><b>For the adviser: ' + r.flags.length + ' flag' + (r.flags.length > 1 ? 's' : '') + '</b><ul>' +
+        h += '<div class="rp-notes"><div class="rp-note warn" data-flags><b>For the advisor: ' + r.flags.length + ' flag' + (r.flags.length > 1 ? 's' : '') + '</b><ul>' +
           r.flags.map(function(f) { return '<li data-flag="' + f.id + '"><b>' + esc(f.title) + ':</b> ' + esc(f.text) + '</li>'; }).join('') + '</ul></div></div>';
       }
       var N = T.screenNotice || T.resultNotice;

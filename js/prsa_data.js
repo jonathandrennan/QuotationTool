@@ -1,55 +1,26 @@
 // prsa_data.js — Allianz Vantage PRSA data: funds, product codes, regulatory constants, ILT15 mortality,
-// glidepath allocations and investment strategies. Edit the figures here directly.
+// glidepath allocations and investment strategies. Edit the figures here directly (fund figures: fund_data.js).
 
 // ─── FUNDS ──────────────────────────────────────────────────────────────────
-// gross:        annual gross growth rate (before the 6% cap)
-// charge:       fund management charge used in projections, including glidepaths (getGP). It is the maximum
-//               of the range on the PDCs, which state that projections use the maximum.
-// chargeQuoted: fund management charge quoted in the brochure (p.31), shown on screen and in documents
-// gmab:         annual charge for the optional guarantee (0 = not available); gmabLevel: share of value protected
-// esma:         published risk rating (Aug 2026 brochure p.31); used for display and suitability checks only
-// isin:         brochure pp.32–38
-// assets:       nominal equity / fixed income / cash split (PDC "typical equity content", reconciled to the
-//               brochure lifecycle tables pp.24–26)
-// targetVol:    DMAS funds only; the brochure gives no target range for Strategy Select
-var FUNDS = [
-  { id:'cash',  name:'Allianz Euro Cash',                          gross:0.032,    charge:0.0018, chargeQuoted:0.0016, gmab:0,      gmabLevel:0,    color:'#D97706', type:'ulng', esma:1, isin:'LU2575878199', assets:{eq:0,    fi:0,    cash:1}, desc:'Aims for a money market-related return, with security of capital, value stability and liquidity, by investing in assets with ecological or social characteristics under the sustainable and responsible investment (SRI) strategy.' },
-  { id:'afisd', name:'Allianz Advanced Fixed Income Short Duration',gross:0.0425,   charge:0.0024, chargeQuoted:0.0022, gmab:0,      gmabLevel:0,    color:'#1a9e5c', type:'ulng', esma:2, isin:'LU1328247389', assets:{eq:0,    fi:1,    cash:0}, desc:'Invests mainly in interest-bearing securities, aiming for an above-average long-term return compared with the European short duration bond market, and promotes environmental, social and governance criteria. Up to 25% may be held in high-yield bonds and up to 20% in emerging market bonds.' },
-  { id:'afie',  name:'Allianz Advanced Fixed Income Euro',         gross:0.0425,   charge:0.0028, chargeQuoted:0.0027, gmab:0,      gmabLevel:0,    color:'#2da86a', type:'ulng', esma:3, isin:'LU2190101332', assets:{eq:0,    fi:1,    cash:0}, desc:'Invests mainly in interest-bearing securities, aiming for an above-average long-term return measured against the eurozone government bond market, and promotes environmental, social and governance criteria. Up to 20% may be held in high-yield bonds, and emerging market bonds may also be held.' },
-  { id:'ss30',  name:'Allianz Strategy Select 30',                 gross:0.05135,  charge:0.0025, chargeQuoted:0.0025, gmab:0.0065, gmabLevel:0.93, color:'#003781', type:'ulng', esma:4, isin:'LU1901058732', assets:{eq:0.30, fi:0.70, cash:0}, desc:'Invests to a variable extent in international equities and euro bonds, lowering equity exposure when market volatility is high and raising it when volatility is low. Aims for a return comparable to a mixed portfolio of 30% international stocks and 70% medium-term euro bonds. Optional rolling guarantee available.' },
-  { id:'dm15',  name:'Allianz Dynamic Multi Asset Strategy SRI 15', gross:0.046925, charge:0.0059, chargeQuoted:0.0049, gmab:0,      gmabLevel:0,    color:'#A78BFA', type:'ulng', esma:4, isin:'LU3068734238', assets:{eq:0.15, fi:0.85, cash:0}, targetVol:'3–7%',   desc:'Invests in a broad range of asset classes, focused on global equities and bonds, under the sustainable and responsible investment (SRI) strategy. Aims for a medium-term return comparable to 15% global stocks and 85% global bonds hedged to euro, with volatility managed within a pre-set range of 3–7% in the medium to long term.' },
-  { id:'ss50',  name:'Allianz Strategy Select 50',                 gross:0.05725,  charge:0.0025, chargeQuoted:0.0025, gmab:0.0075, gmabLevel:0.90, color:'#00A0B4', type:'ulng', esma:4, isin:'LU1462180164', assets:{eq:0.50, fi:0.50, cash:0}, desc:'Invests to a variable extent in international equities and euro bonds, lowering equity exposure when market volatility is high and raising it when volatility is low. Aims for a return comparable to a mixed portfolio of 50% international stocks and 50% medium-term euro bonds. Optional rolling guarantee available.' },
-  { id:'ss75',  name:'Allianz Strategy Select 75',                 gross:0.064625, charge:0.0025, chargeQuoted:0.0025, gmab:0.0085, gmabLevel:0.85, color:'#0064B4', type:'ulng', esma:5, isin:'LU1462191526', assets:{eq:0.75, fi:0.25, cash:0}, desc:'Invests to a variable extent in international equities and euro bonds, lowering equity exposure when market volatility is high and raising it when volatility is low. Aims for a return comparable to a mixed portfolio of 75% international stocks and 25% medium-term euro bonds. Optional rolling guarantee available.' },
-  { id:'dm50',  name:'Allianz Dynamic Multi Asset Strategy SRI 50', gross:0.05725,  charge:0.0067, chargeQuoted:0.0059, gmab:0,      gmabLevel:0,    color:'#8B5CF6', type:'ulng', esma:4, isin:'LU3068734667', assets:{eq:0.50, fi:0.50, cash:0}, targetVol:'6–12%',  desc:'Invests in a broad range of asset classes, focused on global equities and bonds, under the sustainable and responsible investment (SRI) strategy. Aims for a medium-term return comparable to 50% global stocks and 50% global bonds hedged to euro, with volatility managed within a pre-set range of 6–12% in the medium to long term.' },
-  { id:'dm75',  name:'Allianz Dynamic Multi Asset Strategy SRI 75', gross:0.064625, charge:0.0072, chargeQuoted:0.0065, gmab:0,      gmabLevel:0,    color:'#6366F1', type:'ulng', esma:5, isin:'LU3068734824', assets:{eq:0.75, fi:0.25, cash:0}, targetVol:'10–16%', desc:'Invests in a broad range of asset classes, focused on global equities and bonds, under the sustainable and responsible investment (SRI) strategy. Aims for a medium-term return comparable to 75% global stocks and 25% global bonds hedged to euro, with volatility managed within a pre-set range of 10–16% in the medium to long term.' },
-  { id:'bsri',  name:'Allianz Best Styles Global Equity SRI',      gross:0.072,    charge:0.0050, chargeQuoted:0.0045, gmab:0,      gmabLevel:0,    color:'#10B981', type:'ulng', esma:5, isin:'LU2437558831', assets:{eq:1,    fi:0,    cash:0}, desc:'An actively managed global equity fund following the sustainable and responsible investment (SRI) strategy. It may use differing investment styles, or combinations of them, depending on management\'s view of the market, and up to 30% may be invested in emerging markets. Aims for capital growth over the long term.' },
-  { id:'etfe',  name:'HSBC EURO STOXX 50 UCITS ETF',               gross:0.072,    charge:0.0005, chargeQuoted:0.0005, gmab:0,      gmabLevel:0,    color:'#F5A623', type:'ulng', esma:6, isin:'IE000MWUQBJ0', assets:{eq:1,    fi:0,    cash:0}, desc:'A passively managed ETF that aims to track the EURO STOXX 50 Index as closely as possible. The index is made up of the 50 largest listed companies in the European Monetary Union.' },
-  { id:'etfw',  name:'HSBC MSCI World UCITS ETF',                  gross:0.072,    charge:0.0015, chargeQuoted:0.0015, gmab:0,      gmabLevel:0,    color:'#e03e3e', type:'ulng', esma:6, isin:'IE000UQND7H4', assets:{eq:1,    fi:0,    cash:0}, desc:'A passively managed ETF that aims to track the MSCI World Index as closely as possible. The index is made up of large and mid-cap companies of the world\'s developed countries. The fund uses an optimisation technique to minimise the difference in return from the index.' },
-  { id:'etfs',  name:'HSBC S&P 500 UCITS ETF',                     gross:0.072,    charge:0.0009, chargeQuoted:0.0009, gmab:0,      gmabLevel:0,    color:'#e06030', type:'ulng', esma:6, isin:'IE000JZ473P7', assets:{eq:1,    fi:0,    cash:0}, desc:'A passively managed ETF that aims to track the S&P 500 Index as closely as possible. The index is made up of large listed companies in the US.' },
-];
+// Built from FUND_LIST (fund_data.js), which is where fund figures are edited. Field names here are the PRSA
+// engine's: gross, charge (= fmcMax, the PDC maximum used in projections incl. glidepaths), chargeQuoted
+// (= fmc, the brochure charge shown on screen and in documents), gmab (= gtee, the guarantee charge; 0 = not
+// available), gmabLevel, color, esma, isin, assets, targetVol, desc.
+var FUNDS = FUND_LIST.map(function(f) {
+  var o = { id: f.id, name: f.name, gross: f.gross, charge: f.fmcMax, chargeQuoted: f.fmc, gmab: f.gtee, gmabLevel: f.gteeLevel,
+            color: f.color, esma: f.esma, isin: f.isin, assets: f.assets };
+  if (f.targetVol) o.targetVol = f.targetVol;
+  o.desc = f.desc;
+  return o;
+});
 
-// ─── FUND LOOK-THROUGH (AllianzGI monthly factsheets, 31/08/2026) ─────────────
-// Gross exposure INCLUDING derivatives, as a % of fund NAV — it sums to well over 100% for the
-// volatility-managed funds, so it is not a pie-chart split as published. The DMAS rows drive the asset split,
-// rescaled to 100% (fundAssets, quote_common.js); the Strategy Select rows are NOT used — their factsheet
-// exposures are not reliable at the moment. `assets` above is the nominal
-// (brochure / PDC "typical equity content") split. vol3y/vol5y are realised annualised volatility.
-// Strategy Select and DMAS factsheets give no regional breakdown of the whole fund.
-var FUND_FACTSHEET = {
-  asOf: '31/08/2026',
-  ss30: { equity: 53.84, bonds: 96.29,                               vol3y: 5.75,  vol5y: 6.23 },
-  ss50: { equity: 78.14, bonds: 70.06,                               vol3y: 8.20,  vol5y: 8.82 },
-  ss75: { equity: 108.95, bonds: 38.02,                              vol3y: 11.34, vol5y: 11.83 },
-  dm15: { equity: 32.44, bonds: 59.01, commodities: 8.27, alt: 2.55, vol3y: 6.13,  vol5y: 5.99 },
-  dm50: { equity: 70.59, bonds: 28.60, commodities: 7.80, alt: 2.35, vol3y: 8.89,  vol5y: 9.04 },
-  dm75: { equity: 95.92, bonds: 11.89, commodities: 7.48, alt: 1.61, vol3y: 11.21, vol5y: 11.41 }
-};
+// FUND_FACTSHEET (look-through exposure): fund_data.js
 var FUNDS_MAP = {};
 FUNDS.forEach(function(f){ FUNDS_MAP[f.id] = f; });
 
 // ─── FUND AVAILABILITY ──────────────────────────────────────────────────────
-var STD_FUND_IDS    = ['cash','afisd','afie','ss30','ss50','ss75','etfe','etfw','etfs'];
-var NONSTD_FUND_IDS = ['cash','afisd','afie','ss30','dm15','ss50','ss75','dm50','dm75','bsri','etfe','etfw','etfs'];
+var STD_FUND_IDS    = FUND_LIST.filter(function(f) { return f.stdPrsa; }).map(function(f) { return f.id; });
+var NONSTD_FUND_IDS = FUND_LIST.map(function(f) { return f.id; });
 
 // ─── PRODUCT CODES ───────────────────────────────────────────────────────────
 // Initial commission is fixed at the code's rates (spUp, rpPct/rpMax). The only adjustment is the special

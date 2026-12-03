@@ -42,7 +42,7 @@ function ibBaseSpUp(inp) {
 function ibSpUpRate(inp) {
   return inp.spUpOverride != null ? inp.spUpOverride : ibBaseSpUp(inp);
 }
-// Lowest and highest initial commission the adviser can set: the code's range (IB_SP_COMM_RANGE)
+// Lowest and highest initial commission the advisor can set: the code's range (IB_SP_COMM_RANGE)
 // shifted up by the company-paid extras (special deal + tiered bonus), so they always sit on top and
 // the allocation stays inside the range the spec allows.
 function ibSpCommLimits(inp) {
@@ -336,6 +336,7 @@ function runIbQuote(inp) {
     var a = (inp.diyAllocs[f.id] || 0) / 100;
     if (a > 0) mix.push({ fund: f, weight: a, gmab: !!(inp.diyGmab[f.id] && f.gmab) });
   });
+  var risk = mixRisk(mix);
   return {
     product: 'ib', inputs: inp, code: inp.code, cc: cc,
     p: p, years: IB_PROJECTION_YEARS, rate: rate, rateOverridden: inp.rateOverride != null, bm: bm,
@@ -349,6 +350,6 @@ function runIbQuote(inp) {
     hasGuarantee: mix.some(function(x) { return x.gmab; }),
     policyholderType: inp.policyholderType, taxRate: IB_TAX_RATES[inp.policyholderType] || 0,
     mix: mix,
-    portfolioRisk: mixRisk(mix), portfolioSri: (mixRisk(mix) || {}).cls || 0, portfolioVol: (mixRisk(mix) || {}).vol || 0
+    portfolioRisk: risk, portfolioSri: risk ? risk.cls : 0, portfolioVol: risk ? risk.vol : 0
   };
 }

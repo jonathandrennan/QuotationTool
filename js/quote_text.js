@@ -5,9 +5,9 @@
 //   • Text is plain; keep the quote marks and commas that separate entries.
 //   • {tokens} in curly braces are filled in automatically from the quotation
 //     (e.g. {clientName}, {rate}). Do not rename them; you may move or delete them.
-//   • [[Double square brackets]] are prompts the adviser replaces in Step 7. Any left
+//   • [[Double square brackets]] are prompts the advisor replaces in Step 7. Any left
 //     unwritten are removed from the pack, and a heading whose section is left empty goes too.
-//     The adviser is also told to tailor the Statement of Suitability (see sosNote) and asked
+//     The advisor is also told to tailor the Statement of Suitability (see sosNote) and asked
 //     to confirm if it is left unedited (see sosUneditedConfirm).
 //   • In the cover letter / Statement of Suitability templates, a line starting with
 //     "## " is a heading, a line starting with "- " is a bullet point, and a blank line
@@ -37,7 +37,7 @@ var QT_TEXT = {
     ib: 'Allianz Vantage Investment Bond ({version})'
   },
 
-  // ─── Adviser consent (Step 1) — DRAFT ────────────────────────────────────────
+  // ─── Advisor consent (Step 1) — DRAFT ────────────────────────────────────────
   consent: 'I confirm that I am an authorised intermediary, that I am preparing this quotation for a client I am advising, and that the client has agreed to their personal details being used for this purpose. Client details are not stored by this tool once the page is closed.',
 
   // ─── Pack section names (Step 7 contents list and the pack) ─────────────────
@@ -84,9 +84,9 @@ var QT_TEXT = {
   ibProjectionIntro: 'The table below shows how your Investment Bond could perform at the assumed rate of investment growth, allowing for any regular withdrawals you take, all charges and tax. Column F shows the projected value of your policy.',
   ibImportant: 'THESE ILLUSTRATIONS ASSUME A RETURN OF {rate} PER ANNUM. THIS RATE IS FOR ILLUSTRATION PURPOSES ONLY AND IS NOT GUARANTEED. ACTUAL INVESTMENT GROWTH WILL DEPEND ON THE PERFORMANCE OF THE UNDERLYING INVESTMENTS AND MAY BE MORE OR LESS THAN ILLUSTRATED.',
   ibRiy: 'The deductions for charges shown in column C have the same effect as reducing the assumed investment growth from {rate} to {netRate}. Column D shows the exit tax that would be due if the policy were fully encashed at that point; no tax is actually deducted unless a chargeable event occurs.',
-  // Investment Bond "Tax Exempt" policyholder. Allianz does not say who does or doesn't qualify: the adviser
+  // Investment Bond "Tax Exempt" policyholder. Allianz does not say who does or doesn't qualify: the advisor
   // confirms it, and every document states that it is an assumption. DRAFT, for Compliance sign-off.
-  // ibExemptInfo: adviser-facing, the pop-up beside the Tax Exempt tick box (Plan step) and the note shown when ticked.
+  // ibExemptInfo: advisor-facing, the pop-up beside the Tax Exempt tick box (Plan step) and the note shown when ticked.
   ibExemptInfo: {
     title: 'Tax Exempt',
     lead: 'Tick this only if the proposed policyholder qualifies for exemption from exit tax. The quotation is then prepared on that assumption and shows no exit tax.',
@@ -113,7 +113,7 @@ var QT_TEXT = {
   // ─── Charges ─────────────────────────────────────────────────────────────────
   // ARF / Bond allocation of the single contribution. A manual commission change moves it off 100%
   // (a special deal doesn't); K/L/M Bond versions add 1%. DRAFT: needs Compliance sign-off.
-  allocCharge: 'A contribution charge of {pct} ({amount}) applies to your single contribution, because the initial remuneration agreed with your adviser is above the standard rate for this product.',
+  allocCharge: 'A contribution charge of {pct} ({amount}) applies to your single contribution, because the initial commission agreed with your advisor is above the standard rate for this product.',
   allocExtra: 'An additional allocation of {pct} ({amount}) is added to your single contribution by Allianz Global Life.',
   allocExtraRp: 'An additional allocation of {pct} is added to each regular contribution by Allianz Global Life.',
   // Contribution charges table on the Charges page: when each charge applies
@@ -136,37 +136,45 @@ var QT_TEXT = {
   guaranteeOnNote: 'Where you have chosen the optional guarantee on a fund, the projections assume the guarantee remains in place throughout. If you switch it off in the future, total charges will be lower than shown.',
   // Fund charge for the portfolio: weighted by the allocation at the start, which is not maintained. DRAFT.
   fundChargeMixNote: 'The Fund Management Charge (FMC) for your policy is the average of each fund\'s charge, weighted by your allocation at the start of your plan. Your plan is not rebalanced back to this allocation, so as the value of each fund rises or falls, the mix of your funds and the overall FMC can change.',
-  fundChargeMixNoteGlide: 'The Fund Management Charge (FMC) for your policy is the average of each fund\'s charge, weighted by the strategy\'s allocation at the start of your plan. The fund mix changes as the strategy moves into lower-risk funds and as fund values rise or fall, so the overall FMC can change.',
+  fundChargeMixNoteGlide: 'The Fund Management Charge (FMC) for your policy is based on the strategy\'s fund mix at the start of your plan. It changes as the strategy moves into lower-risk funds and as fund values rise or fall.',
   fundChargeMixShort: 'Weighted by the starting allocation. The plan is not rebalanced, so the FMC can change as fund values move.',
   chargesFundNote: 'The illustration uses the current level of Fund Management Charges, which may vary in the future. Further details are available in the Schedule of Fees and Charges.',
 
   // ─── Funds and risk — DRAFT ──────────────────────────────────────────────────
-  // Lite mode: no client risk rating to compare with
-  // The blended-risk explanation is in the footnote under the risk figures (riskFootnote), not repeated here
-  fundsIntroLite: 'Each fund has a published ESMA risk rating. This is a 1-7 scale developed by the European Securities and Markets Authority (ESMA) that shows how much risk is involved in an investment, from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Risk means the chance of losing money or the value of your investment going up and down. Glidepath strategies change their fund mix as you approach retirement, so they are described by their risk profile instead.',
-  fundsIntro: 'Each fund has a published ESMA risk rating. This is a 1-7 scale developed by the European Securities and Markets Authority (ESMA) that shows how much risk is involved in an investment, from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Risk means the chance of losing money or the value of your investment going up and down. Your own risk rating comes from the risk profiling your adviser carried out with you, and is compared below with the indicative risk of your policy. Glidepath strategies change their fund mix as you approach retirement, so they are matched to you on their risk profile instead.',
-  // Used instead of fundsIntro while PORTFOLIO_SRI_ON is false (no portfolio risk figure to compare with).
-  // Also printed under the fund table on "Your quotation at a glance". DRAFT.
-  fundsIntroNoSri: 'Each fund has a published ESMA risk rating. This is a 1-7 scale developed by the European Securities and Markets Authority (ESMA) that shows how much risk is involved in an investment, from 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). Risk means the chance of losing money or the value of your investment going up and down. Your own risk rating comes from the risk profiling your adviser carried out with you. Glidepath strategies change their fund mix as you approach retirement, so they are matched to you on their risk profile.',
-  riskMatch: 'The risk of your policy is in line with your assessed attitude to risk.',
-  riskHigher: 'The indicative risk of your policy ({portfolioSri}) is higher than your assessed attitude to risk ({clientSri}). Your adviser has recorded the reason for this recommendation: {reason}',
-  riskLower: 'The indicative risk of your policy ({portfolioSri}) is lower than your assessed attitude to risk ({clientSri}).',
-  // Footnote wherever an indicative portfolio risk figure is printed. DRAFT.
-  riskFootnote: '* Indicative policy risk is worked out in the same way as the ESMA risk rating, using the volatility of your policy ({exact} a year) over the last 5 years of weekly returns, allowing for how the funds move together. Where a fund is newer than 5 years, an older share class of the same fund is used. Past volatility is not a guide to the future. It is a guide only, not an official ESMA risk rating.',
-  riskFootnoteGlidepath: '* Indicative risk is worked out in the same way as the ESMA risk rating, using the past volatility of the strategy\'s funds and how they move together ({start} a year at the start of your plan and {end} at retirement). It is a guide only and is not an official ESMA risk rating.',
-  glidepathRiskPath: 'Indicative risk about {start} at the start of your plan, reducing to about {end} by your retirement age.*',
-  riskHigherProfile: 'This strategy\'s risk profile ({profile}) is higher than the profile suited to your assessed attitude to risk ({clientSriLabel}). Your adviser has recorded the reason for this recommendation: {reason}',
-  riskLowerProfile: 'This strategy\'s risk profile ({profile}) is lower than the profile suited to your assessed attitude to risk ({clientSriLabel}).',
+  // One set of terms throughout: the client's "attitude to risk"; a fund's published "ESMA risk rating"; an own fund
+  // mix's "indicative risk rating" (never "SRI"); a glidepath's "strategy's risk profile" (always written out in full,
+  // as "risk profile" on its own is the risk profiler's result). qtFundsIntro() puts the intro sentences together.
+  fundsIntroShort: 'Each fund has a published ESMA risk rating, from 1 (lower risk) to 7 (higher risk). Further details are provided in the ‘Your investment’ section of this quotation.',
+  fundsIntro: 'Each fund has a published risk rating from the European Securities and Markets Authority (ESMA), on a scale of 1 (lower risk, typically lower rewards) to 7 (higher risk, typically higher rewards). The rating reflects how much the value of an investment may rise and fall, including the possibility of loss.',
+  fundsIntroClient: 'Your attitude to risk is based on the risk profiling completed with your advisor.',
+  // Opens the Risk section of the investment page for an own fund selection, before any figure: the policy
+  // figure is not a published ESMA rating. DRAFT.
+  policyRiskIntro: 'There is no published ESMA rating for a combination of funds, so we calculate an indicative rating for your policy on the same scale.',
+  fundsIntroGlide: 'Your strategy\'s fund mix changes over time, so it does not have a single ESMA risk rating. Its risk profile describes the strategy\'s overall level of risk, and each fund it uses has its own ESMA risk rating.',
+  // Summary page, glidepath, when the investment page is in the pack. Glidepaths are described, not matched with the
+  // client's attitude to risk (decided 2026-12-03). DRAFT.
+  fundsIntroGlideShort: 'Your strategy\'s fund mix changes over time, so it does not have a single ESMA risk rating. Further details are provided in the ‘Your investment’ section of this quotation.',
+  // How the policy compares with the client. {portfolioSri} / {clientSri} are printed as e.g. "5 – Medium to High".
+  riskMatch: 'Your policy\'s indicative risk rating ({portfolioSri}) is in line with your attitude to risk ({clientSri}).',
+  riskHigher: 'Your policy\'s indicative risk rating ({portfolioSri}) is higher than your attitude to risk ({clientSri}). Your advisor has recorded why it is recommended: {reason}',
+  riskLower: 'Your policy\'s indicative risk rating ({portfolioSri}) is lower than your attitude to risk ({clientSri}).',
+  // Footnote wherever an indicative risk rating is printed (summary and investment pages). DRAFT.
+  riskFootnote: '* Calculated from how your funds\' prices have moved together over the last 5 years (volatility of {exact} a year).{gtee} Past volatility is not a reliable guide to future risk.',
+  // Added after the indicative rating's method wording (footnotes, SoS, volatility popover, Portfolio Builder) only
+  // when the Annual Guarantee is chosen on a fund. {funds}: the guaranteed funds' names. DRAFT.
+  riskGteeNote: 'This rating does not take account of the Annual Guarantee, which is applied within your policy at each policy anniversary rather than to fund prices, and only to the part of your policy invested in {funds}.',
+  // Summary page version, used when the investment page (with the full footnote) is in the pack
+  riskFootnoteShort: '* Indicative only, not a published ESMA rating. The basis of calculation is set out in ‘Your investment’.',
   glidepathNote: 'Your investment strategy is a glidepath: the fund mix shown is the allocation at the start of your plan, and it gradually moves into lower-risk funds as you approach your retirement age.',
   // Funds-page guarantee note. {funds} and {level} are built from the guaranteed funds actually in
   // the quotation, so the note reads correctly for one fund or several, at any protected percentage.
   // Wording agreed 16/10/2026.
   guaranteeFundNote: 'The Annual Guarantee applies only to the part of your plan invested in {funds}. At each policy anniversary, we set a guaranteed value equal to {level} of the value of your units in this fund. If, at the next policy anniversary, the value of your units in this fund is below that guaranteed value, we add units to top it back up to the guaranteed value. The guarantee does not apply to any other fund in your plan. Please see the customer brochure for further details.',
-  guaranteeFundNoteMixed: 'The Annual Guarantee applies only to the parts of your plan invested in the funds named above, each at its own guarantee level ({levels}). At each policy anniversary, we set a guaranteed value for each of these funds equal to its guarantee level of the value of your units in that fund. If, at the next policy anniversary, the value of your units in one of these funds is below its guaranteed value, we add units to top it back up to the guaranteed value. The guarantee does not apply to any other fund in your plan. Please see the customer brochure for further details.',
+  guaranteeFundNoteMixed: 'The Annual Guarantee applies only to the parts of your plan invested in {funds}, each at its own guarantee level. At each policy anniversary, we set a guaranteed value for each of these funds equal to its guarantee level of the value of your units in that fund. If, at the next policy anniversary, the value of your units in one of these funds is below its guaranteed value, we add units to top it back up to the guaranteed value. The guarantee does not apply to any other fund in your plan. Please see the customer brochure for further details.',
   // Guarantee Charge shown across the whole policy (see qtGteeExplain): the fund's own rate, the share of the policy
   // in it, and the whole-policy figure that gives. *One: one guaranteed fund; *Many: {parts} lists each fund.
-  gteeWeightedOne: 'The Guarantee Charge of {rate} a year applies only to the {weight} of your policy invested in {fund} with the Annual Guarantee. Your other funds carry no Guarantee Charge, so weighted by your starting allocation the figure for your policy as a whole is {total} a year ({weight} × {rate}). This is the figure included in your Total Annual Charge.',
-  gteeWeightedMany: 'The Guarantee Charge applies only to the funds where you have chosen the Annual Guarantee: {parts}. Your other funds carry no Guarantee Charge, so weighted by your starting allocation the figure for your policy as a whole is {total} a year. This is the figure included in your Total Annual Charge.',
+  gteeWeightedOne: 'The Guarantee Charge of {rate} a year applies only to the {weight} of your policy invested in {fund} with the Annual Guarantee. Your other funds carry no Guarantee Charge, so weighted by your starting allocation it comes to {total} a year ({weight} × {rate}) for your policy as a whole. Your Total Annual Charge includes this {total}.',
+  gteeWeightedMany: 'The Guarantee Charge applies only to the funds where you have chosen the Annual Guarantee: {parts}. Your other funds carry no Guarantee Charge, so weighted by your starting allocation it comes to {total} a year for your policy as a whole. Your Total Annual Charge includes this {total}.',
   gteeWeightedPart: '{rate} a year on the {weight} of your policy in {fund}',
   gteeWeightedShortOne: '{rate} a year on the {weight} in {fund} only, so {total} a year weighted by allocation.',
   gteeWeightedShortMany: 'Charged only on the guaranteed funds: {parts}, so {total} a year weighted by allocation.',
@@ -174,33 +182,38 @@ var QT_TEXT = {
   // Fallback when a guaranteed fund has no known guarantee level
   guaranteeFundNoteGeneric: 'The Annual Guarantee applies only to the part of your plan invested in a guaranteed fund. At each policy anniversary, we set a guaranteed value equal to a percentage of the value of your units in that fund. If, at the next policy anniversary, the value of your units in that fund is below its guaranteed value, we add units to top it back up to the guaranteed value. The guarantee does not apply to any other fund in your plan. Please see the customer brochure for further details.',
 
-  sosPortfolioRiskNumeric: 'Based on the past volatility of its funds and how they have moved together, this policy has an indicative European Securities and Markets Authority (ESMA) risk rating of {portfolioSri} ({portfolioSriLabel}).',
-  sosPortfolioRiskGlidepath: 'This strategy\'s target risk profile is {profile}. As a glidepath, its fund mix changes gradually as you approach retirement, so no single European Securities and Markets Authority (ESMA) risk rating is published for it. Based on the weighted average of its funds\' ESMA ratings, its indicative risk is about {sriStart} at the start of your plan, reducing to about {sriEnd} by your retirement age.',
+  sosPortfolioRiskNumeric: 'This policy has an indicative risk rating of {portfolioSri} ({portfolioSriLabel}) on the European Securities and Markets Authority (ESMA) scale of 1 to 7. There is no published rating for a mix of funds, so this is worked out in the same way, from the past volatility of the funds and how they have moved together.{gtee} Past volatility is not a reliable guide to future risk.',
   // While PORTFOLIO_SRI_ON is false: no weighted figures. DRAFT.
   sosPortfolioRiskFunds: 'Each fund in this policy has its own published European Securities and Markets Authority (ESMA) risk rating, shown in your quotation.',
-  sosPortfolioRiskGlidepathNoSri: 'This strategy\'s target risk profile is {profile}. As a glidepath, its fund mix changes gradually as you approach retirement, moving into lower-risk funds, so no single European Securities and Markets Authority (ESMA) risk rating is published for it.',
-  lowSriNote: 'For clients with a risk rating of 1 or 2, a DIY portfolio of cash and fixed income funds may be closer to their attitude to risk than any of the glidepath strategies.',
+  sosPortfolioRiskGlidepathNoSri: 'The strategy\'s risk profile is {profile}. As a glidepath, its fund mix moves gradually into lower-risk funds as you approach retirement, so it has no single published European Securities and Markets Authority (ESMA) risk rating.',
 
   // ─── Portfolio step (card and popover copy lives in quote_content.js) ─────────
-  // Mismatch warning (shown when the adviser tries to proceed)
-  mismatchPrompt: 'The risk profile of your selection may not align with the client\'s assessed risk rating of {sri}. To proceed, please provide a reason.',
-  mismatchDetailManaged: '{name} has a {profile} risk profile.',
-  mismatchDetailCustom: 'Indicative portfolio risk: {risk} (weighted average of the funds\' ESMA ratings).',
+  // Mismatch warning (shown when the advisor tries to proceed)
+  mismatchPrompt: 'The portfolio\'s indicative risk rating ({risk}) is higher than the client\'s attitude to risk ({client}). Record the reason to continue.',
+  mismatchDetailCustom: 'A mix of funds has no published ESMA risk rating, so this is an indicative rating. A guide only.',
+  // Info popover on the Volatility row of the glance panel (the only place it is explained). {asOf}: ' to DD/MM/YYYY' or ''. DRAFT.
+  volInfo: { title: 'Volatility', paras: [
+    'Volatility measures how much the value of this mix of funds has gone up and down in the past, as a yearly figure. The higher it is, the bigger the swings.',
+    'A mix of funds has no published ESMA risk rating. We work out its volatility from 5 years of weekly fund prices{asOf}, allowing for how the funds move together, and place it on the same 1 to 7 scale that ESMA uses for a single fund. Where a fund has less than 5 years of prices, an older share class of the same fund is used.',
+    'It is a guide only. Past volatility is not a reliable guide to future risk.'
+  ] },
   replaceCustomConfirm: 'You have an existing custom fund allocation. Selecting a managed strategy will replace it. Continue?',
 
   // ─── Remuneration — from SRP/POI, initial vs trail split DRAFT ───────────────
-  remunInitial: 'Initial remuneration is a once-off payment made when your policy starts.',
-  remunTrail: 'Trail (ongoing) remuneration is paid each year as a percentage of your fund value, so the amount depends on future investment returns.',
-  prsaClawback: 'Commission clawback applies on cool-off or surrender/transfer to another PRSA provider during the first 5 years.',
-  arfClawback: 'Commission clawback applies on cool-off only (within 30 days of policy inception) — no clawback applies on surrender.',
-  ibClawback: 'Commission clawback applies in full on cool-off (within 30 days of policy inception). An exit charge or clawback schedule may also apply on early encashment, as set out in the Charges section.',
-  noClawback: 'No initial remuneration is payable on this policy, so no clawback applies.',
-  overrideNote: 'The initial remuneration rate shown has been agreed between your adviser and Allianz Global Life and differs from the standard rate for this product.',
-  remunTableNote: 'Projected remuneration figures assume the growth rate(s) shown in this quotation and are not guaranteed.',
+  remunInitial: 'Initial commission is a once-off payment made when your policy starts.',
+  remunTrail: 'Trail (ongoing) commission is paid each year as a percentage of your fund value, so the amount depends on future investment returns.',
+  prsaClawback: 'Commission clawback applies if you cancel during the cooling-off period, or surrender or transfer to another PRSA provider during the first 5 years.',
+  arfClawback: 'Commission clawback applies only if you cancel during the cooling-off period. No clawback applies on surrender.',
+  ibClawback: 'Commission clawback applies in full if you cancel during the cooling-off period. An Exit Charge or clawback schedule may also apply on early encashment, as set out in the Charges section.',
+  noClawback: 'No initial commission is payable on this policy, so no clawback applies.',
+  overrideNote: 'The initial commission rate shown has been agreed between your advisor and Allianz Global Life and differs from the standard rate for this product.',
+  // Under the PRSA commission-by-year table when retirement falls part way through a policy year
+  remunPartYear: 'The ‘At {nra}’ row covers only the part year from your last policy anniversary to your retirement date, so the amount is smaller.',
+  remunTableNote: 'Projected commission figures assume the growth rate(s) shown in this quotation and are not guaranteed.',
 
   // ─── Important information (the CPC warnings are in packWarnings below) ──────
   importantInfo: [
-    'This quotation is based on the details provided by your adviser and the assumptions set out in this document. It does not form part of your contract. The terms and conditions of your policy will be set out in your policy documents.',
+    'This quotation is based on the details provided by your advisor and the assumptions set out in this document. It does not form part of your contract. The terms and conditions of your policy will be set out in your policy documents.',
     'The figures in this quotation are illustrations only and are not guaranteed. The actual value of your policy will depend on the performance of the underlying funds, the contributions paid, {incomeTaken} and the charges applied.',
     'You will receive the regulatory disclosure documents required for this product (including a {regDoc}) before or when your policy starts. If there is any difference between this quotation and those documents, the regulatory documents apply.',
     'It is recommended that you seek independent financial advice before making any decision about your retirement savings.'
@@ -213,10 +226,10 @@ var QT_TEXT = {
   // ─── Glossary — DRAFT ────────────────────────────────────────────────────────
   glossary: [
     ['Annual Guarantee', 'An optional feature on certain funds, for an additional charge. It applies only to the part of your plan invested in the guaranteed fund. At each policy anniversary, a guaranteed value is set at a percentage of the value of your units in that fund; if your units are worth less than this at the next anniversary, we add units to top them back up to the guaranteed value. Please see the customer brochure for further details.'],
-    ['Annual Management Charge (AMC)', 'A yearly charge, expressed as a percentage of your fund value, for administering your policy.'],
+    ['Annual Management Charge (AMC)', 'A yearly charge, expressed as a percentage of your fund value, for setting up, managing and servicing your policy. It includes the trail commission paid to your advisor.'],
     ['Annuity', 'A regular income for life bought with your pension fund at retirement.'],
     ['Approved Retirement Fund (ARF)', 'A personal investment fund used to hold pension savings after retirement and draw an income from them.'],
-    ['Clawback', 'The return of remuneration by the adviser to the provider if the policy is cancelled or transferred within a set period.'],
+    ['Clawback', 'The return of commission by the advisor to the provider if the policy is cancelled or transferred within a set period.'],
     ['Deemed disposal', 'A Revenue rule that taxes the gain on an Investment Bond every 8 years, whether or not a withdrawal is made.'],
     ['Deemed distribution', 'A Revenue rule that treats a minimum percentage of your ARF as withdrawn each year for tax purposes from age 61.'],
     ['ESMA risk rating', 'A 1-7 scale developed by the European Securities and Markets Authority (ESMA) that shows how much risk is involved in an investment. Risk means the chance of losing money or the value of your investment going up and down.'],
@@ -226,13 +239,13 @@ var QT_TEXT = {
     ['Glidepath', 'An investment strategy that automatically moves your fund into lower-risk funds as you approach retirement.'],
     ['Government levy', 'A 1% tax on life assurance premiums, including contributions to an Investment Bond, collected by the insurer on behalf of the State.'],
     ['Inflation', 'The general increase in prices over time, which reduces the buying power of money.'],
-    ['Initial remuneration', 'A once-off payment to your adviser when your policy starts.'],
+    ['Initial commission', 'A once-off payment to your advisor when your policy starts.'],
     ['Investment Bond', 'A unit-linked investment product for medium to long term growth, taxed under the gross roll-up basis.'],
-    ['Policy Charge', 'A yearly charge, expressed as a percentage of your fund value, for setting up, managing and servicing your policy. It includes the trail commission paid to your adviser.'],
+    ['Policy Charge', 'A yearly charge, expressed as a percentage of your fund value, for setting up, managing and servicing your policy. It includes the trail commission paid to your advisor.'],
     ['PRSA', 'Personal Retirement Savings Account — a flexible personal pension contract.'],
     ['Reduction in yield', 'A single figure showing the total effect of all charges on your projected investment return.'],
     ['Retirement lump sum', 'The part of your pension fund you can take as a lump sum at retirement, up to Revenue limits.'],
-    ['Trail remuneration', 'An ongoing payment to your adviser, calculated as a percentage of your fund value each year.'],
+    ['Trail commission', 'An ongoing payment to your advisor, calculated as a percentage of your fund value each year. It is paid out of your {amcName}, not on top of it.'],
     ['Transfer value', 'The value of benefits moved into your policy from another pension arrangement.']
   ],
 
@@ -251,8 +264,8 @@ var QT_TEXT = {
   // Contents page (after the cover)
   packContents: {
     title: ['In this', 'quotation'],
-    intro: 'This quotation sets out the details of the {productBrand} plan discussed with your adviser. Read it together with the customer brochure and the pre-contractual documentation provided by your adviser before you make your decision.',
-    introKid: 'This quotation sets out the details of the {productBrand} plan discussed with your adviser. Read it together with the customer brochure, the Key Information Document and the pre-contractual documentation provided by your adviser before you make your decision.',   // Investment Bond only: no PRSA / ARF KIDs exist
+    intro: 'This quotation sets out the details of the {productBrand} plan discussed with your advisor. Read it together with the customer brochure and the pre-contractual documentation provided by your advisor before you make your decision.',
+    introKid: 'This quotation sets out the details of the {productBrand} plan discussed with your advisor. Read it together with the customer brochure, the Key Information Document and the pre-contractual documentation provided by your advisor before you make your decision.',   // Investment Bond only: no PRSA / ARF KIDs exist
     pageWord: 'PAGE'
   },
   // Back page
@@ -268,11 +281,14 @@ var QT_TEXT = {
   packLeads: {
     summary:    'A summary of the details this quotation is based on.',
     charges:    'The charges that apply to your plan.',
-    fundsLite:  'The funds you have chosen, how your money is invested, the indicative risk of your policy, and what each fund does.',
-    funds:      'The funds you have chosen, how your money is split, how its risk compares with your attitude to risk, and what each fund does.',
+    fundsLite:  'How your money is invested, your policy\'s indicative risk rating, and an overview of each fund.',
+    funds:      'How your money is invested, how its risk compares with your attitude to risk, and an overview of each fund.',
     // While PORTFOLIO_SRI_ON is false (no portfolio risk figure). DRAFT.
-    fundsLiteNoSri: 'The funds you have chosen, how your money is invested, the risk rating of each fund, and what each fund does.',
-    fundsNoSri: 'The funds you have chosen, how your money is split, the risk rating of each fund against your attitude to risk, and what each fund does.',
+    fundsLiteNoSri: 'How your money is invested and an overview of each fund, including its risk rating.',
+    fundsNoSri: 'How your money is invested, how each fund\'s risk rating compares with your attitude to risk, and an overview of each fund.',
+    // PRSA glidepath strategy (any PORTFOLIO_SRI_ON setting): the strategy, its risk profile and the funds it uses. DRAFT.
+    fundsGlide: 'Your investment strategy, how its risk profile compares with your attitude to risk, and an overview of the funds it uses.',
+    fundsGlideLite: 'Your investment strategy, its risk profile, and an overview of the funds it uses.',
     remun:      'What {company} pays {brokerFirm} for arranging this plan. These payments are included in the charges.',
     important:  'Please read this page carefully before you decide.',
     glossary:   'The terms used in this quotation.'
@@ -295,18 +311,18 @@ var QT_TEXT = {
   },
   // Plain-English charge definitions on the Charges page. DRAFT, based on the brochure.
   chargeDefs: [
-    ['Annual Management Charge (AMC)', 'A yearly charge for setting up, managing and servicing your plan. It depends on the product version and the value of your plan. It includes the trail commission paid to your adviser.'],
+    ['Annual Management Charge (AMC)', 'A yearly charge for setting up, managing and servicing your plan. It depends on the product version and the value of your plan. It includes the trail commission paid to your advisor.'],
     ['Fund Management Charge (FMC)', 'The yearly cost of each fund, set by the investment manager and shown on the fund\'s factsheet. It varies by fund.'],
     ['Guarantee Charge', 'Applies only to the part of your plan invested in a fund where you have chosen the Annual Guarantee. It is a percentage of the value of your units in that fund and varies by fund. The figure shown for your policy as a whole is weighted by your allocation, so it is lower than the fund\'s own rate when only part of your plan is guaranteed.']
   ],
   // Important information page. DRAFT: wording, cooling-off and validity periods need Compliance sign-off.
   packImportant: [
     ['This is a quotation, not an offer', 'Figures are based on the details shown in this quotation and current Revenue rules. Your plan starts only when we accept your application.'],
-    ['Cooling-off period', 'You can cancel within 30 days of receiving your policy documents. Single contributions may be returned adjusted for any fall in value.'],
+    ['Cooling-off period', 'You can cancel your policy within 30 days of being informed that it has started. Contributions are refunded, less any fall in value. See below for how to cancel.'],
     ['Tax', 'Revenue limits, terms and conditions apply. Tax treatment depends on your individual circumstances and is not guaranteed to continue.'],
     ['Policy conditions', 'This quotation is a summary. If there is any conflict, the policy conditions will prevail.'],
     ['Complaints', 'Contact us first. If you are not satisfied, you can refer your complaint to the Financial Services and Pensions Ombudsman.'],
-    ['Not risk free', '{productBrand} is not a risk-free product. Only the Annual Guarantee, where chosen, provides any protection.']
+    ['Not risk free', '{productBrand} is not a risk-free product. Where you choose the Annual Guarantee, it protects only part of the value of your units in the guaranteed fund, not the rest of your plan.']
   ],
   packValidity: 'Quotation produced {date} · valid for 30 days',
   // Glossary terms that only apply to some products (listed). Everything else appears in every pack.
@@ -318,18 +334,26 @@ var QT_TEXT = {
     'Exit Charge': ['arf', 'ib'],         // a PRSA cannot carry exit charges
     'Reduction in yield': ['ib']
   },
-  // Footnote under the attitude-to-risk strip and the portfolio-risk figure.
-  packRiskFootnote: '* Worked out in the same way as the ESMA risk rating, from the policy\'s past volatility ({exact} a year) allowing for how the funds move together. A guide only, not an official ESMA risk rating.',
-  packRiskFootnoteGlide: '* This strategy moves between funds as you approach retirement, so it has no single published ESMA rating. The figure shown is its risk profile.',
   packGuaranteeHead: 'Annual Guarantee on {funds}',
   // Investment page sub-headings, in page order.
-  packFundsHeads: { split: 'How your money is invested', assets: 'How your money is split', risk: 'Risk', funds: 'About your funds' },
+  packFundsHeads: { split: 'How your money is invested', assets: 'How your money is split', risk: 'Risk', funds: 'About your funds',
+                    strategy: 'Your investment strategy', fundsGlide: 'Funds used by this strategy' },
+  // Investment page, PRSA glidepath: what the strategy does, for the client (the advisor-facing copy is in
+  // quote_content.js). By strategy family; packStrategyGlide follows each one. DRAFT: needs Compliance sign-off.
+  packStrategyDesc: {
+    dis_standard:    'The Default Investment Strategy follows the Dynamic Lifecycle Strategy, a medium-risk strategy. It invests mainly in Allianz Strategy Select 75 while your retirement age is some way off, and moves gradually into Allianz Strategy Select 30 as it approaches.',
+    dis_nonstandard: 'The Default Investment Strategy has two phases. Until 8 years before your retirement age, it follows the medium-risk Lifecycle strategy. For the final 8 years, it follows the medium-risk Autopilot strategy.',
+    ap:              'Autopilot strategies hold more in equity while your retirement age is some way off, and move gradually into lower-risk funds as it approaches. The Annual Guarantee applies to the Strategy Select funds, as set out below.',
+    lc:              'Life Cycle strategies hold more in equity while your retirement age is some way off, and move gradually into lower-risk funds as it approaches. The strategies are reviewed regularly from a risk and return perspective.'
+  },
+  packStrategyGlide: 'The strategy moves your money between its funds automatically, so you do not need to take any action.',
+  packStrategyFundsNote: 'The strategy invests in the funds below at different times over the term of your plan. The share shown is the strategy\'s allocation at the start of your plan.',
   // Under the asset split when it includes a DMAS or Strategy Select fund (otherwise assetSplitNote): lead, then
   // the sentence for each basis used, then tail. {asOf} is the factsheet date. DRAFT: needs Compliance sign-off.
   packAssetNote: {
     lead:      'Indicative only.',
     factsheet: 'Dynamic Multi Asset Strategy funds are shown using their asset exposure from the fund factsheets ({asOf}). The published figures include derivatives and add up to more than 100%, so they have been rescaled to 100%.',
-    target:    'Strategy Select funds are counted at the mix of shares and bonds whose return they aim to match, not at what they hold.',
+    target:    'Strategy Select funds are counted at the mix of equity and bonds whose return they aim to match, not at what they hold.',
     tail:      'Actual holdings change over time, for example as the fund manager responds to market volatility.'
   },
   // Short version under the split in the tool's "Policy at a glance" panel.
@@ -338,8 +362,8 @@ var QT_TEXT = {
     target:    'Strategy Select: the stock/bond mix it aims to match.',
     tail:      'Actual holdings vary.'
   },
-  packFundsFactsheets: 'For each fund\'s opportunities, risks and full details, please see its fund factsheet at www.allianzgloballife.ie.',
-  packFundsSourceNote: 'Fund descriptions are summarised from the Allianz Global Life fund guide. Risk ratings are as at 30/06/2026.',
+  packFundsFactsheets: 'For each fund\'s opportunities, risks and full details, please see its latest fund factsheet in the Fund Centre at www.allianzgloballife.ie.',
+  packFundsSourceNote: 'Risk ratings are as at 30/06/2026.',
   packKeyYearsNote: 'Key years shown.',
   packChargesAllowed: 'All the charges shown in this quotation are allowed for.',
   // Under the Charges page headings: which charges are yearly and which are one-off
@@ -347,7 +371,7 @@ var QT_TEXT = {
   contribChargesNote: 'Any Contribution Charge is a one-off percentage of each contribution, taken when it is paid. It is not a yearly charge.',
   resultsLead: 'Check the details below, then review the projection, charges and remuneration.',
 
-  // ─── Cover letter template (adviser-editable in Step 7) — DRAFT ──────────────
+  // ─── Cover letter template (advisor-editable in Step 7) — DRAFT ──────────────
   // {enclosedList} is built from the sections ticked in Step 7, one "- " bullet per line.
   // {dearName}: 'Mr Murphy', 'Mr Murphy and Ms Byrne' (joint policyholders), or for a corporate client its named contact
   // ('Ms Smith') or 'Sir or Madam'. {signOff}: 'Yours faithfully' after 'Dear Sir or Madam', otherwise 'Yours sincerely'.
@@ -384,11 +408,14 @@ var QT_TEXT = {
     product:   'The customer brochure'
   },
 
-  // ─── Statement of Suitability templates (adviser-editable in Step 7) — DRAFT ─
+  // ─── Statement of Suitability templates (advisor-editable in Step 7) — DRAFT ─
   // {guaranteeNote} is the funds-page Annual Guarantee wording, and is empty unless a guarantee is chosen.
   // {guaranteeClause} adds sosGuaranteeClause when a guarantee is chosen.
   sosNoticeTitle: 'Important notice',
   sosNotice: 'This Statement of Suitability explains the advice we have given you and why we believe the recommended product is suitable for your needs, objectives and circumstances. Please read it carefully and keep it with your policy documents.',
+  sosPrsaRisk: 'The value of your PRSA may go down as well as up, and you could get back less than you invest.',
+  sosPrsaRiskGuarantee: ' The Annual Guarantee limits falls in the value of guaranteed funds from one policy anniversary to the next, but it does not guarantee your contributions.',
+  sosPrsaRiskNoGuarantee: ' Your contributions and investment returns are not guaranteed.',
   sosGuaranteeClause: ', other than the Annual Guarantee described below',
 
   sosPrsa: [
@@ -416,7 +443,7 @@ var QT_TEXT = {
     '## Why we believe this is suitable for you',
     '- It meets your objective of saving for your retirement at age {nra}.',
     '- The investment strategy was chosen with your attitude to risk and capacity for loss in mind.',
-    '- Your contributions qualify for income tax relief, within Revenue\'s age-related and earnings limits.',
+    '- Your contributions may qualify for income tax relief, within Revenue\'s age-related and earnings limits.',
     '- [[Add any other reasons specific to your client]]',
     '',
     '## Why we chose this product and provider',
@@ -426,7 +453,7 @@ var QT_TEXT = {
     'The total effect of the charges on your plan is equivalent to reducing the assumed growth rate by {riy} per annum. {remunSentence} Full details are set out in the Charges section{remunRef} in this pack.',
     '',
     '## Risks, guarantees and limitations',
-    '- The value of your PRSA may go down as well as up. Your contributions and investment returns are not guaranteed{guaranteeClause}.',
+    '- {prsaRiskSentence}',
     '- There is no guarantee that your PRSA will keep pace with inflation or provide any particular level of income in retirement.',
     '- A PRSA is a long-term retirement product. You generally cannot take benefits before age 60, and you must take them by age 75.',
     '- Tax reliefs and the options for taking benefits may change in the future.',
@@ -540,13 +567,13 @@ var QT_TEXT = {
   // risk_profiler_data.js. DRAFT.
   // "Your sustainability preferences" — from the Step 3 answer. With the risk profiler, its sustainability
   // sentences (risk_profiler_data.js) replace sosEsgYes and sosEsgNo. When the client has preferences, the
-  // adviser must set them out, and how the recommended funds meet them, in place of sosEsgPrompt: the pack
+  // advisor must set them out, and how the recommended funds meet them, in place of sosEsgPrompt: the pack
   // cannot be generated while the prompt is left in. The tool does not say whether the funds meet the
   // preferences (an SFDR Article 8 fund does not necessarily meet them). DRAFT: needs Compliance sign-off.
   sosEsgNo: 'You told us that you do not have sustainability preferences for this investment, so they were not a factor in our recommendation.',
   sosEsgYes: 'You told us that you have sustainability preferences.',
   sosEsgPrompt: '[[Set out your client\'s sustainability preferences and how the recommended funds meet them]]',
-  // Step 3 note shown when the adviser records that the client has sustainability preferences. DRAFT.
+  // Step 3 note shown when the advisor records that the client has sustainability preferences. DRAFT.
   esgYesNote: 'Your client has sustainability preferences. You must discuss them with your client and make sure the funds you recommend reflect them.',
   // Step 7 message when sosEsgPrompt is still in the Statement of Suitability. DRAFT.
   sosEsgMissing: 'Set out your client\'s sustainability preferences, and how the recommended funds meet them, in the Statement of Suitability.',
@@ -557,8 +584,8 @@ var QT_TEXT = {
   fmcNote: 'Fund Management Charges shown are the current charges quoted by the fund manager, which may vary in the future. Projections use the maximum charge for each fund.',
 
   sosRiskMatch: 'This is in line with your attitude to risk.',
-  sosRiskHigher: 'This is higher than your assessed attitude to risk. We have recommended it because: {reason}',
-  sosRiskLower: 'This is lower than your assessed attitude to risk.',
+  sosRiskHigher: 'This is higher than your attitude to risk. We have recommended it because: {reason}',
+  sosRiskLower: 'This is lower than your attitude to risk.',
   // Note above the Statement of Suitability editor, and the confirmation when it is left unedited. DRAFT.
   sosNote: 'The Statement of Suitability text below is an example only. It must be tailored to suit your clients\' needs. It must include the reasons that the recommended product is considered suitable to your clients\' circumstances, and it should also explain why you are recommending the particular product from the range of products analysed.',
   sosUneditedConfirm: {
@@ -577,6 +604,17 @@ function qtFill(str, ctx) {
     return (ctx && ctx[k] != null) ? String(ctx[k]) : m;
   });
 }
+
+// "A", "A and B", "A, B and C"
+function qtNameList(a) {
+  return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+}
+// The indicative rating's Annual Guarantee note (riskGteeNote) for the guaranteed funds' names; '' if there are none.
+function qtRiskGteeNote(names) {
+  return names && names.length ? qtFill(QT_TEXT.riskGteeNote, { funds: qtNameList(names) }) : '';
+}
+// The same with a leading space, for the {gtee} slot in a sentence-level string.
+function qtRiskGteeSlot(names) { var n = qtRiskGteeNote(names); return n ? ' ' + n : ''; }
 
 // Note under an asset split: the sentence for each basis the mix uses (see assetSplitBasis), or the
 // general note when every fund is at its nominal split. short = the tool's panel version.

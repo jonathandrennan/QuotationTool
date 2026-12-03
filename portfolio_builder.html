@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allianz Global Life – Portfolio Builder</title>
+<link rel="stylesheet" href="https://elements.cdn.allianz.com/master/dist/a1-elements/a1-elements.css">
+<link rel="stylesheet" href="css/quote_tool.css">
+<!--
+  Standalone Portfolio Builder: the Quotation Tool's "Build Your Own Portfolio" step on its own, for fund purposes only.
+  Choose funds, set percentages, and see the indicative ESMA risk rating of the mix and its yearly fund charges.
+  It is the SAME UI as the tool: css/quote_tool.css and js/fund_builder.js are shared, so a change to the builder in
+  the tool shows here too. The view markup below mirrors step 5 of quotation_tool.html (#pf-view-pick /
+  #pf-view-alloc / #pf-side): keep the ids and classes in step if that markup changes.
+  To put it on a website, copy this page, css/quote_tool.css, allianz-logo.svg, docs/factsheets/ (for the factsheet
+  links) and the js files loaded below. Nothing is stored or sent anywhere.
+  The wording in BUILDER_TEXT is a DRAFT: check it with Compliance before publishing. Never call the rating "SRI".
+-->
+<style>
+/* Page frame only (the tool has its step rail here instead) */
+.fb-top { display:flex; align-items:center; gap:16px; padding:18px 64px; background:#fff; border-bottom:1px solid var(--line); }
+.fb-top img { display:block; height:24px; }
+.fb-top b { font-size:15px; color:var(--navy); }
+.fb-disc { margin:8px 0 0; max-width:760px; font-size:12px; line-height:1.5; color:var(--muted); }
+@media (max-width:900px) { .fb-top { padding:16px 20px; } }
+</style>
+</head>
+<body>
+<div class="main">
+<header class="fb-top"><img src="allianz-logo.svg" alt="Allianz"><b>Portfolio Builder</b></header>
+<main class="content"><div class="wrap">
+<section class="step active" id="step-5">
+
+  <div class="pf-view" id="pf-view-pick">
+    <header class="ph">
+      <div class="eyebrow">Funds</div>
+      <h1 id="pick-h" tabindex="-1">Build Your Own Portfolio</h1>
+      <div class="subs"><span class="ss on"><span class="sd">1</span>Choose funds</span><span class="sep"></span><span class="ss"><span class="sd">2</span>Allocate</span></div>
+    </header>
+    <div class="cols">
+      <div class="stack">
+        <div class="pick-tools">
+          <div class="search"><input type="search" id="fund-search" placeholder="Search funds" aria-label="Search funds"></div>
+        </div>
+        <div class="colhead" aria-hidden="true"><span></span><span>Fund</span><span title="Fund Management Charge">FMC</span><span>Risk</span><span title="Sustainable Finance Disclosure Regulation">SFDR</span></div>
+        <div class="fcats" id="pick-funds"></div>
+      </div>
+      <aside class="card side sticky" id="pick-side">
+        <h3 class="card-t">Selected funds</h3>
+        <div class="selfunds" id="pick-list"></div>
+        <p class="side-note" id="pick-note"></p>
+        <button type="button" class="btn pri block" id="pick-next" onclick="pfToAlloc()">Allocate</button>
+      </aside>
+    </div>
+  </div>
+
+  <div class="pf-view" id="pf-view-alloc" hidden>
+    <header class="ph">
+      <div class="crumbs"><button type="button" class="back-link" onclick="setPfView('pick')"><span aria-hidden="true">← </span>Change funds</button></div>
+      <h1 id="alloc-h" tabindex="-1">Build Your Own Portfolio</h1>
+      <div class="subs"><button type="button" class="ss done" onclick="setPfView('pick')"><span class="sd">✓</span>Choose funds</button><span class="sep"></span><span class="ss on"><span class="sd">2</span>Allocate</span></div>
+    </header>
+    <div class="cols c340">
+      <div class="stack">
+        <div class="card alloc-card" id="alloc-prog">
+          <div class="alloc-top"><span id="alloc-text"></span><span class="rem" id="alloc-rem"></span><button type="button" class="lnk" id="alloc-split" onclick="splitEqually()">Split equally</button></div>
+          <div class="abar" id="alloc-bar" role="progressbar" aria-label="Allocated" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <div class="alloc-err" id="alloc-err" role="alert" hidden></div>
+        </div>
+        <div class="card flush" id="diy-funds"></div>
+        <p class="fb-disc" id="fb-disc"></p>
+      </div>
+      <div class="stick-wrap" id="side-alloc">
+        <aside class="card side glance" id="pf-side" aria-label="Portfolio at a glance">
+          <h3 class="card-t" id="pf-side-t"></h3>
+          <div id="pf-summary"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div class="qt-pop" id="qt-pop" role="dialog" aria-modal="false" aria-labelledby="qt-pop-title" tabindex="-1"></div>
+</section>
+</div></main>
+
+<div class="foot">
+  <button type="button" class="btn" id="btn-back" onclick="setPfView('pick')" hidden><span aria-hidden="true">←</span> Change funds</button>
+  <div class="msg" id="foot-msg" role="status"></div>
+  <button type="button" class="btn pri" id="btn-next" onclick="pfToAlloc()">Allocate <span aria-hidden="true">→</span></button>
+</div>
+</div>
+
+<script src="js/fund_data.js"></script>
+<script src="js/fund_risk_data.js"></script>
+<script src="js/fund_blend.js"></script>
+<script src="js/quote_common.js"></script>
+<script src="js/quote_content.js"></script>
+<script src="js/quote_text.js"></script>
+<script src="js/quote_docs.js"></script>
+<script src="js/fund_builder.js"></script>
+<script>
+// ── Settings ──
+// funds: null = the whole range, or a list of ids to offer, e.g. FUND_LIST.filter(f => f.stdPrsa).map(f => f.id)
+var BUILDER = { funds: null };
+// Wording that differs from the tool (DRAFT, for Compliance). {asOf} is the date of the price data.
+var BUILDER_TEXT = {
+  glance: 'Portfolio at a glance',
+  pickNote: 'Next, set the percentage for each fund. The risk rating and charges update as you allocate.',
+  empty: 'The risk rating and charges appear here as you allocate.',
+  riskKey: 'Portfolio (indicative)',
+  riskKeySingle: 'Fund (published)',
+  riskBlend: 'A mix of funds has no published ESMA risk rating, so this rating is indicative only.',
+  riskSingle: 'The published ESMA risk rating for this fund.',
+  total: 'Total Fund Charges',
+  productNote: 'These are the funds\' charges only. Your product\'s own charges, such as the Annual Management Charge, are extra.',
+  gteeNote: 'Strategy Select funds can carry the ' + QT_CONTENT.guarantee.label + ' — switch it on in the next step.',
+  disclaimer: 'Past performance and past volatility are not a reliable guide to the future. The value of your investment may go down as well as up. Fund charges are those quoted in the product brochure and can change.'
+};
+
+// ── The page's side of the shared fund builder (js/fund_builder.js) ──
+var PB = { diySel: {}, diyAllocs: {}, diyGmab: {} };
+var PB_FUNDS = FUND_LIST.filter(function(f) { return !BUILDER.funds || BUILDER.funds.indexOf(f.id) >= 0; });
+var PB_CTX = { key: 'portfolio-builder', o: PB, funds: PB_FUNDS, unavailLabel: '', gteeNote: BUILDER_TEXT.gteeNote,
+               avail: function() { return true; }, charge: function(f) { return f.fmc; },
+               gteeOk: function(f) { return f.gtee > 0; }, gteeCharge: function(f) { return f.gtee; } };
+var FB_HOST = {
+  context: function() { return PB_CTX; },
+  changed: function() { syncDiyFunds(); renderStandalone(); },
+  afterSync: function() { renderFoot(); }
+};
+var pfView = 'pick';
+function $(id) { return document.getElementById(id); }
+
+function setPfView(view) {
+  closePop(false);
+  pfView = view;
+  $('pf-view-pick').hidden = view !== 'pick';
+  $('pf-view-alloc').hidden = view !== 'alloc';
+  syncDiyFunds(); renderStandalone();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $(view === 'pick' ? 'pick-h' : 'alloc-h').focus({ preventScroll: true });
+}
+// Choose funds → Allocate. A single ticked fund starts at 100% (as in the tool).
+function pfToAlloc() {
+  var ids = diySelIds();
+  if (!ids.length) { $('foot-msg').textContent = 'Please choose at least one fund.'; $('foot-msg').className = 'msg err'; return; }
+  if (ids.length === 1 && !(PB.diyAllocs[ids[0]] > 0)) PB.diyAllocs[ids[0]] = 100;
+  setPfView('alloc');
+}
+function renderFoot() {
+  var n = diySelIds().length, m = $('foot-msg');
+  m.className = 'msg';
+  m.textContent = pfView === 'pick' ? (n ? n + (n === 1 ? ' fund' : ' funds') + ' selected' : '') : '';
+  $('btn-back').hidden = pfView !== 'alloc';
+  $('btn-next').hidden = pfView !== 'pick';
+}
+
+// The mix, in the shape the shared glance parts take
+function standaloneState() {
+  var mix = [];
+  PB_FUNDS.forEach(function(f) {
+    var a = PB.diySel[f.id] ? (PB.diyAllocs[f.id] || 0) / 100 : 0;
+    if (a > 0) mix.push({ fund: f, weight: a, gmab: !!(PB.diyGmab[f.id] && f.gtee > 0) });
+  });
+  var total = mix.reduce(function(s, m) { return s + m.weight; }, 0) * 100;
+  var ch = blendCharges(mix.map(function(m) { return { id: m.fund.id, weight: m.weight, gtee: m.gmab }; }));
+  var ready = mix.length > 0 && Math.abs(total - 100) < 0.001;
+  return { mix: mix, total: total, ready: ready, fmc: ch.fmc, gteeCharge: ch.gtee, charge: ch.total,
+           risk: ready ? portfolioRisk(mix.map(function(m) { return { id: m.fund.id, weight: m.weight }; })) : null };
+}
+
+var glanceBuilt = false;
+function renderStandalone() {
+  if (!glanceBuilt) {
+    buildPfSummary();
+    var T = BUILDER_TEXT, sum = $('pf-summary');
+    $('pf-side-t').textContent = T.glance;
+    $('pick-note').textContent = T.pickNote;
+    $('fb-disc').textContent = T.disclaimer;
+    // No client, strategy, AMC or alignment here: hide the tool's client row and empty-state rows, keep the asset split
+    sum.querySelectorAll('#ps-empty .kv, #ps-client-row, #ps-prof-row').forEach(function(el) { el.hidden = true; });
+    sum.querySelector('#ps-empty .empty').textContent = T.empty;
+    $('ps-align').hidden = true;
+    $('ps-amc').hidden = true;
+    $('ps-total').querySelector('.cl-text').textContent = T.total;
+    $('ps-total').parentNode.insertAdjacentHTML('beforeend', '<div class="cnote">' + escHtml(T.productNote) + '</div>');
+    glanceBuilt = true;
+  }
+  var pf = standaloneState(), r = pf.risk;
+  var full = pfView === 'alloc';   // as in the tool: the full panel while allocating
+  $('ps-empty').hidden = full; $('ps-full').hidden = !full;
+  // Risk: shown once the allocations total 100% (a single fund at 100% shows its published rating)
+  var T = BUILDER_TEXT, single = !!r && r.basis === 'published';
+  $('ps-risk-k').textContent = single ? T.riskKeySingle : T.riskKey;
+  $('ps-risk').textContent = r ? fmtRisk(r.cls) : '–';
+  $('ps-risk-l').textContent = r ? ESMA_LABELS[r.cls] : pfRiskPending(pf.total);
+  pfMarkScale(r ? r.cls : null, null);
+  // A blend's volatility sits under the rating; how it is worked out is only in that row's info popover
+  var gNames = pfGteeNames(pf);
+  pfSetVol(r && !single ? r.vol : null, r && r.asOf, gNames);
+  // The guarantee note shows only when a guarantee is switched on
+  $('ps-risk-note').textContent = !r ? '' : [single ? T.riskSingle : T.riskBlend, qtRiskGteeNote(gNames)].filter(Boolean).join(' ');
+  $('ps-risk-note').hidden = !r;
+  renderGlanceParts(pf, {});
+}
+
+fundBuilderEvents();
+buildDiyFunds();
+syncDiyFunds();
+renderStandalone();
+</script>
+</body>
+</html>

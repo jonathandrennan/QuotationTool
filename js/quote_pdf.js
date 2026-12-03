@@ -184,31 +184,62 @@ function qtIbChart(r, width, height, o) {
 }
 
 // ─── Portfolio risk ───────────────────────────────────────────────────────────
-// Indicative risk lines and footnote for the client-facing pack (rounded figures).
+// The policy's risk figures for the client-facing pack (rounded), in the terms set out in QT_TEXT:
+//   client:  ['Your attitude to risk', '4 – Medium'] (null in lite mode)
+//   profile: ['Strategy risk profile', 'Medium', strategy name] (glidepaths only)
+//   policy:  ['Your policy's indicative risk rating*', '5 – Medium to High']; own fund selection only, and null while
+//            the portfolio risk is switched off. A glidepath has no calculated rating (decided 2026-12-02) and is
+//            not compared with the client (decided 2026-12-03): it shows its risk profile only.
+//   mark:    the policy rating to outline on the 1-7 strip (own fund selection only); comparison: the sentence that
+//   compares the policy with the client (own fund selection only); footnote: the method note for the policy figure.
+function qtSriText(n) { return n + ' &ndash; ' + ESMA_LABELS[n]; }
 function qtPortfolioRisk(Q) {
-  var T = QT_TEXT, r = Q.r;
-  if (Q.product === 'prsa' && r.isGlidepath) {
-    var gp = glidepathSriPath(r.stratObj, r.termMonths);
-    var gShort = 'strategy risk profile <b>' + escHtml(strategyRiskProfile(r.stratObj) || 'Medium') + '</b>';
-    if (!PORTFOLIO_SRI_ON) return { line: '', scaleValue: null, label: '', short: gShort, glide: true, footnote: '' };
-    if (!gp) return { line: '', scaleValue: null, label: '', footnote: '' };
-    return { line: escHtml(qtFill(T.glidepathRiskPath, { start: fmtRisk(gp.start), end: fmtRisk(gp.end) })), scaleValue: gp.start, label: 'Plan at start',
-             short: gShort, glide: true,
-             footnote: qtFill(T.riskFootnoteGlidepath, { start: fmtVol(gp.startVol), end: fmtVol(gp.endVol) }) };
+  var T = QT_TEXT, r = Q.r, on = portfolioRiskOn(Q.lite);
+  var o = { glide: Q.product === 'prsa' && !!r.isGlidepath, client: Q.lite ? null : ['Your attitude to risk', qtSriText(Q.risk.sri)],
+            profile: null, policy: null, mark: null, comparison: '', footnote: '' };
+  if (o.glide) {
+    var profile = strategyRiskProfile(r.stratObj) || 'Medium';
+    o.profile = ['Strategy risk profile', escHtml(profile), strategyFullName(r.stratObj)];   // [2] is escaped by qtStat3
+    return o;   // described only: no comparison with the client's attitude to risk (decided 2026-12-03)
   }
-  if (!PORTFOLIO_SRI_ON) return { line: '', scaleValue: null, label: '', short: '', footnote: '' };
+  if (!on) return o;
+  var gtee = qtRiskGteeSlot(qtFundRows(Q).filter(function(fr) { return fr.gmab; }).map(function(fr) { return fr.fund.name; }));
   var pr = Math.round(r.portfolioSri);
-  return { line: 'Indicative policy risk: <b>' + pr + ' &ndash; ' + ESMA_LABELS[pr] + '</b>*', scaleValue: r.portfolioSri, label: 'Policy',
-           short: 'indicative policy risk <b>' + pr + '</b>', mark: '*',
-           footnote: qtFill(T.riskFootnote, { exact: fmtVol(r.portfolioVol) }) };
+  o.policy = ['Your policy’s indicative risk rating*', qtSriText(pr)];
+  o.mark = pr;
+  o.footnote = qtFill(T.riskFootnote, { exact: fmtVol(r.portfolioVol), gtee: gtee });
+  if (!Q.lite) o.comparison = qtFill(pr === Q.risk.sri ? T.riskMatch : pr > Q.risk.sri ? T.riskHigher : T.riskLower,
+    { portfolioSri: pr + ' – ' + ESMA_LABELS[pr], clientSri: Q.risk.sri + ' – ' + ESMA_LABELS[Q.risk.sri], reason: Q.risk.reason });
+  return o;
 }
 
-// ESMA scale explanation under the fund tables (summary and investment pages).
-function qtFundsIntro(Q) {
-  return Q.lite ? QT_TEXT.fundsIntroLite : PORTFOLIO_SRI_ON ? QT_TEXT.fundsIntro : QT_TEXT.fundsIntroNoSri;
+// ESMA scale explanation on the investment page (the summary page has the one-line fundsIntroShort).
+// withPolicy: add that the policy's own figure is indicative, not a published ESMA rating (straight after the ESMA scale).
+function qtFundsIntro(Q, withPolicy) {
+  var T = QT_TEXT;
+  return [T.fundsIntro, withPolicy ? T.policyRiskIntro : '', Q.lite ? '' : T.fundsIntroClient, Q.product === 'prsa' && Q.r.isGlidepath ? T.fundsIntroGlide : ''].filter(Boolean).join(' ');
 }
 
-// ─── Simple markup for adviser-edited text ────────────────────────────────────
+// ─── Glidepath strategy (investment page) ─────────────────────────────────────
+// Client-facing description of a PRSA glidepath strategy: QT_TEXT.packStrategyDesc by strategy family
+// ('dis_standard' / 'dis_nonstandard' / 'ap' / 'lc'), then the common sentence on how the switching works.
+function qtStrategyDesc(r) {
+  var D = QT_TEXT.packStrategyDesc, id = r.stratObj && r.stratObj.id || '';
+  var d = id === 'dis' ? D[r.prsaType === 'standard' ? 'dis_standard' : 'dis_nonstandard'] : D[id.slice(0, 2)];
+  return [d || '', QT_TEXT.packStrategyGlide].filter(Boolean);
+}
+// Every fund the strategy uses over this plan's term (not only the ones held at the start), largest starting
+// share first, then funds it moves into later. [{ fund, startWeight (0 if not held at the start), fmc, gmab, cat }]
+function qtStrategyFunds(r) {
+  var start = {}, gm = {};
+  (r.mix || []).forEach(function(m) { start[m.fund.id] = m.weight; gm[m.fund.id] = m.gmab; });
+  var ids = r.stratObj && r.stratObj.gpKey ? qtGlidepathFunds(r.stratObj.gpKey, r.termMonths) : [];
+  return ids.map(function(id) { return FUNDS_MAP[id]; }).filter(Boolean).map(function(f) {
+    return { fund: f, startWeight: start[f.id] || 0, fmc: f.chargeQuoted, gmab: !!gm[f.id], cat: FUND_CATEGORY_OF[f.id] || '' };
+  }).sort(function(a, b) { return b.startWeight - a.startWeight; });
+}
+
+// ─── Simple markup for advisor-edited text ────────────────────────────────────
 // "## " heading, "- " bullet, **bold**, blank line = paragraph break. Returns an array of HTML
 // blocks so the paginator can split long letters across pages.
 function qtMarkupBlocks(text) {
@@ -246,13 +277,16 @@ function qtGteeNoteFor(rows, short) {
   return qtGteeExplain(rows.filter(function(fr) { return fr.gmab && fr.gtee > 0; })
     .map(function(fr) { return { name: fr.fund.name, weight: fr.weight, rate: fr.gtee }; }), short);
 }
+// One label for a guaranteed fund everywhere in the pack and the tool, e.g. "Annual Guarantee (85% level)", so the
+// percentage can't be read as a share of the whole plan.
+function qtGteeLabel(fundId) {
+  var lv = qtGteeLevel(fundId);
+  return 'Annual Guarantee' + (lv ? ' (' + lv + ' level)' : '');
+}
 // The protected level is a product feature keyed by fund, shared by the PRSA, ARF and Bond ranges.
 function qtGteeLevel(fundId) {
   var l = QT_CONTENT.guarantee.levels[fundId];
   return l ? Math.round(l.protected * 100) + '%' : null;
-}
-function qtNameList(a) {
-  return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 }
 // Names the guaranteed funds and their level. Falls back to the general wording if any fund in the
 // quotation has no published level, so an unknown fund can never produce a wrong percentage.
@@ -264,7 +298,7 @@ function qtGuaranteeNote(rows) {
   var uniq = lv.filter(function(x, i) { return lv.indexOf(x) === i; });
   return uniq.length === 1
     ? qtFill(T.guaranteeFundNote, { level: uniq[0], funds: qtNameList(g.map(function(fr) { return fr.fund.name; })) })
-    : qtFill(T.guaranteeFundNoteMixed, { levels: qtNameList(uniq) });
+    : qtFill(T.guaranteeFundNoteMixed, { funds: qtNameList(g.map(function(fr, i) { return fr.fund.name + ' (' + lv[i] + ' level)'; })) });
 }
 
 // The Charges page leaves out the effect-of-charges (reduction in yield) disclosure while it is open with
@@ -293,11 +327,16 @@ function qtStat3(items) {
 function qtWarnBox(lines) {
   return '<div class="wbox">' + lines.filter(Boolean).map(function(l) { return '<span>' + escHtml(l) + '</span>'; }).join('') + '</div>';
 }
-// Attitude-to-risk strip: seven cells, the client's own rating filled navy.
-function qtRiskStrip(sri) {
+// 1-7 strip: the client's attitude to risk filled navy; mark (optional) outlines the policy's indicative rating,
+// with a key below when it is shown.
+function qtRiskStrip(sri, mark) {
   var h = '';
-  for (var i = 1; i <= 7; i++) h += '<div' + (i === sri ? ' class="on"' : '') + '>' + i + '</div>';
-  return '<div class="rstrip">' + h + '<span class="lo">Lower risk</span><span class="hi">Higher risk</span></div>';
+  for (var i = 1; i <= 7; i++) {
+    var c = [i === sri ? 'on' : '', i === mark ? 'pf' : ''].filter(Boolean).join(' ');
+    h += '<div' + (c ? ' class="' + c + '"' : '') + '>' + i + '</div>';
+  }
+  var key = mark && sri ? '<span class="key"><i class="k-on"></i>Your attitude to risk <i class="k-pf"></i>Your policy</span>' : '';
+  return '<div class="rstrip">' + h + '<span class="lo">Lower risk</span>' + key + '<span class="hi">Higher risk</span></div>';
 }
 // Key years for the projection and remuneration tables: the first five, then 10 and 15, then
 // retirement/maturity. Short terms simply yield fewer rows.
@@ -347,7 +386,7 @@ function qtBuildPack(Q) {
   var wAll = [T.packWarnings.value, T.packWarnings.currency, T.packWarnings.lose, T.packWarnings.past, T.packWarnings.income]
     .concat(isPrsa ? [T.packWarnings.access] : [], [T.packWarnings.estimates]);
 
-  // ── Adviser documents: cover letter ──
+  // ── Advisor documents: cover letter ──
   if (Q.sections.cover) {
     sec = 'cover';
     var addr = (Q.client.address || '').split('\n').filter(function(x){ return x.trim(); });
@@ -363,7 +402,7 @@ function qtBuildPack(Q) {
         (Q.broker.title ? escHtml(Q.broker.title) + '<br>' : '') + escHtml(Q.broker.firm) + (Q.broker.email ? '<br>' + escHtml(Q.broker.email) : '') + '</div>', { hdr: 'broker' });
   }
 
-  // ── Adviser documents: Statement of Suitability ──
+  // ── Advisor documents: Statement of Suitability ──
   if (Q.sections.sos) {
     sec = 'sos';
     add('<h1>' + escHtml(T.sections.sos) + '</h1>', { hdr: 'broker', cls: 'kwn newpage' });
@@ -376,12 +415,12 @@ function qtBuildPack(Q) {
     var sAgeLbl = isPrsa ? 'Retirement age' : 'Income start age';
     var sAge = isPrsa ? Q.r.nra : isArf ? (Q.r.inputs && Q.r.inputs.incomeStartAge) || '' : '';
     var sAdv = escHtml(Q.broker.name) + (Q.broker.title ? ', ' + escHtml(Q.broker.title) : '');
-    add('<table class="kv"><tr><td>Client</td><td>' + escHtml(clientName) + '</td><td>Adviser</td><td>' + sAdv + '</td></tr>' +
+    add('<table class="kv"><tr><td>Client</td><td>' + escHtml(clientName) + '</td><td>Advisor</td><td>' + sAdv + '</td></tr>' +
         '<tr><td>' + (isCorp ? '' : isJoint ? 'Dates of birth' : 'Date of birth') + '</td><td>' + escHtml(sDob) + '</td><td>Firm</td><td>' + escHtml(Q.broker.firm) + '</td></tr>' +
         '<tr><td>' + (sAge ? escHtml(sAgeLbl) : '') + '</td><td>' + escHtml(String(sAge)) + '</td><td>Date</td><td>' + escHtml(dateLong) + '</td></tr>' +
         '<tr><td>Recommended product</td><td colspan="3">' + escHtml(Q.productName) + '</td></tr></table>', { hdr: 'broker' });
     qtMarkupBlocks(Q.sosText).forEach(function(b, i, all) { add(b, { hdr: 'broker', cls: i === all.length - 1 ? 'kwn' : '' }); });
-    add('<div class="sigs"><div><p>' + escHtml(T.sosDeclaration) + '</p><div class="sigline"></div>Adviser: ' + escHtml(Q.broker.name) +
+    add('<div class="sigs"><div><p>' + escHtml(T.sosDeclaration) + '</p><div class="sigline"></div>Advisor: ' + escHtml(Q.broker.name) +
         '<div class="sigline short"></div>Date</div>' +
         qtClientNames(Q.client, false).map(function(n) {
           return '<div><p>' + escHtml(T.sosClientAck) + '</p><div class="sigline"></div>' + (isCorp ? 'For and on behalf of ' : 'Client: ') + escHtml(n) +
@@ -389,15 +428,15 @@ function qtBuildPack(Q) {
         }).join('') + '</div>', { hdr: 'broker' });
   }
 
-  // ── Adviser documents: risk profile (the client's questionnaire answers and the result) ──
+  // ── Advisor documents: risk profile (the client's questionnaire answers and the result) ──
   // Q.profile comes from the risk profiler module (js/risk_profiler*.js); it is null until the profiler is complete.
   if (Q.sections.riskprofile && Q.profile) {
     sec = 'riskprofile';
     var pf = Q.profile, pr = pf.result, pcfg = pf.config, pnarr = pf.narrative;
     add('<h1>' + escHtml(T.sections.riskprofile) + '</h1>', { hdr: 'broker', cls: 'kwn newpage' });
-    add('<table class="kv"><tr><td>Client</td><td>' + escHtml(clientName) + '</td><td>Adviser</td><td>' + escHtml(Q.broker.name) + '</td></tr>' +
+    add('<table class="kv"><tr><td>Client</td><td>' + escHtml(clientName) + '</td><td>Advisor</td><td>' + escHtml(Q.broker.name) + '</td></tr>' +
         '<tr><td>Completed</td><td>' + escHtml(fmtDateLong(pf.date)) + '</td><td>Questionnaire</td><td>' + escHtml(pf.name) + '</td></tr></table>', { hdr: 'broker' });
-    var changed = Q.risk.sri === pr.sri ? '' : (Q.risk.sri < pr.sri ? 'Lowered' : 'Raised') + ' by your adviser from ' + pr.sri;
+    var changed = Q.risk.sri === pr.sri ? '' : (Q.risk.sri < pr.sri ? 'Lowered' : 'Raised') + ' by your advisor from ' + pr.sri;
     add(qtStat3([
       ['Your risk rating', Q.risk.sri + ' &ndash; ' + escHtml(ESMA_LABELS[Q.risk.sri]), changed],
       ['Capacity for loss', escHtml(pr.capacity.label)]
@@ -420,15 +459,15 @@ function qtBuildPack(Q) {
       ['Knowledge level', escHtml(kn.label) + (kn.level !== kn.stated ? (pcfg.levels.order.indexOf(kn.level) > pcfg.levels.order.indexOf(kn.stated) ? ' (one level higher after the check)' : ' (one level lower after the check)') : ''), true]
     ]), { hdr: 'broker' });
     if (pnarr.sustainability) add('<p>' + escHtml(pnarr.sustainability) + '</p>', { hdr: 'broker' });
-    add('<h3 class="kwn">Points for your adviser</h3>', { hdr: 'broker' });
+    add('<h3 class="kwn">Points for your advisor</h3>', { hdr: 'broker' });
     add(pr.flags.length ? '<ul>' + pr.flags.map(function(f) { return '<li><b>' + escHtml(f.title) + ':</b> ' + escHtml(f.text) + '</li>'; }).join('') + '</ul>'
       : '<p>No flags were raised.</p>', { hdr: 'broker' });
     add('<div class="imp"><b>' + escHtml(pcfg.text.resultNotice.title) + '</b><p>' + escHtml(pcfg.text.resultNotice.text) + '</p></div>', { hdr: 'broker' });
-    add('<p class="tiny">' + escHtml(pcfg.text.recordNote) + ' Questionnaire version ' + escHtml(pcfg.version) + '.' + (pf.accepted ? ' The adviser confirmed that the client accepted the important information on ' + escHtml(fmtDateLong(pf.accepted.slice(0, 10))) + '.' : '') + '</p>', { hdr: 'broker' });
+    add('<p class="tiny">' + escHtml(pcfg.text.recordNote) + ' Questionnaire version ' + escHtml(pcfg.version) + '.' + (pf.accepted ? ' The advisor confirmed that the client accepted the important information on ' + escHtml(fmtDateLong(pf.accepted.slice(0, 10))) + '.' : '') + '</p>', { hdr: 'broker' });
   }
 
   // ── Allianz quotation: cover ──
-  // Separates the adviser's documents from the Allianz pages, which are numbered from 1 again.
+  // Separates the advisor's documents from the Allianz pages, which are numbered from 1 again.
   // Products without a cover image fall back to the plain navy cover.
   var aglSections = ['summary', 'projection', 'charges', 'funds', 'remun', 'important', 'glossary'];
   var hasAgl = aglSections.some(function(k) { return Q.sections[k]; });
@@ -470,7 +509,7 @@ function qtBuildPack(Q) {
       qtCorpContact(Q.client, true) ? ['Contact', escHtml(qtCorpContact(Q.client, true))] : null,
       youDobs.length ? [isJoint ? 'Dates of birth' : 'Date of birth', youDobs.join('<br>')] : null,
       cAddr ? ['Address', escHtml(cAddr)] : null,
-      (Q.broker.name || Q.broker.firm) ? ['Adviser', escHtml([Q.broker.name, Q.broker.firm].filter(Boolean).join(', '))] : null   // blank in lite mode
+      (Q.broker.name || Q.broker.firm) ? ['Advisor', escHtml([Q.broker.name, Q.broker.firm].filter(Boolean).join(', '))] : null   // blank in lite mode
     ];
     var planRows, contribRows;
     if (isPrsa) {
@@ -528,53 +567,63 @@ function qtBuildPack(Q) {
     // Tax Exempt Bond: the quotation rests on the policyholder qualifying, which Allianz doesn't assess
     if (isIb && r.policyholderType === 'exempt') imp([T.ibExemptWarning]);
 
-    var ivRows = fundRows.map(function(fr) {
+    var sumGp = isPrsa && r.isGlidepath;
+    var ivRows = sumGp ? '<tr><td class="l">' + escHtml(strategyFullName(r.stratObj)) + '</td><td class="em"><b>' + escHtml(strategyRiskProfile(r.stratObj) || 'Medium') + '</b></td></tr>' : fundRows.map(function(fr) {
       return '<tr><td class="l">' + escHtml(fr.fund.name) +
-        (fr.gmab ? ' <span class="g">&middot; with Annual Guarantee</span>' : '') + '</td>' +
+        (fr.gmab ? ' <span class="g">&middot; ' + qtGteeLabel(fr.fund.id) + '</span>' : '') + '</td>' +
         '<td>' + Math.round(fr.fund.esma) + '</td><td><b>' + (+(fr.weight * 100).toFixed(1)) + '%</b></td></tr>';
     }).join('');
     add('<div class="fblk"><div class="fbh">YOUR INVESTMENT</div>' +
-        '<table class="dt num split"><thead><tr><th class="l">Fund</th><th>Risk rating</th><th class="em">Allocation</th></tr></thead>' +
+        '<table class="dt num split"><thead><tr>' + (sumGp ? '<th class="l">Investment strategy</th><th class="em">Risk profile</th>' : '<th class="l">Fund</th><th>Risk rating</th><th class="em">Allocation</th>') + '</tr></thead>' +
         '<tbody>' + ivRows + '</tbody></table></div>', { cls: 'split' });
-    p(qtFundsIntro(Q));   // the ESMA scale, worded as on the investment page
-
+    // The full ESMA explanation is on the investment page; here a one-line pointer, unless that page is left out
     var gRisk = qtPortfolioRisk(Q);
-    if (Q.lite && !r.isGlidepath && !PORTFOLIO_SRI_ON) {
-      // Lite mode with the portfolio risk switched off: no client rating and no portfolio figure to show
-    } else if (Q.lite) {
-      // Lite mode: no client rating, so show the portfolio's own risk only
-      var lr = Math.round(r.portfolioSri);
-      add('<div class="riskrow"><div class="rl"><span>' + (r.isGlidepath ? 'Strategy risk profile' : 'Policy risk') + '</span><b>' +
-          (r.isGlidepath ? escHtml(strategyRiskProfile(r.stratObj) || 'Medium') : lr + ' &ndash; ' + ESMA_LABELS[lr] + (gRisk.mark || '')) + '</b></div>' +
-          (r.isGlidepath ? '' : qtRiskStrip(lr)) + '</div>');
-    } else {
-    add('<div class="riskrow"><div class="rl"><span>Your attitude to risk</span><b>' + Q.risk.sri + ' &ndash; ' +
-        ESMA_LABELS[Q.risk.sri] + '</b>' +
-        (gRisk.short ? '<span>' + gRisk.short.replace(/^indicative /, '').replace(/^policy risk/, 'Policy risk') + (gRisk.mark || '') + '</span>' : '') + '</div>' +
-        qtRiskStrip(Q.risk.sri) + '</div>');
+    p(Q.sections.funds ? (sumGp ? T.fundsIntroGlideShort : T.fundsIntroShort) : qtFundsIntro(Q, !!gRisk.policy));
+
+    // Risk: the client's attitude to risk and the policy's figures side by side, over the 1-7 strip
+    var gItems = [gRisk.client, gRisk.profile, gRisk.policy].filter(Boolean);
+    if (gItems.length) {
+      var gStrip = Q.lite ? (gRisk.mark ? qtRiskStrip(gRisk.mark) : '') : qtRiskStrip(Q.risk.sri, gRisk.mark);
+      add('<div class="riskrow' + (gStrip ? '' : ' nostrip') + '"><div class="rl">' + gItems.map(function(i) {
+        return '<div><span>' + escHtml(i[0]) + '</span><b>' + i[1] + '</b></div>';
+      }).join('') + '</div>' + gStrip + '</div>', { cls: 'kwn' });
     }
-    if (gRisk.footnote) p(gRisk.glide ? T.packRiskFootnoteGlide : qtFill(T.packRiskFootnote, { exact: fmtVol(r.portfolioVol) }), 'tiny');
+    if (gRisk.footnote) p(Q.sections.funds ? T.riskFootnoteShort : gRisk.footnote, 'tiny');
   }
 
   // ── Allianz quotation: investment and risk (fund split → asset split → portfolio risk → the funds) ──
   if (Q.sections.funds) {
     sec = 'funds';
     var PL = T.packLeads;
-    pageTitle(T.sections.funds, PORTFOLIO_SRI_ON ? (Q.lite ? PL.fundsLite : PL.funds) : (Q.lite ? PL.fundsLiteNoSri : PL.fundsNoSri));
-    var FH = T.packFundsHeads, gp = isPrsa && r.isGlidepath, pr6 = Math.round(r.portfolioSri);
+    var FH = T.packFundsHeads, gp = isPrsa && r.isGlidepath;
+    pageTitle(T.sections.funds, gp ? (Q.lite ? PL.fundsGlideLite : PL.fundsGlide)
+      : portfolioRiskOn(Q.lite) ? (Q.lite ? PL.fundsLite : PL.funds) : (Q.lite ? PL.fundsLiteNoSri : PL.fundsNoSri));
+    // A glidepath: the strategy itself (name, risk profile, what it does), not its starting fund mix
+    if (gp) {
+      add('<h3 class="kwn">' + escHtml(FH.strategy) + '</h3>');
+      add('<div class="fcard"><div class="fch"><b>' + escHtml(strategyFullName(r.stratObj)) + '</b><span>' +
+          escHtml((strategyRiskProfile(r.stratObj) || 'Medium') + ' risk profile') + '</span></div>' +
+          qtStrategyDesc(r).map(function(x) { return '<p>' + escHtml(x) + '</p>'; }).join('') + '</div>');
+    } else {
     // Fund split
     add('<h3 class="kwn">' + escHtml(FH.split) + '</h3>');
     var ft = '<table class="dt num split"><thead><tr><th class="l">Fund</th><th class="l">Category</th><th>Risk rating</th><th>Sustainability</th><th class="em">Allocation</th></tr></thead><tbody>';
     fundRows.forEach(function(fr) {
       var lv = qtGteeLevel(fr.fund.id), cat = FUND_CATEGORY_MAP[fr.cat], sf = (qtFundInfo(fr.fund.id) || {}).sfdr;
-      ft += '<tr><td class="l">' + escHtml(fr.fund.name) + (fr.gmab ? ' &middot; <span class="g">Guarantee' + (lv ? ' ' + lv : '') + '</span>' : '') + '</td>' +
+      ft += '<tr><td class="l">' + escHtml(fr.fund.name) + (fr.gmab ? ' &middot; <span class="g">' + qtGteeLabel(fr.fund.id) + '</span>' : '') + '</td>' +
             '<td class="l">' + (cat ? escHtml(cat.short) : '&ndash;') + '</td><td>' + Math.round(fr.fund.esma) + '</td>' +
             '<td>' + (sf ? 'Article ' + sf : '&ndash;') + '</td><td class="em"><b>' + (+(fr.weight * 100).toFixed(1)) + '%</b></td></tr>';
     });
     add(ft + '</tbody></table>', { cls: 'split' });
-    if (gp) p(T.glidepathNote, 'small');
+    }
+    // Annual Guarantee: explained under the table that labels the fund, before the risk figures
+    if (fundRows.some(function(fr) { return fr.gmab; })) {
+      var gFunds = qtNameList(fundRows.filter(function(fr) { return fr.gmab; }).map(function(fr) { return fr.fund.name; }));
+      add('<div class="gnote"><b>' + escHtml(qtFill(T.packGuaranteeHead, { funds: gFunds })) + '</b>' +
+          '<span>' + escHtml(qtGuaranteeNote(fundRows)) + '</span></div>');
+    }
     // Asset split: indicative (DMAS from rescaled factsheet exposure, Strategy Select at its target mix)
-    if (!Q.lite) {   // lite mode leaves the asset split out
+    if (ASSET_SPLIT_ON && !Q.lite && !gp) {   // switched off for now (ASSET_SPLIT_ON); lite mode always leaves it out
     var ASC = { eq: '#003781', fi: '#0377A8', cash: '#9DC4E3', com: '#B58A2E', alt: '#7A8794' }, as = assetSplit(fundRows), sb = '', lg = '';
     ASSET_CLASSES.forEach(function(c) {
       if (!(as[c.key] > 0.0005)) return;
@@ -585,43 +634,31 @@ function qtBuildPack(Q) {
         '<div class="catbar">' + sb + '</div><div class="catleg">' + lg + '</div></div>');
     p(qtAssetNote(fundRows), 'tiny');
     }
-    // Portfolio risk
+    // Portfolio risk: the figures, the ESMA scale, then how the policy compares with the client
     add('<h3 class="kwn">' + escHtml(FH.risk) + '</h3>');
     // Sustainability (SFDR article) is a column in the fund table above, not a headline figure
-    var fRisk = qtPortfolioRisk(Q);
-    var t2 = gp ? ['Investment strategy', escHtml(strategyFullName(r.stratObj)), 'risk profile ' + escHtml(strategyRiskProfile(r.stratObj) || 'Medium')]
-      : PORTFOLIO_SRI_ON ? ['Indicative policy risk*', pr6 + ' &ndash; ' + ESMA_LABELS[pr6]] : null;
-    var st = [Q.lite ? null : ['Your attitude to risk', Q.risk.sri + ' &ndash; ' + ESMA_LABELS[Q.risk.sri]], t2].filter(Boolean);
+    // Order: what the ratings are (and that the policy figure is not a published ESMA rating), the figures with
+    // their footnote, then how the policy compares with the client
+    var fRisk = qtPortfolioRisk(Q), st = [fRisk.client, fRisk.profile, fRisk.policy].filter(Boolean);
+    p(qtFundsIntro(Q, !!fRisk.policy));
     if (st.length) add(qtStat3(st));
-    p(qtFundsIntro(Q));
-    if (Q.lite) {
-      if (gp && fRisk.line) add('<p>' + fRisk.line + '</p>');   // no client rating to compare with
-    } else if (gp) {
-      var profile = strategyRiskProfile(r.stratObj) || 'Medium', fit = strategyRiskFit(r.stratObj, Q.risk.sri);
-      if (fRisk.line) add('<p>' + fRisk.line + '</p>');
-      if (fit.aligned) p(T.riskMatch);
-      else p(qtFill(fit.direction === 'higher' ? T.riskHigherProfile : T.riskLowerProfile, { profile: profile, clientSriLabel: ESMA_LABELS[Q.risk.sri], reason: Q.risk.reason }));
-    } else if (PORTFOLIO_SRI_ON) {
-      if (pr6 === Q.risk.sri) p(T.riskMatch);
-      else p(qtFill(pr6 > Q.risk.sri ? T.riskHigher : T.riskLower, { portfolioSri: pr6, clientSri: Q.risk.sri, reason: Q.risk.reason }));
-    }
-    if (fundRows.some(function(fr) { return fr.gmab; })) {
-      var gFunds = qtNameList(fundRows.filter(function(fr) { return fr.gmab; }).map(function(fr) { return fr.fund.name; }));
-      add('<div class="gnote"><b>' + escHtml(qtFill(T.packGuaranteeHead, { funds: gFunds })) + '</b>' +
-          '<span>' + escHtml(qtGuaranteeNote(fundRows)) + '</span></div>');
-    }
     if (fRisk.footnote) p(fRisk.footnote, 'tiny');
+    if (fRisk.comparison) p(fRisk.comparison);
     // The funds: brochure objective and key facts (largest holding first); opportunities and risks are left to the factsheets
-    add('<h3 class="kwn">' + escHtml(FH.funds) + '</h3>');
-    add('<p>' + escHtml(T.packFundsFactsheets) + '</p>', { cls: 'kwn' });
-    fundRows.forEach(function(fr, fi) {
+    add('<h3 class="kwn">' + escHtml(gp ? FH.fundsGlide : FH.funds) + '</h3>');
+    if (gp) p(T.packStrategyFundsNote);
+    add('<p>' + escHtml(T.packFundsFactsheets).replace('www.allianzgloballife.ie', '<a href="'+QT_DOCS.fundCentreUrl+'">www.allianzgloballife.ie</a>') + '</p>', { cls: 'kwn' });
+    var cardRows = gp ? qtStrategyFunds(r) : fundRows;
+    cardRows.forEach(function(fr, fi) {
       var f = fr.fund, info = qtFundInfo(f.id) || {}, cat = FUND_CATEGORY_MAP[fr.cat], lv = qtGteeLevel(f.id);
+      var share = gp ? (fr.startWeight > 0 ? (+(fr.startWeight * 100).toFixed(1)) + '% at the start of your plan' : 'Used later in your plan')
+                     : (+(fr.weight * 100).toFixed(1)) + '% of your plan';
       var facts = [f.isin ? 'ISIN ' + escHtml(f.isin) : '', 'Risk rating ' + Math.round(f.esma) + ' of 7', 'FMC ' + pct(fr.fmc),
-                   info.sfdr ? 'SFDR Article ' + info.sfdr : '', fr.gmab ? '<span class="g">Annual Guarantee' + (lv ? ' ' + lv : '') + '</span>' : ''].filter(Boolean);
+                   info.sfdr ? 'SFDR Article ' + info.sfdr : '', fr.gmab ? '<span class="g">' + qtGteeLabel(f.id) + '</span>' : ''].filter(Boolean);
       add('<div class="fcard"><div class="fch"><b>' + escHtml(f.name) + '</b><span>' + escHtml(info.category || (cat ? cat.label : '')) +
-          ' &middot; ' + (+(fr.weight * 100).toFixed(1)) + '% of your plan</span></div>' +
+          ' &middot; ' + share + '</span></div>' +
           '<div class="fcm">' + facts.join(' &middot; ') + '</div>' +
-          '<p>' + escHtml(info.desc || f.desc || '') + '</p></div>', fi === fundRows.length - 1 ? { cls: 'kwn' } : null);   // last card goes over with the warnings below
+          '<p>' + escHtml(info.desc || f.desc || '') + '</p></div>', fi === cardRows.length - 1 ? { cls: 'kwn' } : null);   // last card goes over with the warnings below
     });
     // fmcNote says projections use the maximum FMC, which holds for the PRSA only (ARF / Bond illustrate at the quoted FMC)
     // kwn: if the warnings below don't fit, this note goes over with them rather than leaving them alone on a page
@@ -641,7 +678,7 @@ function qtBuildPack(Q) {
         ['Estimated income', fEUR(r.annualIncomeReal), 'a year']
       ]));
       add('<div class="chart">' + qtPrsaChart(r, 640, 180) + '</div>');
-      // Key years only: the full year-by-year run is in the adviser's on-screen results.
+      // Key years only: the full year-by-year run is in the advisor's on-screen results.
       var th = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Age</th><th>Total paid in</th>' +
         '<th class="em">Projected value</th><th>In today\'s money</th></tr></thead><tbody>';
       qtKeyYears(r.snapshots).forEach(function(x) {
@@ -803,7 +840,7 @@ function qtBuildPack(Q) {
   // ── Allianz quotation: remuneration ──
   if (Q.sections.remun) {
     sec = 'remun';
-    pageTitle(T.sections.remun, qtFill(T.packLeads.remun, { company: cs.name, brokerFirm: Q.broker.firm || 'your adviser' }));
+    pageTitle(T.sections.remun, qtFill(T.packLeads.remun, { company: cs.name, brokerFirm: Q.broker.firm || 'your advisor' }));
     var initComm = r.totalInitialComm != null ? r.totalInitialComm : r.initialComm;
     var trailComm = r.totalOngoingComm != null ? r.totalOngoingComm
       : (r.p1 || r.p) ? ((r.p1 || r.p).yearly.reduce(function(a, y) { return a + y.comm; }, 0) - (r.initialComm || 0)) : null;
@@ -819,7 +856,7 @@ function qtBuildPack(Q) {
       if (r.ofvRaw > 0) rt2 += '<tr><td class="l">Initial &ndash; transfer</td><td class="l">' + pct(r.spUpRate) + ' of transfer value</td><td>' + fEUR(r.ofvUpfrontComm) + '</td></tr>';
       if (r.rpRaw > 0) rt2 += '<tr><td class="l">Initial &ndash; regular contributions</td><td class="l">' + pct(r.rpUpfrontPct) + ' of first year\'s regular contributions</td><td>' + fEUR(r.rpUpfrontComm) + '</td></tr>';
       rt2 += '<tr><td class="l">Trail</td><td class="l">' + pct(r.cc.ongoing) + ' a year of fund value</td><td>' + fEUR(r.totalOngoingComm) + '<br><span class="muted">projected total to retirement</span></td></tr>';
-      rt2 += '<tr class="mat"><td class="l" colspan="2">Total projected remuneration</td><td>' + fEUR(r.totalInitialComm + r.totalOngoingComm) + '</td></tr>';
+      rt2 += '<tr class="mat"><td class="l" colspan="2">Total projected commission</td><td>' + fEUR(r.totalInitialComm + r.totalOngoingComm) + '</td></tr>';
     } else if (isArf) {
       var trail1 = r.p1.yearly.reduce(function(a, y){ return a + y.comm; }, 0) - r.initialComm;
       var trail2 = r.p2.yearly.reduce(function(a, y){ return a + y.comm; }, 0) - r.initialComm;
@@ -833,18 +870,19 @@ function qtBuildPack(Q) {
     }
     add(rt2 + '</tbody></table>');
     p(T.remunInitial + ' ' + T.remunTrail);
-    add('<h3 class="kwn">Projected remuneration by year</h3>');
+    add('<h3 class="kwn">Projected commission by year</h3>');
     var yt;
     if (isPrsa) {
       // As the workbook's commission table (SRP!I18:K32): years 1-5, every fifth year, then the year of retirement
-      yt = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Contributions payable in that year</th><th class="em">Projected remuneration payable in that year</th></tr></thead><tbody>';
+      yt = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Contributions payable in that year</th><th class="em">Projected commission payable in that year</th></tr></thead><tbody>';
       qtPrsaRows(r).forEach(function(s) {
         var c = qtPrsaContribInYear(r, s);
-        yt += '<tr' + (s.isMat ? ' class="mat"' : '') + '><td class="l">' + s.year + (s.isMat ? ' (retirement)' : '') + '</td><td>' + (c > 0 ? fEUR(c) : '&ndash;') +
+        // the retirement row reads "At 65", as in the projection table
+        yt += '<tr' + (s.isMat ? ' class="mat"' : '') + '><td class="l">' + (s.isMat ? 'At ' + r.nra : s.year) + '</td><td>' + (c > 0 ? fEUR(c) : '&ndash;') +
           '</td><td class="em"><b>' + fEUR(s.commInYear) + '</b></td></tr>';
       });
     } else if (isArf) {
-      yt = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Contributions payable in that year</th><th>Projected remuneration at ' + pct(r.rate1) + '</th><th>Projected remuneration at ' + pct(r.rate2) + '</th></tr></thead><tbody>';
+      yt = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Contributions payable in that year</th><th>Projected commission at ' + pct(r.rate1) + '</th><th>Projected commission at ' + pct(r.rate2) + '</th></tr></thead><tbody>';
       // stop after the first row where remuneration has fallen to zero at both rates
       var seenZero = false;
       r.p1.commRows.forEach(function(c1, i) {
@@ -854,12 +892,14 @@ function qtBuildPack(Q) {
         yt += '<tr><td>' + c1.year + '</td><td>' + (c1.contrib > 0 ? fEUR(c1.contrib) : '&ndash;') + '</td><td>' + fEUR(c1.comm) + '</td><td>' + fEUR(c2.comm) + '</td></tr>';
       });
     } else {
-      yt = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Contributions payable in that year</th><th>Projected remuneration</th></tr></thead><tbody>';
+      yt = '<table class="dt num split"><thead><tr><th class="l">Year</th><th>Contributions payable in that year</th><th>Projected commission</th></tr></thead><tbody>';
       r.p.commRows.forEach(function(c1) {
         yt += '<tr><td>' + c1.year + '</td><td>' + (c1.contrib > 0 ? fEUR(c1.contrib) : '&ndash;') + '</td><td>' + fEUR(c1.comm) + '</td></tr>';
       });
     }
     add(yt + '</tbody></table>', { cls: 'split' });
+    // Retirement part way through a policy year: the last row is a part year, so it is smaller
+    if (isPrsa && r.termMonths % 12 !== 0) p(qtFill(T.remunPartYear, { nra: r.nra }), 'small');
     p(T.remunTableNote, 'small');
     add('<h3 class="kwn">Clawback</h3>');
     p(r.clawback ? (isPrsa ? T.prsaClawback : isArf ? T.arfClawback : T.ibClawback) : T.noClawback);
@@ -894,7 +934,7 @@ function qtBuildPack(Q) {
     var gt = '<table class="gloss two split"><tbody>';
     for (var gi = 0; gi < gl.length; gi += 2) {
       gt += '<tr>' + [gl[gi], gl[gi + 1]].map(function(g) {
-        return '<td>' + (g ? '<b>' + escHtml(g[0]) + '</b><span>' + escHtml(g[1]) + '</span>' : '') + '</td>';
+        return '<td>' + (g ? '<b>' + escHtml(g[0]) + '</b><span>' + escHtml(qtFill(g[1], { amcName: isPrsa ? 'Annual Management Charge' : 'Policy Charge' })) + '</span>' : '') + '</td>';
       }).join('') + '</tr>';
     }
     add(gt + '</tbody></table>', { cls: 'split' });
@@ -939,7 +979,7 @@ function qtBuildPack(Q) {
   var hdrAgl = '<div class="hl">' + qtLogoSvg(20) + '</div><div class="hr">Quotation for ' + escHtml(clientName) +
     '<br>' + escHtml(dateLong) + '</div>';
   var bAddr = (Q.broker.address || '').split('\n').filter(function(x){ return x.trim(); }).map(escHtml);
-  // The adviser's own logo, if uploaded, replaces the firm name (only a PNG/JPEG data URL is used)
+  // The advisor's own logo, if uploaded, replaces the firm name (only a PNG/JPEG data URL is used)
   var bLogo = /^data:image\/(png|jpeg);base64,/.test(Q.broker.logo || '') ? Q.broker.logo : '';
   var hdrBroker = '<div class="hl">' + (bLogo ? '<img class="blogo" src="' + escHtml(bLogo) + '" alt="' + escHtml(Q.broker.firm) + '">'
       : '<div class="firm">' + escHtml(Q.broker.firm) + '</div>') + '</div>' +
@@ -1151,14 +1191,22 @@ function qtPackCss() {
     '.wbox { padding: 3mm 4mm; border: 1.2pt solid #0E1E33; display: flex; flex-direction: column; gap: 1mm; font-size: 9pt; font-weight: 700; line-height: 1.45; }',
     // Attitude-to-risk strip
     '.riskrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6mm; align-items: center; padding: 4mm 4.5mm; background: #F4F7FA; }',
-    '.riskrow .rl { display: flex; flex-direction: column; gap: 0.5mm; font-size: 9pt; }',
+    '.riskrow .rl { display: flex; flex-direction: column; gap: 2.5mm; font-size: 9pt; }',
+    '.riskrow .rl > div { display: flex; flex-direction: column; gap: 0.5mm; }',
+    '.riskrow.nostrip { grid-template-columns: repeat(3, auto); justify-content: start; }',
+    '.riskrow.nostrip .rl { flex-direction: row; gap: 10mm; }',
     '.riskrow .rl span { color: #5E6B78; }',
     '.riskrow .rl b { font-size: 12pt; color: #003680; }',
     '.rstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.8mm; }',
     '.rstrip > div { height: 5.5mm; background: #E3EAF2; color: #5E6B78; font-size: 8pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }',
     '.rstrip > div.on { background: #003680; color: #fff; }',
-    '.rstrip .lo { grid-column: 1 / 4; font-size: 7.5pt; color: #5E6B78; }',
-    '.rstrip .hi { grid-column: 5 / 8; font-size: 7.5pt; color: #5E6B78; text-align: right; }',
+    '.rstrip > div.pf { box-shadow: inset 0 0 0 1.4pt #003680; color: #003680; }',
+    '.rstrip > div.on.pf { box-shadow: inset 0 0 0 1.4pt #003680, inset 0 0 0 2.4pt #fff; color: #fff; }',
+    '.rstrip .lo { grid-column: 1 / 3; font-size: 7.5pt; color: #5E6B78; }',
+    '.rstrip .key { grid-column: 3 / 6; font-size: 7.5pt; color: #5E6B78; text-align: center; white-space: nowrap; }',
+    '.rstrip .key i { display: inline-block; width: 2.6mm; height: 2.6mm; margin: 0 1.2mm -0.3mm 0; background: #003680; }',
+    '.rstrip .key i.k-pf { margin-left: 3mm; background: #fff; box-shadow: inset 0 0 0 1.2pt #003680; }',
+    '.rstrip .hi { grid-column: 6 / 8; font-size: 7.5pt; color: #5E6B78; text-align: right; }',
     // Data tables
     'table.dt { width: 100%; border-collapse: collapse; }',
     'table.dt thead th { padding: 2mm 1.5mm; border-bottom: 1.5pt solid #003680; font-size: 8.2pt; font-weight: 700; color: #5E6B78; text-align: right; }',
@@ -1216,7 +1264,7 @@ function qtPackCss() {
     'h2, h3 { color: var(--navy); }',
     '.fbh { color: var(--navy); border-bottom: 1pt solid var(--navy); }',
     '.fbr { border-bottom-color: var(--rule); }',
-    '.fbr span, .stat3 span, .riskrow .rl span, .rstrip .lo, .rstrip .hi { color: #545454; }',
+    '.fbr span, .stat3 span, .riskrow .rl span, .rstrip .lo, .rstrip .hi, .rstrip .key { color: #545454; }',
     '.fbr.tot, .fbr.tot span, .stat3 b, .riskrow .rl b, .fch b, .defs b, table.gloss.two td b { color: var(--navy); }',
     '.stat3 { border-top: 1pt solid var(--navy); border-bottom-color: var(--rule); }',
     '.riskrow, .gnote { background: var(--tint); }',
@@ -1376,7 +1424,7 @@ function qtPaginatorSrc() {
       if (b.classList.contains('split')) { splitTable(b, hdr); return; }
       if (body.children.length > 1) moveToNewPage(b, hdr);
     });
-    // The adviser's documents and the Allianz quotation are numbered separately, each from 1.
+    // The advisor's documents and the Allianz quotation are numbered separately, each from 1.
     // The count is whatever the quotation actually runs to, so extra funds or a longer
     // Statement of Suitability stay correctly numbered.
     var byGrp = {};

@@ -1,7 +1,7 @@
 # Risk Profiler module
 
 A self-contained client risk questionnaire. It sets a risk rating from 1 to 6 on the ESMA scale (level 7 is not
-offered), works out the client's capacity for loss and knowledge level, raises flags for the adviser and records
+offered), works out the client's capacity for loss and knowledge level, raises flags for the advisor and records
 the client's sustainability preferences. It is used by the Quotation Tool (Step 3) and also runs on its own: open
 `risk_profiler.html`.
 
@@ -36,7 +36,7 @@ Q3 bands: under 3 years is capped at 3, 3 to under 5 years at 4, 5 or more has n
 Q4 bands: under 2.5% is 1, under 7% is 2, under 15% is 3, under 25% is 4, under 40% is 5, 40% or more is 6. A value
 between two marks scores the lower band.
 
-### Flags (shown to the adviser and recorded; they never block)
+### Flags (shown to the advisor and recorded; they never block)
 
 | Flag | Raised when |
 |---|---|
@@ -56,7 +56,7 @@ the top of the sustainability part. The host keeps `seen` with the answers and p
 |---|---|---|
 | `risk_profiler_data.js` | Questions, answers, scores, limits, flag rules and every piece of wording (questions, result screen, Statement of Suitability sentences, record of answers). Wording can be edited; change the numbers only with Compliance. All wording is DRAFT. | nothing |
 | `risk_profiler.js` | Scoring engine, flags and summaries. No DOM. Runs in a browser or Node. | `risk_profiler_data.js` |
-| `risk_profiler_ui.js` | The questionnaire as a component: parts shown one at a time (step strip, Back / Continue), the introduction and the important information before Q1, then a "Your result" screen in this order: the rating (with knowledge level), capacity for loss, any limit (in words for the client), the client's answers, then the adviser's flags and an "Important information" box (`text.resultNotice`, also in the pack). Continue holds back until every question in the part is answered. Injects its own styles (all under `.rp`) and picks up the host's CSS variables (`--navy`, `--line` ...) if present. | the two above |
+| `risk_profiler_ui.js` | The questionnaire as a component: parts shown one at a time (step strip, Back / Continue), the introduction and the important information before Q1, then a "Your result" screen in this order: the rating (with knowledge level), capacity for loss, any limit (in words for the client), the client's answers, then the advisor's flags and an "Important information" box (`text.resultNotice`, also in the pack). Continue holds back until every question in the part is answered. Injects its own styles (all under `.rp`) and picks up the host's CSS variables (`--navy`, `--line` ...) if present. | the two above |
 
 Build rules from the draft that the UI keeps: no answer is preselected; the Q4 slider starts with no value (the
 thumb is hidden until the client moves or clicks it); Q8 starts in a mixed order with no item in its right place
@@ -72,7 +72,7 @@ var profiler = RiskProfilerUI.mount(document.getElementById('host'), {
   accepted: null,                       // optional: when the important information was accepted (ISO time)
   context: { dob: '1985-06-15' },       // optional: if given, the date of birth is not asked
   sri: { labels: [...], colors: [...] },// optional: defaults to the scale in the data file
-  showFlags: true,                      // optional: list the adviser's flags on the result
+  showFlags: true,                      // optional: list the advisor's flags on the result
   onChange: function(state) { /* state.answers, state.seen, state.result */ },
   onFinish: function(state) { /* optional: adds a button to the completed result */ },
   finishLabel: 'Use this result',
@@ -100,18 +100,18 @@ Answers are `{ questionId: optionId }`, except `horizon` (a number, whole years)
 
 ## How the Quotation Tool uses it
 
-- **Step 3.** The adviser first chooses how the attitude to risk was assessed: the Allianz Risk Profiler or their own
-  risk profiling. The profiler runs in a dialog. Nothing on the page changes until the adviser chooses "Use this
+- **Step 3.** The advisor first chooses how the attitude to risk was assessed: the Allianz Risk Profiler or their own
+  risk profiling. The profiler runs in a dialog. Nothing on the page changes until the advisor chooses "Use this
   result", which sets the risk rating (and the sustainability Yes/No when Part E is on).
-  The sustainability Yes/No is recorded by the adviser while Part E is off. Closing part-way keeps the answers (and the acceptance) for later. Closing after editing a finished profile undoes the edits. The
-  adviser may choose a lower or a higher rating (up to 6; level 7 stays locked), but must give a reason, which is
-  recorded in the Statement of Suitability and the Risk profile record ("Lowered" or "Raised by your adviser"). Applying changed
+  The sustainability Yes/No is recorded by the advisor while Part E is off. Closing part-way keeps the answers (and the acceptance) for later. Closing after editing a finished profile undoes the edits. The
+  advisor may choose a lower or a higher rating (up to 6; level 7 stays locked), but must give a reason, which is
+  recorded in the Statement of Suitability and the Risk profile record ("Lowered" or "Raised by your advisor"). Applying changed
   answers that give a new result replaces the rating and clears the reason. The flags are listed above the rating
   picker. The date of birth comes from Step 2.
 - **Statement of Suitability.** "Your personal and financial circumstances" (Q1–Q3), "Your attitude to risk" (the
   attitude answers, capacity, any limit, the rating, knowledge, and any lower or higher rating with its reason) and "Your
   sustainability preferences" (the S1–S4 answers, then the SFDR split of the funds) are filled from the profiler.
   Wording in `risk_profiler_data.js` and `quote_text.js`.
-- **Pack.** A "Risk profile" section (after the Statement of Suitability, on the adviser's letterhead) lists the
+- **Pack.** A "Risk profile" section (after the Statement of Suitability, on the advisor's letterhead) lists the
   answers, how the result was worked out, the knowledge check, the sustainability preferences, the flags and the
   questionnaire version. It is offered once the questionnaire is complete.

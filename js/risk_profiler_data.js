@@ -261,7 +261,7 @@ var RP_CONFIG = {
     // Shown in the Risk profile record in the client's pack
     resultNotice: {
       title: 'Important information',
-      text: 'This result is a guide to help you and your adviser talk about risk. It is not advice, and it does not recommend a product or a fund. It is based only on the answers given, which cover just some of what matters when choosing an investment. Your adviser will consider your wider situation before recommending anything. Your risk profile should be reviewed at least once a year, and sooner if your circumstances change.'
+      text: 'This result is a guide to help you and your advisor talk about risk. It is not advice, and it does not recommend a product or a fund. It is based only on the answers given, which cover just some of what matters when choosing an investment. Your advisor will consider your wider situation before recommending anything. Your risk profile should be reviewed at least once a year, and sooner if your circumstances change.'
     },
     recordNote: 'Your answers have been recorded as you gave them.',
     resultLead: 'Based on the client\'s answers. Go through the result with the client.',

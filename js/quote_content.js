@@ -1,11 +1,11 @@
-// quote_content.js — adviser-facing content for the Portfolio step: strategy cards and the
+// quote_content.js — advisor-facing content for the Portfolio step: strategy cards and the
 // strategy, fund and guarantee info popovers. Edit copy here; no component code needs to change.
 //
 // Source: Allianz Vantage PRSA Intermediary Brochure (Aug 2026; fund data as at 30/06/26) and the
 // compliance-reviewed strategy copy supplied for the redesign. Figures that drive calculations are
 // deliberately NOT duplicated here, so a popover can never disagree with the numbers used elsewhere:
 //   fund SRIs, fund charges, guarantee charges, PRSA fund lists → prsa_data.js
-//   suitable risk ratings per strategy                            → STRATEGY_SUITABLE (quote_common.js)
+// Strategy risk profiles here are descriptive only: they are never matched with the client's risk rating.
 
 var QT_CONTENT = {
 
@@ -177,18 +177,18 @@ var QT_CONTENT = {
     },
     etfs: {
       category: 'Index-Tracking — Passively Managed', sfdr: 6, availability: 'all', note: 'Tracks the S&P 500 Index',
-      desc: 'A passively managed ETF that aims to track the S&P 500 Index as closely as possible, holding the shares of the companies in the index in broadly the same proportions. The index is made up of large listed US companies.'
+      desc: 'A passively managed ETF that aims to track the S&P 500 Index as closely as possible, holding the equity of the companies in the index in broadly the same proportions. The index is made up of large listed US companies.'
     },
     etfe: {
       category: 'Index-Tracking — Passively Managed', sfdr: 6, availability: 'all', note: 'Tracks the EURO STOXX 50 Index',
-      desc: 'A passively managed ETF that aims to track the EURO STOXX 50 Index as closely as possible, holding the shares of the companies in the index in broadly the same proportions. The index is made up of the 50 largest listed companies in the eurozone.'
+      desc: 'A passively managed ETF that aims to track the EURO STOXX 50 Index as closely as possible, holding the equity of the companies in the index in broadly the same proportions. The index is made up of the 50 largest listed companies in the eurozone.'
     }
   }
 };
 
 // Brochure content for a fund. ARF / Investment Bond funds use their own ids for the same
 // funds, so they are mapped to the PRSA entries above.
-var QT_FUND_ALIAS = { afsd: 'afisd', bsge: 'bsri', hesc: 'etfe', hmw: 'etfw', hsp: 'etfs' };
+var QT_FUND_ALIAS = FUND_ID_ALIAS;   // fund_data.js
 function qtFundInfo(id) { return QT_CONTENT.funds[QT_FUND_ALIAS[id] || id] || null; }
 
 // Share of a fund mix ([{ fund, weight }]) by SFDR article: { art8, art6, unknown }, as fractions.
