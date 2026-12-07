@@ -1,0 +1,8 @@
+{
+  "name": "quotation-tool-lite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quotation Tool lite release: static files served by a small Node server on Azure App Service",
+  "scripts": { "start": "node server/server.js" },
+  "engines": { "node": ">=24" }
+}

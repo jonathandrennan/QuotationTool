@@ -264,8 +264,8 @@ var QT_TEXT = {
   // Contents page (after the cover)
   packContents: {
     title: ['In this', 'quotation'],
-    intro: 'This quotation sets out the details of the {productBrand} plan discussed with your advisor. Read it together with the customer brochure and the pre-contractual documentation provided by your advisor before you make your decision.',
-    introKid: 'This quotation sets out the details of the {productBrand} plan discussed with your advisor. Read it together with the customer brochure, the Key Information Document and the pre-contractual documentation provided by your advisor before you make your decision.',   // Investment Bond only: no PRSA / ARF KIDs exist
+    intro: 'This quotation sets out the details of the {productBrand} plan discussed with your advisor. Read it together with the customer brochure and the pre-contractual documentation, including policy terms and conditions, provided by your advisor before you make your decision.',
+    introKid: 'This quotation sets out the details of the {productBrand} plan discussed with your advisor. Read it together with the customer brochure, the Key Information Document and the pre-contractual documentation, including policy terms and conditions, provided by your advisor before you make your decision.',   // Investment Bond only: no PRSA / ARF KIDs exist
     pageWord: 'PAGE'
   },
   // Back page
@@ -325,6 +325,8 @@ var QT_TEXT = {
     ['Not risk free', '{productBrand} is not a risk-free product. Where you choose the Annual Guarantee, it protects only part of the value of your units in the guaranteed fund, not the rest of your plan.']
   ],
   packValidity: 'Quotation produced {date} · valid for 30 days',
+  // Last line of the summary page
+  summaryQuoteNote: 'Terms may change after the quotation date has expired, and a new quotation may be needed.',
   // Glossary terms that only apply to some products (listed). Everything else appears in every pack.
   glossaryOnly: {
     'Approved Retirement Fund (ARF)': ['arf'], 'Deemed distribution': ['arf'],

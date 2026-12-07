@@ -1,0 +1,80 @@
+name: Deploy - Azure App Service
+
+# Deploys the lite release (this repo's main branch) to Azure App Service on every push to main.
+# Dormant until the repo variable AZURE_WEBAPP_NAME is set. See DEPLOY.md for the one-off setup.
+#   AZURE_WEBAPP_NAME             variable: the App Service name
+#   AZURE_SCM_HOST                variable: the Kudu host, e.g. <app>-<hash>.scm.westeurope-01.azurewebsites.net
+#   AZURE_SCM_IP                  variable, optional: pins the Kudu host to this IP (only if the runner's DNS
+#                                 can't resolve the privatelink name; RILA needed this)
+#   AZURE_WEBAPP_PUBLISH_PROFILE  secret on the `production` environment: contents of the .PublishSettings file
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.AZURE_WEBAPP_NAME != '' && vars.AZURE_SCM_HOST != ''
+    runs-on: adp-runner-medium
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Smoke test
+        run: |
+          node server/server.js & pid=$!
+          sleep 2
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/quotation_tool.html)
+          kill $pid
+          [ "$code" = 200 ] || { echo "quotation_tool.html returned $code"; exit 1; }
+
+      # Only what the running app needs. No dependencies to install.
+      - name: Build deployment package
+        run: |
+          mkdir deploy
+          cp -r server css js docs *.html *.svg package.json deploy/
+          cd deploy
+          if command -v zip >/dev/null; then zip -qr ../app.zip .; else python3 -m zipfile -c ../app.zip .; fi
+          ls -l ../app.zip
+
+      - name: Deploy to App Service (Kudu OneDeploy)
+        env:
+          PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          SCM_HOST: ${{ vars.AZURE_SCM_HOST }}
+          SCM_IP: ${{ vars.AZURE_SCM_IP }}
+        run: |
+          set -eu
+          creds=$(node -e '
+            const p = process.env.PUBLISH_PROFILE;
+            const u = /userName="([^"]+)"/.exec(p), w = /userPWD="([^"]+)"/.exec(p);
+            if (!u || !w) { console.error("No credentials in publish profile"); process.exit(1); }
+            console.log(u[1] + ":" + w[1]);')
+          echo "::add-mask::${creds#*:}"
+
+          pin=""
+          [ -n "${SCM_IP:-}" ] && pin="--resolve $SCM_HOST:443:$SCM_IP"
+          kudu() { curl -sS --fail-with-body $pin -u "$creds" "$@"; }
+
+          echo "Uploading package..."
+          kudu --max-time 600 -X POST -H "Content-Type: application/zip" --data-binary @app.zip \
+            "https://$SCM_HOST/api/publish?type=zip&async=true"
+
+          echo "Waiting for deployment to finish..."
+          for i in $(seq 1 60); do
+            sleep 10
+            status=$(kudu --max-time 30 "https://$SCM_HOST/api/deployments/latest" \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log(j.status+" "+j.complete+" "+(j.status_text||""))})')
+            echo "  $status"
+            case "$status" in
+              "4 true"*) echo "Deployment succeeded"; exit 0 ;;
+              "3 true"*) echo "Deployment failed; see Deployment Center logs in the portal"; exit 1 ;;
+            esac
+          done
+          echo "Timed out waiting for deployment"; exit 1

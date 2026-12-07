@@ -589,6 +589,7 @@ function qtBuildPack(Q) {
       }).join('') + '</div>' + gStrip + '</div>', { cls: 'kwn' });
     }
     if (gRisk.footnote) p(Q.sections.funds ? T.riskFootnoteShort : gRisk.footnote, 'tiny');
+    p(T.summaryQuoteNote, 'qnote');   // closes the summary page
   }
 
   // ── Allianz quotation: investment and risk (fund split → asset split → portfolio risk → the funds) ──
@@ -1188,7 +1189,7 @@ function qtPackCss() {
     '.stat3 b { font-size: 16pt; color: #003680; line-height: 1.15; }',
     '.stat3 .sub { font-size: 8pt; }',
     // Boxed CPC warnings
-    '.wbox { padding: 3mm 4mm; border: 1.2pt solid #0E1E33; display: flex; flex-direction: column; gap: 1mm; font-size: 9pt; font-weight: 700; line-height: 1.45; }',
+    '.wbox { padding: 3mm 4mm; border: 1.2pt solid #0E1E33; display: flex; flex-direction: column; gap: 1.4mm; font-size: 10.5pt; font-weight: 700; line-height: 1.4; }',
     // Attitude-to-risk strip
     '.riskrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6mm; align-items: center; padding: 4mm 4.5mm; background: #F4F7FA; }',
     '.riskrow .rl { display: flex; flex-direction: column; gap: 2.5mm; font-size: 9pt; }',
@@ -1248,6 +1249,7 @@ function qtPackCss() {
     'table.gloss.two td:first-child { width: 50%; color: inherit; }',
     'table.gloss.two td span { color: #1E2B3B; }',
     '.tiny { font-size: 7.6pt; line-height: 1.55; color: #5E6B78; }',
+    'p.qnote { margin-top: 4mm; padding-top: 2mm; border-top: 0.5pt solid #D9DFE4; font-size: 8pt; font-weight: 600; color: #414141; }',
     // Footer brand line
     '.pfoot .fbrand { font-weight: 700; letter-spacing: 0.08em; color: #003680; white-space: nowrap; }',
     // ── Brochure cover, contents and back page; the pages between follow the Statement of Reasonable Projection ──
@@ -1312,7 +1314,7 @@ function qtPackCss() {
     '.backp .bpl { color: #A2D2DE; text-decoration: underline; }',
     '.backp .bprule { width: 70mm; border-top: 0.6pt solid #A2D2DE; }',
     '.backp .wbox { padding: 0; border: none; gap: 1.6mm; }',
-    '.backp .wbox span { display: block; border: 0.9pt solid #fff; padding: 1mm 2.4mm; font-size: 8.8pt; color: #fff; }',
+    '.backp .wbox span { display: block; border: 0.9pt solid #fff; padding: 1.2mm 2.6mm; font-size: 10.5pt; line-height: 1.4; color: #fff; }',
     '.backp .bpr { margin-top: auto; display: flex; flex-direction: column; gap: 2mm; font-size: 7.4pt; line-height: 1.5; color: #fff; }',
     '@media print { body { background: #fff; } .topbar { display: none; } .page { margin: 0; } }'
   ].join('\n');

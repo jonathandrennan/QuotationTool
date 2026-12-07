@@ -25,6 +25,16 @@ trap 'rm -rf "$TMP"' EXIT
 git -C "$SRC" archive "$COMMIT" | tar -x -C "$TMP"
 for p in "${EXCLUDE[@]}"; do rm -rf "${TMP:?}/$p"; done
 
+# App Service hosting: server, package.json, deploy workflow and notes come from tools/appservice (committed at $REF)
+AS="$(git -C "$SRC" archive "$COMMIT" tools/appservice | tar -x -O tools/appservice/server.js >/dev/null 2>&1 && echo ok || echo missing)"
+[ "$AS" = ok ] || { echo "tools/appservice is not committed at $REF" >&2; exit 1; }
+TMP2=$(mktemp -d); trap 'rm -rf "$TMP" "$TMP2"' EXIT
+git -C "$SRC" archive "$COMMIT" tools/appservice | tar -x -C "$TMP2"
+mkdir -p "$TMP/server" "$TMP/.github/workflows"
+cp "$TMP2/tools/appservice/server.js" "$TMP/server/server.js"
+cp "$TMP2/tools/appservice/package.json" "$TMP2/tools/appservice/DEPLOY.md" "$TMP/"
+cp "$TMP2/tools/appservice/workflows/"*.yml "$TMP/.github/workflows/"
+
 # Lock lite mode. The line must match exactly once, or the release would silently ship the full tool.
 F="$TMP/quotation_tool.html"
 n=$(grep -c '^var LITE_LOCKED = false;$' "$F" || true)
