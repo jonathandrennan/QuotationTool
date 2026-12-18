@@ -24,9 +24,20 @@ var NONSTD_FUND_IDS = FUND_LIST.map(function(f) { return f.id; });
 
 // ─── PRODUCT CODES ───────────────────────────────────────────────────────────
 // Initial commission is fixed at the code's rates (spUp, rpPct/rpMax). The only adjustment is the special
-// deal: extra commission paid by Allianz on single contributions and transfers, either off or exactly
-// PRSA_SPECIAL_DEAL. Commission never affects the fund on a PRSA (there is no allocation trade-off).
+// deal, paid by Allianz and either off or on. When on: single contributions and transfers earn an extra
+// PRSA_SPECIAL_DEAL, and regular contributions on a Non-Standard code earn PRSA_SPECIAL_DEAL_RP[n].add extra
+// per year of term with the cap raised to PRSA_SPECIAL_DEAL_RP[n].max, where n is the code's number
+// (A3 -> 3). Standard (E) codes get no regular-contribution uplift. Commission never affects the fund on a
+// PRSA (there is no allocation trade-off).
 var PRSA_SPECIAL_DEAL = 0.01;
+// Workbook V5, 'Product Name Table'!C17:K21 (Non-Standard rows): I = adjustment, H = special-deal cap
+var PRSA_SPECIAL_DEAL_RP = {
+  '1': { add:0.004, max:0.05 },
+  '2': { add:0.004, max:0.10 },
+  '3': { add:0.002, max:0.15 },
+  '4': { add:0.003, max:0.20 },
+  '5': { add:0.002, max:0.25 },
+};
 var CODES = {
   'A1': { type:'nonstandard', admin:0.0115, ongoing:0.0075, spUp:0, rpPct:0, rpMax:0 },
   'A2': { type:'nonstandard', admin:0.0115, ongoing:0.006, spUp:0.01, rpPct:0.004, rpMax:0.05 },

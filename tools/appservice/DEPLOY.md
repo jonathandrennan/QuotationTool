@@ -16,7 +16,7 @@ Modelled on the RILA illustration tool's deployment.
 - Environment `production`, secret **`AZURE_WEBAPP_PUBLISH_PROFILE`** = full contents of the profile.
 - Variables **`AZURE_WEBAPP_NAME`** and **`AZURE_SCM_HOST`** (the `...scm....azurewebsites.net` host).
   If the runner can't resolve that host, also set **`AZURE_SCM_IP`** to pin it.
-- Every push to `main` then deploys. Until the variables exist the workflow does nothing.
+- Variables and secret can be on the repo or the `production` environment. Every push to `main` deploys; if a setting is missing the run fails at "Check deployment settings" and names it.
 
 ## Manual deploy
 Zip `server css js docs *.html *.svg package.json` and run

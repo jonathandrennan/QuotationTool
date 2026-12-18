@@ -1,7 +1,8 @@
 name: Deploy - Azure App Service
 
 # Deploys the lite release (this repo's main branch) to Azure App Service on every push to main.
-# Dormant until the repo variable AZURE_WEBAPP_NAME is set. See DEPLOY.md for the one-off setup.
+# See DEPLOY.md for the one-off setup. The variables and secret below can be set on the repo or on the
+# `production` environment; the first step fails with a clear message if any is missing.
 #   AZURE_WEBAPP_NAME             variable: the App Service name
 #   AZURE_SCM_HOST                variable: the Kudu host, e.g. <app>-<hash>.scm.westeurope-01.azurewebsites.net
 #   AZURE_SCM_IP                  variable, optional: pins the Kudu host to this IP (only if the runner's DNS
@@ -17,10 +18,25 @@ permissions:
 
 jobs:
   deploy:
-    if: vars.AZURE_WEBAPP_NAME != '' && vars.AZURE_SCM_HOST != ''
     runs-on: adp-runner-medium
     environment: production
     steps:
+      - name: Check deployment settings
+        env:
+          APP: ${{ vars.AZURE_WEBAPP_NAME }}
+          SCM_HOST: ${{ vars.AZURE_SCM_HOST }}
+          HAS_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
+        run: |
+          missing=""
+          [ -n "$APP" ] || missing="$missing variable AZURE_WEBAPP_NAME;"
+          [ -n "$SCM_HOST" ] || missing="$missing variable AZURE_SCM_HOST;"
+          [ "$HAS_PROFILE" = true ] || missing="$missing secret AZURE_WEBAPP_PUBLISH_PROFILE;"
+          if [ -n "$missing" ]; then
+            echo "::error::Not set (Settings > Secrets and variables > Actions, or the production environment):$missing"
+            exit 1
+          fi
+          echo "Deploying to $APP via $SCM_HOST"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -43,6 +59,18 @@ jobs:
           cd deploy
           if command -v zip >/dev/null; then zip -qr ../app.zip .; else python3 -m zipfile -c ../app.zip .; fi
           ls -l ../app.zip
+
+      # Which route the deploy takes. A private address (10.x, 172.16-31.x, 192.168.x) for the Kudu host means
+      # the private endpoint is used. Otherwise it goes over the public route, and the egress IP must be allowed in
+      # the Web App's SCM (Kudu) access restrictions.
+      - name: Show network route
+        env:
+          SCM_HOST: ${{ vars.AZURE_SCM_HOST }}
+          SCM_IP: ${{ vars.AZURE_SCM_IP }}
+        run: |
+          echo "Kudu host $SCM_HOST resolves to: $(getent hosts "$SCM_HOST" | awk '{print $1}' || true)"
+          [ -n "${SCM_IP:-}" ] && echo "AZURE_SCM_IP is set: pinned to $SCM_IP (public route, private endpoint bypassed)"
+          echo "Runner egress IP: $(curl -sS --max-time 15 https://api.ipify.org || echo unknown)"
 
       - name: Deploy to App Service (Kudu OneDeploy)
         env:

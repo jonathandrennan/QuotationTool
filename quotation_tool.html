@@ -282,7 +282,7 @@
         </div>
         <div class="card">
           <h2 class="card-t">Policyholder type</h2>
-          <p class="card-sub">Set by the customer type chosen with the client details. It determines the rate of exit tax: individual 38%, corporate 25%, Tax Exempt corporate or organisation 0%.</p>
+          <p class="card-sub">Set by the customer type chosen with the client details. It determines the rate of exit tax: individual 35%, corporate 25%, Tax Exempt corporate or organisation 0%.</p>
           <div id="i-ptype"></div>
         </div>
         <div class="card">
@@ -1474,15 +1474,15 @@ function renderCodeInfo() {
   var edited = o.spUpOverride != null || o.specialDeal > 0;
   if (pr === 'prsa') {
     // PRSA commission is fixed by the code; the only adjustment is the special deal (PRSA_SPECIAL_DEAL)
-    var cc = CODES[o.code], sp = prsaSpUpRate(o), rp = prsaRpUpRate(o), psd = o.specialDeal || 0;
-    overview = 'AMC ' + pct(cc.admin) + ' · initial ' + pct(sp) + ' single' + (psd ? ' incl. special deal' : '') + ', ' + pct(rp) + ' regular · trail ' + pct(cc.ongoing);
+    var cc = CODES[o.code], sp = prsaSpUpRate(o), rp = prsaRpUpRate(o), rpMax = prsaRpMax(o), psd = o.specialDeal || 0, rpSd = !!prsaSpecialDealRp(o);
+    overview = 'AMC ' + pct(cc.admin) + ' · initial ' + pct(sp) + ' single' + (psd ? ' incl. special deal' : '') + ', ' + pct(rp) + ' regular' + (rpSd ? ' incl. special deal' : '') + ' · trail ' + pct(cc.ongoing);
     rows += commRow('Annual Management Charge', 'of which trail commission ' + pct(cc.ongoing), '<span class="v">' + pct(cc.admin) + '</span>');
     rows += commRow('Special deal', psd
         ? '<span class="ovr">' + pct(psd) + ' bonus commission paid by Allianz Global Life · <button type="button" class="lnk" onclick="resetComm(\'sd\')">Remove</button></span>'
-        : 'Extra initial commission on single contributions and transfers, paid by Allianz. The amount invested is not reduced.',
+        : 'Extra initial commission on single contributions and transfers' + (cc.type === 'nonstandard' ? ', and on regular contributions' : '') + ', paid by Allianz. The amount invested is not reduced.',
       commStepper('sd', psd, 'special deal'));
     rows += commRow('Initial commission — single contributions and transfers', psd ? 'Standard rate plus special deal' : 'Standard rate', '<span class="v">' + pct(sp) + '</span>');
-    rows += commRow('Initial commission — regular contributions', 'Per year of term, capped at ' + pct(cc.rpMax) + ' of year-1 contributions', '<span class="v">' + pct(rp) + '</span>');
+    rows += commRow('Initial commission — regular contributions', (rpSd ? 'Standard rate plus special deal, per' : 'Per') + ' year of term, capped at ' + pct(rpMax) + ' of year-1 contributions', '<span class="v">' + pct(rp) + '</span>');
   } else {
     var isIb = pr === 'ib', tc = isIb ? IB_CODES[o.code] : ARF_CODES[o.code], isp = isIb ? ibSpUpRate(o) : arfSpUpRate(o);
     var base = isIb ? ibBaseSpUp(o) : arfBaseSpUp(o), sd = o.specialDeal || 0, alloc = isIb ? ibSpAllocationRate(o) : arfAllocationRate(o);

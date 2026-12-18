@@ -153,7 +153,7 @@ function ibRunProjection(inp, annualGrossRate) {
     var spRate = (yr <= cc.surrender.length) ? cc.surrender[yr - 1] : 0;
     var exitCost = Math.max(0, fundSPAvail - income) * spRate;
 
-    Y = premiumRaw * (1 - IB_GOVT_LEVY) + Y * (1 - prevAA);   // exit-tax cost base: contributions net of the 1% levy (workbook v0.15, Projections Y)
+    Y = premiumRaw + Y * (1 - prevAA);   // exit-tax cost base: gross contributions, so the 1% levy is not taxed as a gain (Projections Y)
     var isDisposal = (month % IB_DEEMED_DISPOSAL_MONTHS === 0);
     // AB is the running credit for tax already paid at the last deemed disposal (or on an
     // actual encashment), carried forward so the next chargeable event only taxes the gain

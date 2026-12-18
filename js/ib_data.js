@@ -16,7 +16,7 @@ var IB_PROJECTION_YEARS = 20;        // years shown in quotes (table, chart, rem
 
 // Exit tax rate by policyholder type. The tool sets the type from the customer type chosen in Step 2
 // (individual or corporate); a corporate policyholder can be marked tax exempt in the Plan step.
-var IB_TAX_RATES = { individual: 0.38, corporate: 0.25, exempt: 0 };
+var IB_TAX_RATES = { individual: 0.35, corporate: 0.25, exempt: 0 };
 var IB_POLICYHOLDER_TYPES = [
   { id: 'individual', label: 'Individual',              phrase: 'an individual' },
   { id: 'corporate',  label: 'Corporate',               phrase: 'a corporate' },

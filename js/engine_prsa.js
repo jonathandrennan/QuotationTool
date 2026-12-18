@@ -16,7 +16,8 @@
 //   sp, ofv, rp             single premium, opening fund value (transfer), regular premium per payment
 //   freq                    'monthly' | 'quarterly' | 'halfyearly' | 'annual'
 //   esc                     regular premium escalation, percent p.a.
-//   specialDeal             null or PRSA_SPECIAL_DEAL: Allianz-paid extra on the single/transfer rate
+//   specialDeal             null or PRSA_SPECIAL_DEAL: Allianz-paid extra on the single/transfer rate; when set,
+//                           Non-Standard codes also get the regular-contribution uplift (PRSA_SPECIAL_DEAL_RP)
 // }
 
 function prsaStrategies(prsaType) {
@@ -34,8 +35,20 @@ function prsaGmabOn(s, mtr) {
 function prsaSpUpRate(inp) {
   return CODES[inp.code].spUp + (inp.specialDeal || 0);
 }
+// Regular-contribution special deal for the code, or null (workbook 'Product Name Table'!I/H via SRP!D67)
+function prsaSpecialDealRp(inp) {
+  var cc = CODES[inp.code];
+  if (!(inp.specialDeal > 0) || cc.type !== 'nonstandard') return null;
+  return PRSA_SPECIAL_DEAL_RP[inp.code.slice(1)] || null;
+}
+// Regular initial commission per year of term, and its cap (SRP!D67: MIN(rate x term, cap))
 function prsaRpUpRate(inp) {
-  return CODES[inp.code].rpPct;
+  var sd = prsaSpecialDealRp(inp);
+  return CODES[inp.code].rpPct + (sd ? sd.add : 0);
+}
+function prsaRpMax(inp) {
+  var sd = prsaSpecialDealRp(inp);
+  return sd ? sd.max : CODES[inp.code].rpMax;
 }
 
 // Term to retirement as the workbook defines it (SRP!A91, D85): age = (start - DoB)/365.25, term in months
@@ -185,7 +198,8 @@ function runPrsaQuote(inp) {
 
   var termYears = inp.nra - ageAtStart;                    // SRP!D75, fractional
   var rpUpRate = prsaRpUpRate(inp);
-  var rpUpfrontPct = Math.min(rpUpRate * termYears, cc.rpMax);
+  var rpMax = prsaRpMax(inp);
+  var rpUpfrontPct = Math.min(rpUpRate * termYears, rpMax);
   var annualRp = rpMonthly * payPerYear;
   // Initial commission is paid on the gross contribution (SRP!AD)
   var rpUpfrontComm = rpUpfrontPct * annualRp;
@@ -315,7 +329,7 @@ function runPrsaQuote(inp) {
     realMat: realMat, monthlyAnn: monthlyAnn,
     annualIncomeReal: annualIncomeReal, annualIncomeNominal: annualIncomeNominal,
     snapshots: snapshots,
-    spUpRate: spUpRate, rpUpRate: rpUpRate, rpUpfrontPct: rpUpfrontPct,
+    spUpRate: spUpRate, rpUpRate: rpUpRate, rpMax: rpMax, rpUpfrontPct: rpUpfrontPct,
     spUpfrontComm: spUpfrontComm, ofvUpfrontComm: ofvUpfrontComm, rpUpfrontComm: rpUpfrontComm,
     specialDeal: inp.specialDeal || 0,
     totalInitialComm: spUpfrontComm + ofvUpfrontComm + rpUpfrontComm, totalOngoingComm: totalOngoing,
