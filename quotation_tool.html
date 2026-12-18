@@ -184,10 +184,11 @@
     <div class="fsec-h"><h2>Sustainability</h2><p>Recorded in the Statement of Suitability.</p></div>
     <div class="fields">
       <div class="esg-row">
-        <div><div class="q" id="esg-q">Does the client have sustainability preferences?</div><div class="hint">If yes, you set out the client's preferences, and how the recommended funds meet them, in the Statement of Suitability.</div><div class="hint" id="esg-src" hidden>Set by the client's answers to the sustainability questions in the risk profiler.</div></div>
+        <div><div class="q" id="esg-q">Does the client have sustainability preferences?</div><div class="hint">Ask the client whether they have sustainability preferences for this investment, and record their answer. If they do, you are responsible for gathering the details as part of your fact-find and setting them out in the Statement of Suitability.</div><div class="hint" id="esg-src" hidden>Set by the client's answers to the sustainability questions in the risk profiler.</div></div>
         <div class="seg" id="esg-seg" role="radiogroup" aria-labelledby="esg-q"><button type="button" data-v="yes" onclick="setEsg(true)">Yes</button><button type="button" data-v="no" onclick="setEsg(false)">No</button></div>
       </div>
       <div class="alert info" id="esg-note" aria-live="polite" hidden></div>
+      <label class="check" id="esg-confirm-wrap" hidden><input type="checkbox" id="esg-confirm" onchange="setEsgConfirm(this.checked)"><span id="esg-confirm-text"></span></label>
     </div>
   </section>
   <!-- What the 1–7 ratings mean (copy: QT_CONTENT.riskScale) -->
@@ -579,13 +580,14 @@ var S = {
   startStr: '',
   // override: audit record when the advisor proceeds with a portfolio that doesn't match the
   // client's rating — { key, strategy, clientSri, direction, reason, recordedAt (ISO) }
-  // esg: sustainability preferences (true | false | null = not answered); profiler: risk profiler used
+  // esg: sustainability preferences (true | false | null = not answered); esgConfirmed: the advisor has ticked
+  // that they recorded the preferences (needed when esg is true); profiler: risk profiler used
   // Risk profiler (js/risk_profiler*.js): pAnswers = the questionnaire answers; pSeen = the scored answers when
   // its result was first shown (changes after that raise flag F6); pSuggested = the rating it gave (null until
   // complete); pReason = why the advisor chose a lower or higher rating; pDate = when it was completed (YYYY-MM-DD).
   // method: how the attitude to risk was assessed, 'profiler' | 'own' | null (not chosen yet).
   // pAnswers only changes when the advisor applies a finished questionnaire; work in progress stays in rpUI.
-  risk: { sri: null, reason: '', override: null, esg: null, profiler: '', method: null, pAnswers: {}, pSeen: null, pAccepted: null, pSuggested: null, pReason: '', pDate: '' },
+  risk: { sri: null, reason: '', override: null, esg: null, esgConfirmed: false, profiler: '', method: null, pAnswers: {}, pSeen: null, pAccepted: null, pSuggested: null, pReason: '', pDate: '' },
   // ctype: contribution type, e.g. 'sp', 'rp', 'sp_rp', 'ofv_rp' ('' = none chosen), from the Plan step chips
   // diySel: funds ticked in the fund builder; diyAllocs / diyGmab only ever hold ticked funds
   prsa: { nra: 65, prsaType: 'nonstandard', code: 'A5', ctype: '', sp: 0, ofv: 0, rp: 0, freq: 'monthly', esc: 0,
@@ -1050,6 +1052,7 @@ function validateStep(s) {
     else if (!S.risk.sri) errs.push('Please select the client\'s risk rating.');
     else if (prof && S.risk.sri !== prof.sri && !S.risk.pReason.trim()) { errs.push('Please give the reason for choosing a ' + (S.risk.sri < prof.sri ? 'lower' : 'higher') + ' rating than the risk profiler\'s.'); bad.push('rp-reason'); }
     else if (S.risk.esg == null) { errs.push('Please record whether the client has sustainability preferences.'); bad.push('esg-seg'); }
+    else if (S.risk.esg === true && !S.risk.esgConfirmed) { errs.push(QT_TEXT.esgConfirmMissing); bad.push('esg-confirm-wrap'); }
   } else if (s === 4) {
     errs = planErrors(bad);
     $('plan-errs').innerHTML = errs.length ? '<div class="alert err"><ul>' + errs.map(function(e){ return '<li>' + escHtml(e) + '</li>'; }).join('') + '</ul></div>' : '';
@@ -1197,7 +1200,7 @@ function applyProfilerResult() {
     }
     if (r.sustainability) {   // Part E of the profiler is off for now: the advisor records the preference
       var esg = r.sustainability.preference === 'yes';
-      if (S.risk.esg !== esg) { invalidate(3); S.risk.esg = esg; }
+      if (S.risk.esg !== esg) { invalidate(3); S.risk.esg = esg; S.risk.esgConfirmed = false; }
     }
   } else S.risk.pReason = '';
   S.risk.pSuggested = r ? r.sri : null;
@@ -1323,6 +1326,9 @@ function renderSriCards() {
   $('esg-src').hidden = !(locked && prof.sustainability);
   $('esg-note').textContent = QT_TEXT.esgYesNote;
   $('esg-note').hidden = S.risk.esg !== true;
+  $('esg-confirm-text').textContent = QT_TEXT.esgConfirm;
+  $('esg-confirm').checked = S.risk.esgConfirmed;
+  $('esg-confirm-wrap').hidden = S.risk.esg !== true;
   $('r-profiler').value = S.risk.profiler;
   $('sri-card').hidden = !(S.risk.method === 'own' || profilerDone());
   $('sri-cap').textContent = S.risk.method === 'own' ? 'Select the rating from your risk profiling.' : '';
@@ -1364,9 +1370,15 @@ document.addEventListener('keydown', function(e) {
 });
 function setEsg(v) {
   if (profilerDone() && profilerDone().sustainability) return;   // set by the risk profiler's sustainability questions (when asked)
+  if (S.risk.esg !== v) S.risk.esgConfirmed = false;   // the confirmation is asked again each time the answer changes to Yes
   S.risk.esg = v;
   $('esg-seg').classList.remove('invalid');
   renderSriCards(); renderStepNav(); setFootMsg('');
+}
+function setEsgConfirm(v) {
+  S.risk.esgConfirmed = v;
+  $('esg-confirm-wrap').classList.remove('invalid');
+  renderStepNav(); setFootMsg('');
 }
 
 // ─── Step 4 ───────────────────────────────────────────────────────────────────
@@ -2634,12 +2646,12 @@ function textContext() {
   // Risk profiler answers (Step 3) fill the circumstances, attitude-to-risk and sustainability passages
   var prof = profilerDone(), narr = null, esg;
   if (prof) narr = RiskProfiler.narrative(S.risk.pAnswers, rpContext(), prof, { suggestedSri: prof.sri, chosenSri: S.risk.sri, overrideReason: S.risk.pReason });
-  // Sustainability preferences, from Step 3. With preferences, the advisor writes how the funds meet them
-  // (sosEsgPrompt): the tool makes no claim that they do. DRAFT wording.
+  // Sustainability preferences, from Step 3. With preferences, the advisor writes which funds meet them
+  // (sosEsgPrompt): the tool makes no claim that they do.
   var esgLead = narr && narr.sustainability ? narr.sustainability : null;
   if (S.risk.esg === false) esg = esgLead || T.sosEsgNo;
   else if (S.risk.esg !== true) esg = '';
-  else esg = (esgLead || T.sosEsgYes) + ' ' + T.sosEsgPrompt;
+  else esg = (esgLead || T.sosEsgYes) + ' ' + T.sosEsgOrder + ' ' + T.sosEsgPrompt;
   var ctx = {
     salutation: S.client.salutation, clientLast: S.client.last, dearName: qtClientDear(effClient()), signOff: qtClientSignOff(effClient()), productName: productName(),
     openingLine: T.coverOpening[S.product], enclosedList: enclosedList,

@@ -568,17 +568,21 @@ var QT_TEXT = {
   // empty unless the risk profiler has been completed. The wording of the profiler sentences themselves is in
   // risk_profiler_data.js. DRAFT.
   // "Your sustainability preferences" — from the Step 3 answer. With the risk profiler, its sustainability
-  // sentences (risk_profiler_data.js) replace sosEsgYes and sosEsgNo. When the client has preferences, the
-  // advisor must set them out, and how the recommended funds meet them, in place of sosEsgPrompt: the pack
-  // cannot be generated while the prompt is left in. The tool does not say whether the funds meet the
-  // preferences (an SFDR Article 8 fund does not necessarily meet them). DRAFT: needs Compliance sign-off.
+  // sentences (risk_profiler_data.js) replace sosEsgYes and sosEsgNo. The order follows CPC 3.3.3: preferences
+  // are gathered by the advisor, suitability is assessed without them, then the advisor identifies which suitable
+  // funds meet them (sosEsgOrder). The advisor must write that in place of sosEsgPrompt: the pack cannot be
+  // generated while the prompt is left in. The tool does not say whether the funds meet the preferences (an
+  // SFDR Article 8 fund does not necessarily meet them).
   sosEsgNo: 'You told us that you do not have sustainability preferences for this investment, so they were not a factor in our recommendation.',
-  sosEsgYes: 'You told us that you have sustainability preferences.',
-  sosEsgPrompt: '[[Set out your client\'s sustainability preferences and how the recommended funds meet them]]',
-  // Step 3 note shown when the advisor records that the client has sustainability preferences. DRAFT.
-  esgYesNote: 'Your client has sustainability preferences. You must discuss them with your client and make sure the funds you recommend reflect them.',
-  // Step 7 message when sosEsgPrompt is still in the Statement of Suitability. DRAFT.
-  sosEsgMissing: 'Set out your client\'s sustainability preferences, and how the recommended funds meet them, in the Statement of Suitability.',
+  sosEsgYes: 'You told us that you have sustainability preferences for this investment.',
+  sosEsgOrder: 'We first assessed which funds are suitable for you based on your needs and objectives, personal circumstances, financial situation and attitude to risk. Your sustainability preferences were not part of that assessment. We then considered which of the suitable funds meet your preferences.',
+  sosEsgPrompt: '[[Set out your client\'s sustainability preferences, as recorded in your fact-find, and state which of the recommended funds meet them. If none of them do, say so.]]',
+  // Step 3 note, and the advisor's confirmation, shown when the client has sustainability preferences.
+  esgYesNote: 'Your client has sustainability preferences. Gather and record the details as part of your fact-find. These preferences must not affect the suitability assessment. First choose suitable funds based on the client\'s needs and objectives, personal circumstances, financial situation and attitude to risk. Then identify which of those funds, if any, meet the client\'s preferences. This tool does not assess whether a fund meets a client\'s sustainability preferences. Use each fund\'s own documents to check this.',
+  esgConfirm: 'I have recorded the client\'s sustainability preferences. I will set out in the Statement of Suitability which of the recommended funds meet them.',
+  esgConfirmMissing: 'Please confirm that you have recorded the client\'s sustainability preferences.',
+  // Step 7 message when sosEsgPrompt is still in the Statement of Suitability.
+  sosEsgMissing: 'In the Statement of Suitability, set out your client\'s sustainability preferences and state which of the recommended funds, if any, meet them.',
 
   // Footnotes for fund asset splits and fund charges. DRAFT: wording follows the PDC / Point of Sale
   // disclosures ("may be more or less than illustrated", "may vary in the future"); needs Compliance sign-off.

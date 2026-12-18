@@ -84,7 +84,7 @@ var RP_CONFIG = {
   // ─── Sections and questions ─────────────────────────────────────────────────────────
   // "short" is the label in the questionnaire's step strip. The introduction is shown before Q1.
   introTitle: 'Before you begin',
-  intro: 'Complete these questions with your client. They take about 5 minutes.\nThe questions cover:\n- The client\'s finances, and how long they plan to invest\n- Their attitude to risk, and what they would do if the investment fell in value\n- Their knowledge and experience of investing\nThe questions are worded to the client. Please record the answers the client gives, and make sure they are accurate and complete, because the result is only as reliable as the answers.\nThe answers give a suggested risk rating from 1 (very low risk) to 6 (high risk). Go through the result with the client. You can lower or raise it, with a recorded reason. We recommend that the client\'s risk profile is reviewed at least once a year, and sooner if their circumstances change.',
+  intro: 'Complete these questions with your client. They take about 5 minutes.\nThe questions cover:\n- The client\'s finances, and how long they plan to invest\n- Their attitude to risk, and what they would do if the investment fell in value\n- Their knowledge and experience of investing\nPlease ask the client the questions as written and record their answers. Make sure the answers are accurate and complete, as the result depends on the information provided.\nThe answers will suggest a risk rating from 1 (very low risk) to 6 (high risk). Discuss the result with the client. You can increase or decrease the rating, but you must record the reason for any change.\nWe recommend reviewing the client\'s risk profile at least once a year, or sooner if their circumstances change.',
   sections: [
     { id: 'finances',       title: 'Your finances',                  short: 'Finances',         lead: 'How well you could cope if this investment fell in value.' },
     { id: 'timing',         title: 'Your timing',                    short: 'Timing',           lead: 'How long you plan to invest for.' },
@@ -153,14 +153,14 @@ var RP_CONFIG = {
         { id: 'investmore', label: 'Keep it and invest more', rating: 6, phrase: 'keep it and invest more' }
       ] },
     { id: 'objective', num: '6', section: 'attitude', type: 'single', cols: 1, scored: true, short: 'Objective',
-      text: 'What is your investment objective?',
+      text: 'What do you want to achieve with your investment?',
       options: [
         { id: 'safe',     label: 'To keep my money safe: I want to get back at least what I put in', rating: 1, phrase: 'to keep your money safe and get back at least what you put in' },
-        { id: 'deposit',  label: 'A return a little better than a deposit account, with very little risk', rating: 2, phrase: 'a return a little better than a deposit account, with very little risk' },
-        { id: 'inflation', label: 'Growth a little above inflation, accepting small rises and falls in value', rating: 3, phrase: 'growth a little above inflation, accepting small rises and falls in value' },
-        { id: 'steady',   label: 'Steady growth over the long term, accepting that the value will go up and down', rating: 4, phrase: 'steady growth over the long term, accepting that the value will go up and down' },
-        { id: 'strong',   label: 'Strong growth over the long term, accepting large rises and falls in value', rating: 5, phrase: 'strong growth over the long term, accepting large rises and falls in value' },
-        { id: 'highest',  label: 'The highest return possible, accepting a high level of risk to get it', rating: 6, phrase: 'the highest return possible, accepting a high level of risk to get it' }
+        { id: 'deposit',  label: 'Aim to earn a little more than a savings account, while taking very little risk', rating: 2, phrase: 'to earn a little more than a savings account, while taking very little risk' },
+        { id: 'inflation', label: 'Aim to grow my money slightly faster than inflation, accepting small ups and downs in value', rating: 3, phrase: 'to grow your money slightly faster than inflation, accepting small ups and downs in value' },
+        { id: 'steady',   label: 'Aim to grow my money over time, accepting that its value will go up and down', rating: 4, phrase: 'to grow your money over time, accepting that its value will go up and down' },
+        { id: 'strong',   label: 'Aim for strong growth over time, accepting that my investment could go up or down a lot in value', rating: 5, phrase: 'strong growth over time, accepting that your investment could go up or down a lot in value' },
+        { id: 'highest',  label: 'Aim for the highest possible returns, accepting a high level of risk', rating: 6, phrase: 'the highest possible returns, accepting a high level of risk' }
       ] },
 
     // Part D – Your knowledge and experience
