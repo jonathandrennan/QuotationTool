@@ -70,9 +70,10 @@ var QT_TEXT = {
   arfProjectionIntro: 'The tables below show how your ARF could perform at two different assumed rates of investment growth, allowing for the income you take and all charges. Column E shows the projected value of your ARF after income.',
   arfImportant: 'THESE ILLUSTRATIONS ASSUME A RETURN OF {rate} PER ANNUM. THIS RATE IS FOR ILLUSTRATION PURPOSES ONLY AND IS NOT GUARANTEED. ACTUAL INVESTMENT GROWTH WILL DEPEND ON THE PERFORMANCE OF THE UNDERLYING INVESTMENTS AND MAY BE MORE OR LESS THAN ILLUSTRATED.',
   arfRiy: 'The deductions for charges shown in column C have the same effect as reducing the assumed investment growth from {rate} to {netRate}. The income figures in column D and the policy value figures in column E are shown gross of tax.',
-  arfIncomeDefault: 'You have chosen an income level in line with the Revenue deemed distribution rules. These are described in the Tax information section.',
+  arfIncomeDefault: 'You have chosen an income level in line with the Revenue deemed distribution rules.',
+  arfIncomeDefaultRef: 'See ‘Deemed distribution’ in the Glossary.',   // added only when the pack includes the Glossary
   arfIncomeAmount: 'You have chosen an initial income of {income} per annum, escalating at {esc} per annum. If this income is lower than the Revenue deemed distribution requirements at any point, this illustration assumes the higher amount is taken.',
-  arfIncomePct: 'You have chosen an initial income of {incomePct} of the fund per annum ({income}). If this income is lower than the Revenue deemed distribution requirements, this illustration assumes the higher amount is taken.',
+  arfIncomePct: 'You have chosen an initial income of {incomePct} of the fund per annum. If this income is lower than the Revenue deemed distribution requirements, this illustration assumes the higher amount is taken.',
   arfDeferNote: 'Income is deferred until age {incomeAge}. Revenue deemed distribution rules apply from age 61 regardless of when withdrawals begin.',
   arfEscNote: 'This illustration assumes that the income you receive will escalate by {esc} per annum. There is no obligation on you to take income levels that increase in this way.',
   arfDepletes: 'At {rate} growth, your fund is projected to run out in year {year} (around age {age}), at which point your policy will end.',
@@ -216,7 +217,7 @@ var QT_TEXT = {
     'This quotation is based on the details provided by your advisor and the assumptions set out in this document. It does not form part of your contract. The terms and conditions of your policy will be set out in your policy documents.',
     'The figures in this quotation are illustrations only and are not guaranteed. The actual value of your policy will depend on the performance of the underlying funds, the contributions paid, {incomeTaken} and the charges applied.',
     'You will receive the regulatory disclosure documents required for this product (including a {regDoc}) before or when your policy starts. If there is any difference between this quotation and those documents, the regulatory documents apply.',
-    'It is recommended that you seek independent financial advice before making any decision about your retirement savings.'
+    'It is recommended that you seek independent financial advice before making any decision about {savingsPhrase}.'
   ],
   regDocPrsa: 'Preliminary Disclosure Certificate and Statement of Reasonable Projection',
   regDocArf: 'Point of Sale and Point of Issue Disclosure',
@@ -287,7 +288,6 @@ var QT_TEXT = {
     fundsLiteNoSri: 'How your money is invested and an overview of each fund, including its risk rating.',
     fundsNoSri: 'How your money is invested, how each fund\'s risk rating compares with your attitude to risk, and an overview of each fund.',
     // PRSA glidepath strategy (any PORTFOLIO_SRI_ON setting): the strategy, its risk profile and the funds it uses. DRAFT.
-    fundsGlide: 'Your investment strategy, how its risk profile compares with your attitude to risk, and an overview of the funds it uses.',
     fundsGlideLite: 'Your investment strategy, its risk profile, and an overview of the funds it uses.',
     remun:      'What {company} pays {brokerFirm} for arranging this plan. These payments are included in the charges.',
     important:  'Please read this page carefully before you decide.',
@@ -407,7 +407,9 @@ var QT_TEXT = {
     riskprofile:'A copy of your completed risk profile questionnaire and your risk rating',
     quotation: 'Your Allianz quotation, including a summary, your investment choice and its risk, projected benefits, charges, the remuneration we receive and other important information',
     quotationNoRemun: 'Your Allianz quotation, including a summary, your investment choice and its risk, projected benefits, charges and other important information',
-    product:   'The customer brochure'
+    product:   'The customer brochure',
+    kids:      'The Key Information Documents (KIDs) for the product and your funds',
+    factsheets:'The factsheet for each of your funds'
   },
 
   // ─── Statement of Suitability templates (advisor-editable in Step 7) — DRAFT ─
@@ -452,7 +454,7 @@ var QT_TEXT = {
     '[[Explain the basis of your advice (for example, a fair analysis of the market), which other products and providers you considered, and why you are recommending this one]]',
     '',
     '## Charges and remuneration',
-    'The total effect of the charges on your plan is equivalent to reducing the assumed growth rate by {riy} per annum. {remunSentence} Full details are set out in the Charges section{remunRef} in this pack.',
+    '{riySentence}{remunSentence} Full details are set out in the Charges section{remunRef} in this pack.',
     '',
     '## Risks, guarantees and limitations',
     '- {prsaRiskSentence}',
@@ -589,6 +591,8 @@ var QT_TEXT = {
   assetSplitNote: 'The asset split shown is approximate. It is the typical split for each fund. Actual holdings will vary with market conditions and the fund manager\'s decisions, and may be more or less than shown.',
   fmcNote: 'Fund Management Charges shown are the current charges quoted by the fund manager, which may vary in the future. Projections use the maximum charge for each fund.',
 
+  // PRSA suitability statement: only while the pack shows the effect of charges (QT_SHOW_EFFECT_OF_CHARGES). DRAFT.
+  sosRiySentence: 'The total effect of the charges on your plan is equivalent to reducing the assumed growth rate by {riy} per annum. ',
   sosRiskMatch: 'This is in line with your attitude to risk.',
   sosRiskHigher: 'This is higher than your attitude to risk. We have recommended it because: {reason}',
   sosRiskLower: 'This is lower than your attitude to risk.',

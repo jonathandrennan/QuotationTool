@@ -123,10 +123,10 @@ function diySelIds(c) {
   c = c || FB_HOST.context();
   return c.funds.filter(function(f) { return c.o.diySel[f.id] && c.avail(f); }).map(function(f) { return f.id; });
 }
-// "Factsheet" link for a fund, opening the PDF in a new tab (empty if none is held)
+// "Factsheet" link for a fund, opening the live PDF in a new tab (empty if there is none)
 function fsLink(id) {
   var d = typeof qtFactsheetFor === 'function' ? qtFactsheetFor(id) : null;
-  return d ? '<a class="fs-link" href="' + escHtml(d.path) + '" target="_blank" rel="noopener" title="' + escHtml(d.title + ' (' + d.asOf + ')') + '" onclick="event.stopPropagation()">Factsheet ↗</a>' : '';
+  return d ? '<a class="fs-link" href="' + escHtml(d.path) + '" target="_blank" rel="noopener" title="' + escHtml(d.title) + '" onclick="event.stopPropagation()">' + (/allianzglobalinvestors\./i.test(d.path) ? 'Download factsheet ↓' : 'Factsheet ↗') + '</a>' : '';
 }
 function buildDiyFunds() {
   var c = FB_HOST.context(), key = c.key;

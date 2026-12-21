@@ -597,7 +597,7 @@ function qtBuildPack(Q) {
     sec = 'funds';
     var PL = T.packLeads;
     var FH = T.packFundsHeads, gp = isPrsa && r.isGlidepath;
-    pageTitle(T.sections.funds, gp ? (Q.lite ? PL.fundsGlideLite : PL.fundsGlide)
+    pageTitle(T.sections.funds, gp ? PL.fundsGlideLite
       : portfolioRiskOn(Q.lite) ? (Q.lite ? PL.fundsLite : PL.funds) : (Q.lite ? PL.fundsLiteNoSri : PL.fundsNoSri));
     // A glidepath: the strategy itself (name, risk profile, what it does), not its starting fund mix
     if (gp) {
@@ -676,7 +676,7 @@ function qtBuildPack(Q) {
       add(qtStat3([
         ['Projected value at ' + r.nra, fEUR(r.fundWC)],
         ['In today\'s money', fEUR(r.realMat)],
-        ['Estimated income', fEUR(r.annualIncomeReal), 'a year']
+        ['Estimated income in today\'s money', fEUR(r.annualIncomeReal), 'a year']
       ]));
       add('<div class="chart">' + qtPrsaChart(r, 640, 180) + '</div>');
       // Key years only: the full year-by-year run is in the advisor's on-screen results.
@@ -710,7 +710,7 @@ function qtBuildPack(Q) {
         p(pp.fundZeroYear ? qtFill(T.arfDepletes, { rate: rt, year: pp.fundZeroYear, age: pp.depletionAge }) : qtFill(T.arfLasts, { rate: rt }));
       });
       var arfStart = qtIncomeStartNote(r, r.p1);
-      p(qtArfIncomeSentence(r) + (arfStart ? '*' : ''));
+      p(qtArfIncomeSentence(r, Q.sections.glossary) + (arfStart ? '*' : ''));
       if (arfStart) p(arfStart, 'tiny');
       p(qtFill(T.arfEscNote, { esc: pct(qtArfEsc(r)) }));
       p(T.arfDepletionWarning);
@@ -916,7 +916,7 @@ function qtBuildPack(Q) {
     add('<div class="defs two">' + T.packImportant.map(function(d) {
       return '<div><b>' + escHtml(d[0]) + '</b><span>' + escHtml(qtFill(d[1], { productBrand: brand })) + '</span></div>';
     }).join('') + '</div>');
-    T.importantInfo.forEach(function(l) { p(qtFill(l, { regDoc: isPrsa ? T.regDocPrsa : isArf ? T.regDocArf : T.regDocIb, incomeTaken: isIb ? 'any regular withdrawals taken' : 'the income taken' }), 'tiny'); });
+    T.importantInfo.forEach(function(l) { p(qtFill(l, { regDoc: isPrsa ? T.regDocPrsa : isArf ? T.regDocArf : T.regDocIb, incomeTaken: isIb ? 'any regular withdrawals taken' : 'the income taken', savingsPhrase: isIb ? 'this investment' : 'your retirement savings' }), 'tiny'); });
     // Standing projection notes (the IMPORTANT assumptions box is on the projection page)
     if (isPrsa) {
       p(T.prsaAverageNote, 'tiny');
@@ -999,7 +999,7 @@ function qtBuildPack(Q) {
     '<style>' + qtPackCss() + (Q.embed ? qtEmbedCss() : '') + '</style></head><body class="p-' + escHtml(Q.product) + '">' +
     (Q.embed ? '' : '<div class="topbar"><span>' + escHtml(Q.productName) + ' &ndash; Quotation &ndash; ' + escHtml(clientName) + '</span><span class="tbb"><button onclick="if(window.opener&&!window.opener.closed)window.opener.focus();window.close()">&larr; Back to quotation tool</button>' +
       '<button onclick="window.print()">Print / Save as PDF</button>' +
-      (Q.libBase ? '<button onclick="this.disabled=true;window.opener&&window.opener.savePackPdf&&window.opener.savePackPdf(window)">Save PDF with attached documents</button>' : '') + '</span></div>') +
+      (Q.libBase ? '<button id="qt-save" onclick="this.disabled=true;window.opener&&window.opener.savePackPdf&&window.opener.savePackPdf(window)">Save PDF with attached documents</button>' : '') + '</span></div>') +
     '<template id="hdr-agl">' + hdrAgl + '</template><template id="hdr-broker">' + hdrBroker + '</template>' +
     '<template id="foot-agl">' + footAgl + '</template><template id="foot-broker">' + footBroker + '</template>' +
     '<div id="src">' + src + '</div><div id="pages"></div>' + qtAttachedPreview(Q) +
@@ -1016,7 +1016,27 @@ function qtAttachedPreview(Q) {
     ' #attached summary { padding: 3mm 4mm; font-size: 10pt; font-weight: 700; cursor: pointer; } #attached embed { display: block; width: 100%; height: 280mm; border: 0; }' +
     ' @media print { #attached { display: none; } }</style>' +
     '<div id="attached"><h2>Attached documents</h2><p>These are added after the pages above when you choose Save PDF with attached documents. Open one to check it.</p>' +
-    Q.attached.map(function(d) { return '<details><summary>' + escHtml(d.title) + '</summary><embed src="' + escHtml(d.url) + '" type="application/pdf"></details>'; }).join('') + '</div>';
+    Q.attached.map(function(d) { return '<details data-url="' + escHtml(d.url) + '"><summary>' + escHtml(d.title) + '</summary></details>'; }).join('') + '</div>' +
+    '<script>' + qtPreviewSrc() + '<\/script>';
+}
+// Runs inside the pack window: loads an attached document when its preview is opened. The file is fetched and shown from
+// a blob: link, because the AllianzGI server sends its factsheets as downloads (Content-Disposition: attachment).
+function qtPreviewSrc() {
+  return '(' + function() {
+    [].forEach.call(document.querySelectorAll('#attached details[data-url]'), function(el) {
+      el.addEventListener('toggle', function() {
+        if (!el.open || el.getAttribute('data-done')) return;
+        el.setAttribute('data-done', '1');
+        var url = el.getAttribute('data-url'), msg = document.createElement('p');
+        msg.style.padding = '0 4mm'; msg.textContent = 'Loading…'; el.appendChild(msg);
+        fetch(url).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(function(b) {
+          var em = document.createElement('embed');
+          em.type = 'application/pdf'; em.src = URL.createObjectURL(new Blob([b], { type: 'application/pdf' }));
+          el.replaceChild(em, msg);
+        }).catch(function() { msg.textContent = 'The preview could not be loaded.'; });
+      });
+    });
+  }.toString() + ')();';
 }
 
 // Rows shown in PRSA tables: years 1–5, every 5th year, and retirement.
@@ -1040,11 +1060,12 @@ function qtArfIncomeShort(r) {
   if (i.incomeType === 'custom_amount') return 'Income ' + fEUR(i.incomeValue) + ' a year, increasing ' + pct(qtArfEsc(r)) + ' a year';
   return 'Income ' + i.incomeValue + '% of fund a year';
 }
-function qtArfIncomeSentence(r) {
+// glossary: the pack includes the Glossary, so the default-income sentence can point to its Deemed distribution entry
+function qtArfIncomeSentence(r, glossary) {
   var T = QT_TEXT, i = r.inputs, s;
-  if (i.incomeType === 'default') s = T.arfIncomeDefault;
+  if (i.incomeType === 'default') s = T.arfIncomeDefault + (glossary ? ' ' + T.arfIncomeDefaultRef : '');
   else if (i.incomeType === 'custom_amount') s = qtFill(T.arfIncomeAmount, { income: fEUR(i.incomeValue), esc: pct(qtArfEsc(r)) });
-  else s = qtFill(T.arfIncomePct, { incomePct: (+i.incomeValue).toFixed(2) + '%', income: fEUR(r.contribution * i.incomeValue / 100) });
+  else s = qtFill(T.arfIncomePct, { incomePct: (+i.incomeValue).toFixed(2) + '%' });   // no euro figure: the engine applies the % to the fund value at the time (see column D)
   if (i.incomeStartAge > Math.ceil(r.startAge)) s += ' ' + qtFill(T.arfDeferNote, { incomeAge: i.incomeStartAge });
   return s;
 }
@@ -1101,6 +1122,8 @@ function qtPackCss() {
     '#src { position: absolute; left: -10000px; top: 0; width: 178mm; }',
     '.topbar { position: sticky; top: 0; z-index: 2; background: #003680; color: #fff; padding: 10px 20px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }',
     '.topbar .tbb { display: flex; gap: 8px; }',
+    '.ovwarn { max-width: 210mm; margin: 8mm auto 0; background: #FFF4E5; border: 1px solid #E8A33D; color: #5C3600; padding: 3mm 4mm; border-radius: 2mm; font-size: 10pt; }',
+    '@media print { .ovwarn { display: none; } }',
     '.topbar button { background: #fff; color: #003680; border: none; padding: 7px 18px; border-radius: 6px; font: inherit; font-weight: 700; cursor: pointer; }',
     '.page { width: 210mm; height: 297mm; background: #fff; margin: 8mm auto; position: relative; overflow: hidden; page-break-after: always; break-after: page; }',
     '.page:last-child { page-break-after: auto; break-after: auto; }',
@@ -1327,7 +1350,7 @@ function qtRasterSrc() {
       var pages = [].slice.call(document.querySelectorAll('.page')), out = [];
       return pages.reduce(function(chain, pg) {
         return chain.then(function() {
-          return html2canvas(pg, { scale: 2, backgroundColor: '#fff', useCORS: true, logging: false }).then(function(c) {
+          return html2canvas(pg, { scale: 2, backgroundColor: '#fff', useCORS: true, logging: false, ignoreElements: function(el) { return el.id === 'attached'; } }).then(function(c) {
             var bin = atob(c.toDataURL('image/jpeg', 0.92).split(',')[1]), u = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
             out.push(u);
@@ -1405,6 +1428,34 @@ function qtPaginatorSrc() {
         } else placed++;
       }
     }
+    // A paragraph with line breaks, or a list, from the advisor's text: the parts it can be split into, else null
+    function textUnits(b) {
+      var el = b.firstElementChild;
+      if (!el || b.children.length !== 1) return null;
+      if (el.tagName === 'P' && /<br\s*\/?>/i.test(el.innerHTML)) return { el: el, kind: 'p', units: el.innerHTML.split(/<br\s*\/?>/i) };
+      if (el.tagName === 'UL' && el.children.length > 1) return { el: el, kind: 'ul', units: [].slice.call(el.children) };
+      return null;
+    }
+    // Splits a paragraph (at its line breaks) or a list (between items) that is too tall for a page on its own
+    function splitText(b, hdr) {
+      var t = textUnits(b), units = t.units, el = t.el, start = 0;
+      function fill(from, to) {
+        if (t.kind === 'p') { el.innerHTML = units.slice(from, to).join('<br>'); return; }
+        while (el.firstChild) el.removeChild(el.firstChild);
+        for (var k = from; k < to; k++) el.appendChild(units[k]);
+      }
+      while (true) {
+        var n = start + 1;   // at least one line or item per page
+        fill(start, n);
+        while (n < units.length) { fill(start, n + 1); if (over()) { fill(start, n); break; } n++; }
+        if (n >= units.length) return;
+        var cont = b.cloneNode(false), cel = el.cloneNode(false);
+        cont.appendChild(cel);
+        newPage(hdr, grpCur);
+        body.appendChild(cont);
+        b = cont; el = cel; start = n;
+      }
+    }
     // True when the block after b starts a new page anyway, so a spill of b would sit on a page by itself
     function endsRun(i) {
       var b = blocks[i], n = blocks[i + 1];
@@ -1425,6 +1476,7 @@ function qtPaginatorSrc() {
       }
       if (b.classList.contains('split')) { splitTable(b, hdr); return; }
       if (body.children.length > 1) moveToNewPage(b, hdr);
+      if (over() && textUnits(b)) splitText(b, hdr);   // still too tall for a page of its own
     });
     // The advisor's documents and the Allianz quotation are numbered separately, each from 1.
     // The count is whatever the quotation actually runs to, so extra funds or a longer
@@ -1449,9 +1501,23 @@ function qtPaginatorSrc() {
       }
       el.parentNode.parentNode.style.display = 'none';   // nothing on any page: leave it out
     });
+    // Anything still too tall for its page is cut off (.pbody hides overflow): say where, and don't print straight away
+    var cut = [];
+    pages.forEach(function(pg) {
+      var bd = pg.querySelector('.pbody'), pn = pg.querySelector('.pn');
+      if (!bd || bd.scrollHeight <= bd.clientHeight + 1) return;
+      cut.push((pg.getAttribute('data-grp') === 'adv' ? 'page ' : 'quotation page ') + (pn ? pn.textContent.split(' / ')[0] : '?'));
+    });
+    window.__overflow = cut;
+    if (cut.length) {
+      var w = document.createElement('div');
+      w.className = 'ovwarn';
+      w.textContent = 'Some text does not fit and is cut off on ' + cut.join(', ') + '. Shorten it, or add line breaks so it can run onto the next page, then generate the pack again.';
+      out.parentNode.insertBefore(w, out);
+    }
     src.parentNode.removeChild(src);
     window.__paginated = pages.length;
-    if (!window.__noAutoPrint) setTimeout(function() { window.print(); }, 300);
+    if (!window.__noAutoPrint && !cut.length) setTimeout(function() { window.print(); }, 300);
    }
    if (document.fonts && document.fonts.ready) {
      var fallback = setTimeout(run, 3000);

@@ -139,7 +139,6 @@ left out of the blend.
 - To publish the Portfolio Builder, copy:
   - `portfolio_builder.html` and `allianz-logo.svg`;
   - `css/quote_tool.css`;
-  - the JS files it loads;
-  - `docs/factsheets/`, for the factsheet links.
+  - the JS files it loads (the factsheet links go to the live files on the website, so `docs/` is not needed).
 - `QuotationTool-allvest` is a separate copy. When syncing it, include `js/fund_data.js`, `js/fund_blend.js`,
   `js/fund_builder.js` and `css/quote_tool.css`. The tool needs all of them.

@@ -221,7 +221,7 @@ function ibRunProjection(inp, annualGrossRate) {
       var chargesToDate = cumCharges + exitCost - cumAllocBonus;
       var displayFund = Math.max(0, cumPremium + cumGrowth - chargesToDate - taxToDate - cumNetIncome);
 
-      if (yr <= 40) fundByYear.push(Math.round(fund));
+      if (yr <= 40) fundByYear.push(Math.round(displayFund));   // same basis as the table (after exit tax and exit charge)
 
       var alreadyDepleted = fundZeroYear != null && yr > fundZeroYear;
       var isDepletionRow = fundZeroYear === yr;

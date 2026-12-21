@@ -467,7 +467,7 @@
         <div id="gen-errs"></div>
         <button type="button" class="btn pri lg block" id="btn-generate" onclick="generatePack(false)">Generate PDF</button>
         <button type="button" class="btn block" id="btn-preview" onclick="generatePack(true)">Preview full pack</button>
-        <span class="hint" style="margin:0">Opens the print dialog — choose Save as PDF.</span>
+        <span class="hint" style="margin:0" id="gen-hint">Opens the print dialog — choose Save as PDF.</span>
       </aside>
     </div>
   </div>
@@ -652,6 +652,7 @@ function init() {
     el.addEventListener('input', function() { S.client[el.getAttribute('data-c')] = el.value; el.classList.remove('invalid'); onClientChange(); });
   });
   $('q-start').value = S.startStr;
+  var sr = startRange(); $('q-start').min = sr.min; $('q-start').max = sr.max;
   $('q-start').addEventListener('input', function() { S.startStr = this.value; this.classList.remove('invalid'); onClientChange(); });
   $('q-nra').value = S.prsa.nra;
   $('q-nra').addEventListener('input', function() { S.prsa.nra = parseInt(this.value, 10); this.classList.remove('invalid'); onClientChange(); });
@@ -664,7 +665,7 @@ function init() {
     var k = el.getAttribute('data-p');
     el.value = (k === 'sp' || k === 'ofv' || k === 'rp') ? (S.prsa[k] ? fNum(S.prsa[k]) : '') : S.prsa[k];
     el.addEventListener('input', function() {
-      S.prsa[k] = (k === 'freq') ? el.value : parseNum(el.value);
+      S.prsa[k] = (k === 'freq') ? el.value : (k === 'sp' || k === 'ofv' || k === 'rp') ? parseAmt(el.value) : parseNum(el.value);
       el.classList.remove('invalid'); renderPrsaContribHint(); renderCodeInfo();
     });
     if (k === 'sp' || k === 'ofv' || k === 'rp') el.addEventListener('blur', function() { el.value = S.prsa[k] ? fNum(S.prsa[k]) : ''; });
@@ -674,7 +675,7 @@ function init() {
     el.addEventListener('input', function() {
       if (k === 'incomeType') { S.arf.incomeType = el.value; S.arf.incomeValue = 0; $('a-ival').value = ''; renderArfIncome(); }
       else if (k === 'incomeStartAge') S.arf.incomeStartAge = el.value === '' ? null : parseInt(el.value, 10);
-      else S.arf[k] = parseNum(el.value);
+      else S.arf[k] = (k === 'contribution' || (k === 'incomeValue' && S.arf.incomeType === 'custom_amount')) ? parseAmt(el.value) : parseNum(el.value);
       el.classList.remove('invalid'); renderCodeInfo();
     });
     if (k === 'contribution' || k === 'incomeValue') el.addEventListener('blur', function() {
@@ -691,10 +692,10 @@ function init() {
       else if (k === 'contribution') {
         // crossing a tiered-bonus threshold moves the standard rate, so clear any manual change against the old one
         var tierWas = ibTieredBonus(S.ib.contribution || 0);
-        S.ib.contribution = parseNum(el.value);
+        S.ib.contribution = parseAmt(el.value);
         if (ibTieredBonus(S.ib.contribution || 0) !== tierWas) S.ib.spUpOverride = null;
       }
-      else S.ib[k] = parseNum(el.value);
+      else S.ib[k] = (k === 'rp' || (k === 'incomeValue' && S.ib.incomeType === 'custom_amount')) ? parseAmt(el.value) : parseNum(el.value);
       el.classList.remove('invalid'); renderIbContribHint(); renderCodeInfo();
     });
     if (k === 'contribution' || k === 'rp' || k === 'incomeValue') el.addEventListener('blur', function() {
@@ -1027,7 +1028,9 @@ function validateStep(s) {
       }
     }
     if (!S.startStr) bad.push('q-start');
-    if (bad.length) errs.push('Please complete the highlighted client details.');
+    var sr = startRange(), startBad = !!S.startStr && (S.startStr < sr.min || S.startStr > sr.max);
+    if (startBad) bad.push('q-start');
+    if (bad.length) errs.push(startBad && bad.length === 1 ? 'Policy start date must be between ' + fmtDate(sr.min) + ' and ' + fmtDate(sr.max) + '.' : 'Please complete the highlighted client details.');
     else if (corp) {
       // a company has no age limits
     } else if (S.product === 'ib') {
@@ -1066,6 +1069,18 @@ function validateStep(s) {
       }
     } else if (pf.mismatch && !S.risk.reason.trim()) {
       bad.push('mismatch-reason'); errs.push('Please give a reason for recommending a portfolio with a higher risk than the client\'s.');
+      if (onStep) {
+        mmPromptKey = mismatchKey();
+        renderPfSummary();
+        $('mismatch-reason').focus({ preventScroll: true });
+        $('mismatch-card').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    } else if (pf.mismatch && S.risk.override && S.risk.override.key === mismatchKey() && S.risk.override.portfolioSri !== Math.round(pf.sri)) {
+      // The funds changed after the reason was recorded: ask once whether it still applies (the next Next records it again)
+      var sriWas = S.risk.override.portfolioSri;
+      S.risk.override = null;
+      bad.push('mismatch-reason');
+      errs.push('The portfolio\'s risk rating has changed' + (sriWas ? ' from ' + sriWas : '') + ' to ' + Math.round(pf.sri) + ' since the reason was recorded. Please check the reason still applies, then press Next again.');
       if (onStep) {
         mmPromptKey = mismatchKey();
         renderPfSummary();
@@ -1530,10 +1545,30 @@ function renderCodeInfo() {
 }
 var commOpen = false;   // the panel starts as a one-line overview
 function toggleComm() { commOpen = !commOpen; renderCodeInfo(); }
+// A euro amount as typed, to the whole euro (the figures are shown to the euro, so the sums use the same value)
+function parseAmt(s) { return Math.round(parseNum(s)); }
+// Amount fields: thousands commas while typing. A comma the advisor types or pastes with only 1-2 digits after it was
+// probably meant for cents ("1500,5"), which would otherwise be read as 15,005: flag the field when they leave it.
 function liveCommas(el, enabled) {
-  el.addEventListener('input', function() {
+  el.addEventListener('paste', function(e) {
+    var t = (e.clipboardData || window.clipboardData).getData('text') || '';
+    if (/,\d{1,2}\s*$/.test(t)) el._commaPaste = true;
+  });
+  el.addEventListener('blur', function() {
+    if (enabled && !enabled()) return;
+    var digits = el.value.replace(/\D/g, '').length, after = el._comma == null ? null : digits - el._comma;
+    var suspect = el._commaPaste || (after != null && after >= 1 && after <= 2);
+    el._comma = null; el._commaPaste = false;
+    if (!suspect) return;
+    el.classList.add('invalid');
+    el.setCustomValidity('Amounts are in whole euro, and a comma separates thousands. Please check this figure.');
+    el.reportValidity();
+  });
+  el.addEventListener('input', function(e) {
+    el.setCustomValidity('');
     if (enabled && !enabled()) return;
     var v = el.value, caret = el.selectionStart == null ? v.length : el.selectionStart;
+    if (e && e.inputType === 'insertText' && e.data === ',') el._comma = v.slice(0, caret).replace(/\D/g, '').length;
     var keep = v.slice(0, caret).replace(/[^\d.]/g, '').length;   // digits/point left of the caret
     var clean = v.replace(/[^\d.]/g, ''), dot = clean.indexOf('.');
     var intPart = dot < 0 ? clean : clean.slice(0, dot), dec = dot < 0 ? '' : '.' + clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
@@ -1994,13 +2029,15 @@ function exemptPopHtml() {
 // tries to proceed (mmPromptKey = the selection it was raised for).
 var mmPromptKey = null;
 function mismatchKey() { return S.product === 'prsa' ? S.prsa.strat : S.product + ':diy'; }
-function overrideValid() {
+// pf: portfolioState(), if the caller has it. The reason only stands for the portfolio rating it was given for.
+function overrideValid(pf) {
   var o = S.risk.override;
-  return !!(o && o.key === mismatchKey() && o.clientSri === S.risk.sri && o.reason === S.risk.reason.trim());
+  if (!(o && o.key === mismatchKey() && o.clientSri === S.risk.sri && o.reason === S.risk.reason.trim())) return false;
+  return o.portfolioSri === Math.round((pf || portfolioState()).sri);
 }
 function recordOverride(pf) {
   var name = pf.isGlidepath ? stratName(S.prsa.strat) : 'Custom fund selection';
-  S.risk.override = { key: mismatchKey(), strategy: name, clientSri: S.risk.sri, direction: pf.direction,
+  S.risk.override = { key: mismatchKey(), strategy: name, clientSri: S.risk.sri, portfolioSri: Math.round(pf.sri), direction: pf.direction,
                       reason: S.risk.reason.trim(), recordedAt: new Date().toISOString() };
 }
 function proceedMismatch() {
@@ -2139,7 +2176,7 @@ function renderPfSummary() {
   var al = $('ps-align');
   al.hidden = !pf.ready || S.lite || !on || !!pf.isGlidepath;   // a glidepath is not compared with the client's rating
   if (pf.ready) {
-    var done = pf.mismatch && overrideValid();
+    var done = pf.mismatch && overrideValid(pf);
     al.className = 'apill ' + (pf.mismatch ? 'warn' : 'ok');
     al.textContent = pf.direction === 'lower' ? '✓ Lower than the client’s attitude to risk – no reason needed'
       : !pf.mismatch ? '✓ In line with the client’s attitude to risk' : done ? 'Reason recorded – higher than the client’s attitude to risk'
@@ -2152,7 +2189,7 @@ function renderPfSummary() {
   setLine('ps-amc', pct(code.admin));
   renderGlanceParts(pf, { esgWarn: !!S.risk.esg });
   // Mismatch warning: appears once the advisor tries to proceed (or after an override is recorded)
-  var rec = pf.mismatch && overrideValid();
+  var rec = pf.mismatch && overrideValid(pf);
   var showMm = pf.mismatch && (mmPromptKey === mismatchKey() || rec);
   $('mismatch-card').style.display = showMm ? '' : 'none';
   if (showMm) {
@@ -2637,7 +2674,13 @@ function textContext() {
   // Cover letter "Enclosed:" list, from the sections in the pack
   var enc = ['sos', 'riskprofile'].filter(function(k) { return S.sections[k] && !sectionNA(k); });
   enc.push(S.sections.remun ? 'quotation' : 'quotationNoRemun');
-  if (S.sections.product) enc.push('product');
+  // Attached documents only when they will really be in the PDF (not when the tool is opened as a local file)
+  if (location.protocol !== 'file:') {
+    var ad = attachDocs(), ai = attachInclude();
+    if (ai.product && ad.product.length) enc.push('product');
+    if (ai.kids && ad.kids.length) enc.push('kids');
+    if (ai.factsheets && ad.factsheets.length) enc.push('factsheets');
+  }
   var enclosedList = enc.length ? enc.map(function(k) { return '- ' + T.coverEnclosed[k]; }).join('\n') : '- Your personal quotation';
   var initial = isPrsa ? r.totalInitialComm : r.initialComm;
   var remun = initial > 0
@@ -2678,7 +2721,8 @@ function textContext() {
     if (r.rpRaw > 0) parts.push('regular contributions of ' + fEUR(r.rpRaw) + ' ' + freqPer(r.freq) + (r.esc > 0 ? ' increasing by ' + r.esc + '% a year' : ''));
     ctx.contributionSummary = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
     ctx.nra = r.nra;
-    ctx.riy = pct(Math.max(0, r.grossRate - r.netRate));
+    // the pack only shows the effect of charges while QT_SHOW_EFFECT_OF_CHARGES is on, so the statement follows it
+    ctx.riySentence = QT_SHOW_EFFECT_OF_CHARGES ? qtFill(T.sosRiySentence, { riy: pct(Math.max(0, r.grossRate - r.netRate)) }) : '';
   } else if (S.product === 'arf') {
     ctx.incomeFrom = r.inputs.incomeStartAge ? ' from age ' + r.inputs.incomeStartAge : '';
     ctx.contribution = fEUR(r.contribution);
@@ -2793,6 +2837,9 @@ function renderAttach() {
   var host = $('attach');
   if (!host) return;
   var list = attachedList();
+  // Generate downloads one PDF when there are documents to attach (see generatePack), otherwise it prints
+  var hint = $('gen-hint');
+  if (hint) hint.textContent = list.length && location.protocol !== 'file:' ? 'Downloads one PDF with the attached documents.' : 'Opens the print dialog — choose Save as PDF.';
   if (!list.length) { host.innerHTML = ''; return; }
   host.innerHTML = '<span class="card-t" style="margin-top:14px;display:block">Attached documents</span>' +
     '<div class="hint" style="margin:4px 0 6px">Added to the end of the pack PDF: the customer brochure, then KIDs, then factsheets.</div>' +
@@ -2801,10 +2848,15 @@ function renderAttach() {
     }).join('') + '</ul>';
 }
 // Renders the open pack window to images and saves them as one PDF with the factsheets / KIDs appended
+// The documents come from the snapshot generatePack stored on the window, so they always match the pack pages.
 function savePackPdf(win) {
-  var d = attachDocs(), inc = attachInclude(), list = attachedList(), tries = 0;
+  var snap = win.__qtAttach || { d: attachDocs(), inc: attachInclude() }, d = snap.d, inc = snap.inc, tries = 0;
+  var list = [].concat(inc.product ? d.product : [], inc.kids ? d.kids : [], inc.factsheets ? d.factsheets : []);
+  function saveBtn(disabled) { try { var b = win.document.getElementById('qt-save'); if (b) b.disabled = disabled; } catch (x) {} }
+  saveBtn(true);   // also covers the automatic save when the pack opens
   setAttachMsg('Preparing the PDF with ' + list.length + (list.length === 1 ? ' attached document' : ' attached documents') + '…', 'info');
   function fail(e) {
+    saveBtn(false);
     setAttachMsg(escHtml((e && e.message) || 'The PDF could not be prepared.') + ' Use Print / Save as PDF in the pack window instead; the factsheets are not included.', 'warn');
     try { win.print(); } catch (x) {}
   }
@@ -2819,8 +2871,9 @@ function savePackPdf(win) {
       a.download = packFileName();
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
-      setAttachMsg(res.missing.length ? 'Saved, but these could not be attached: ' + res.missing.map(escHtml).join(', ') + '.' : 'PDF saved with ' + res.count + (res.count === 1 ? ' attached document' : ' attached documents') + '.', res.missing.length ? 'warn' : 'info');
-      try { win.document.querySelectorAll('.topbar button')[1].disabled = false; } catch (x) {}
+      var cut = win.__overflow && win.__overflow.length ? ' Some text is cut off on ' + escHtml(win.__overflow.join(', ')) + ': see the note in the pack window.' : '';
+      setAttachMsg((res.missing.length ? 'Saved, but these could not be attached: ' + res.missing.map(escHtml).join(', ') + '.' + (S.sections.cover ? ' The cover letter lists them as enclosed: send them separately or remove them from Contents.' : '') : 'PDF saved with ' + res.count + (res.count === 1 ? ' attached document' : ' attached documents') + '.') + cut, res.missing.length || cut ? 'warn' : 'info');
+      saveBtn(false);
     }).catch(fail);
   })();
 }
@@ -3123,7 +3176,7 @@ function edCmd(k, cmd) {
 
 // ── Review & generate ──
 function packFileName() {
-  var sur = String((clientIsCorp() ? S.client.company : S.client.last) || 'Client').trim().replace(/[^A-Za-z0-9'-]+/g, '-').replace(/^-+|-+$/g, '') || 'Client';
+  var sur = String((clientIsCorp() ? S.client.company : S.client.last) || 'Client').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9'-]+/g, '-').replace(/^-+|-+$/g, '') || 'Client';
   return 'Quotation_' + sur + '_' + todayStr() + '.pdf';
 }
 function reviewChecks() {
@@ -3137,7 +3190,7 @@ function reviewChecks() {
     if (k === 'sos' && sosEsgMissing()) out.push({ ok: false, text: 'Statement of Suitability: set out the client\'s sustainability preferences' });
   });
   out.push({ ok: allTabsSeen(), text: allTabsSeen() ? 'Results reviewed' : 'Results: review all three tabs' });
-  if (!S.lite && portfolioRiskOn(S.lite) && !pf.isGlidepath) out.push({ ok: !pf.mismatch || overrideValid(), text: pf.mismatch ? 'Risk higher than the client\'s rating, reason recorded' : pf.direction === 'lower' ? 'Risk lower than the client\'s rating, no reason needed' : 'Risk aligned, no override needed' });
+  if (!S.lite && portfolioRiskOn(S.lite) && !pf.isGlidepath) out.push({ ok: !pf.mismatch || overrideValid(pf), text: pf.mismatch ? 'Risk higher than the client\'s rating, reason recorded' : pf.direction === 'lower' ? 'Risk lower than the client\'s rating, no reason needed' : 'Risk aligned, no override needed' });
   return out;
 }
 // Warnings are the advisor's call to make; only hard failures hold the pack back.
@@ -3235,11 +3288,53 @@ function generatePack(preview) {
   // With factsheets / KIDs to attach, the pack is rendered to images and saved as one PDF (see savePackPdf)
   if (attach) {
     Q.libBase = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
-    Q.attached = attachedList().map(function(d) { return { title: d.title, url: Q.libBase + d.path }; });   // previewed below the pages
+    Q.attached = attachedList().map(function(d) { return { title: d.title, url: /^https?:/i.test(d.path) ? d.path : Q.libBase + d.path }; });   // previewed below the pages
   }
   var win = qtOpenPack(Q);
+  if (win) win.__qtAttach = { d: attachDocs(), inc: attachInclude() };   // what this pack was built with (see savePackPdf)
   if (win && attach && !preview) savePackPdf(win);
 }
+
+// Policy start dates allowed: from a month ago to six months ahead (local dates, as YYYY-MM-DD)
+function startRange() {
+  var t = todayStr().split('-'), y = +t[0], m = +t[1] - 1, d = +t[2];
+  function shift(n) {
+    var last = new Date(y, m + n + 1, 0).getDate(), x = new Date(y, m + n, Math.min(d, last));
+    return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2);
+  }
+  return { min: shift(-1), max: shift(6) };
+}
+// Many controls re-render the block they sit in (innerHTML), which drops keyboard focus to the page. After a click or a
+// change, if the control used was replaced, focus its replacement: the element with the same id, onclick or data- key.
+function focusKey(el) {
+  if (!el || !el.getAttribute) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  var attrs = ['onclick', 'data-sec', 'data-t', 'data-n', 'data-p', 'data-a', 'data-i'];
+  for (var i = 0; i < attrs.length; i++) if (el.hasAttribute(attrs[i])) return el.tagName.toLowerCase() + '[' + attrs[i] + '="' + CSS.escape(el.getAttribute(attrs[i])) + '"]';
+  return null;
+}
+function keepFocus(e) {
+  var el = e.target && e.target.closest && e.target.closest('button, input, select, textarea, a[href]');
+  var key = el && focusKey(el);
+  if (!key) return;
+  // Ancestors with an id: the replacement is looked for inside the nearest one that survives the re-render, since the
+  // same control can exist for each product (hidden for the others)
+  var scope = [];
+  for (var p = el.parentElement; p; p = p.parentElement) if (p.id) scope.push(p.id);
+  setTimeout(function() {
+    if (el.isConnected) return;   // not re-rendered
+    var a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;   // focus already moved somewhere on purpose
+    var root = document;
+    for (var i = 0; i < scope.length; i++) { var r = document.getElementById(scope[i]); if (r) { root = r; break; } }
+    var n = [].filter.call(root.querySelectorAll(key), function(x) { return !x.disabled && x.offsetParent !== null; })[0];
+    if (n) n.focus({ preventScroll: true });
+  }, 0);
+}
+document.addEventListener('click', keepFocus, true);
+document.addEventListener('change', keepFocus, true);
+// Leaving or reloading the page loses the quote: ask first once the advisor is past the first steps
+window.addEventListener('beforeunload', function(e) { if (S.maxStep > 2) { e.preventDefault(); e.returnValue = ''; } });
 
 init();
 </script>

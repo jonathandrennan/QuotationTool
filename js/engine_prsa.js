@@ -202,7 +202,7 @@ function runPrsaQuote(inp) {
   var rpUpfrontPct = Math.min(rpUpRate * termYears, rpMax);
   var annualRp = rpMonthly * payPerYear;
   // Initial commission is paid on the gross contribution (SRP!AD)
-  var rpUpfrontComm = rpUpfrontPct * annualRp;
+  var rpUpfrontComm = 0;   // summed in the loop: only contributions actually paid in months 1-12 (fewer when retirement is under a year away)
 
   var spNet = spRaw * (1 - spContribCharge);
   var spUpRate = prsaSpUpRate(inp);
@@ -265,7 +265,9 @@ function runPrsaQuote(inp) {
     rpInYear      += rpGross;
     // Trail: opening fund plus half the month's growth, contributions at their gross value (SRP!AD)
     var ongM = (openWC + spIn + rpGross + growthWC / 2) * ongoingMonthly;
-    var initM = (m === 1 ? spUpfrontComm + ofvUpfrontComm : 0) + (m <= 12 ? rpGross * rpUpfrontPct : 0);
+    var rpInitM = m <= 12 ? rpGross * rpUpfrontPct : 0;
+    rpUpfrontComm += rpInitM;
+    var initM = (m === 1 ? spUpfrontComm + ofvUpfrontComm : 0) + rpInitM;
     commInYear    += ongM + initM;
     ongoingInYear += ongM;
     var chargeM = chargesWC + (rpGross - rpNet) + (m === 1 ? sp1Charge : 0);

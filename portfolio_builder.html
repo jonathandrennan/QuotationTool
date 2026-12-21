@@ -12,8 +12,8 @@
   It is the SAME UI as the tool: css/quote_tool.css and js/fund_builder.js are shared, so a change to the builder in
   the tool shows here too. The view markup below mirrors step 5 of quotation_tool.html (#pf-view-pick /
   #pf-view-alloc / #pf-side): keep the ids and classes in step if that markup changes.
-  To put it on a website, copy this page, css/quote_tool.css, allianz-logo.svg, docs/factsheets/ (for the factsheet
-  links) and the js files loaded below. Nothing is stored or sent anywhere.
+  To put it on a website, copy this page, css/quote_tool.css, allianz-logo.svg and the js files loaded below (the
+  factsheet links go to the live files on the website). Nothing is stored or sent anywhere.
   The wording in BUILDER_TEXT is a DRAFT: check it with Compliance before publishing. Never call the rating "SRI".
 -->
 <style>
@@ -106,7 +106,9 @@ var BUILDER = { funds: null };
 var BUILDER_TEXT = {
   glance: 'Portfolio at a glance',
   pickNote: 'Next, set the percentage for each fund. The risk rating and charges update as you allocate.',
+  pickNoteNoSri: 'Next, set the percentage for each fund. The charges update as you allocate.',
   empty: 'The risk rating and charges appear here as you allocate.',
+  emptyNoSri: 'The charges appear here as you allocate.',
   riskKey: 'Portfolio (indicative)',
   riskKeySingle: 'Fund (published)',
   riskBlend: 'A mix of funds has no published ESMA risk rating, so this rating is indicative only.',
@@ -175,18 +177,19 @@ function renderStandalone() {
     buildPfSummary();
     var T = BUILDER_TEXT, sum = $('pf-summary');
     $('pf-side-t').textContent = T.glance;
-    $('pick-note').textContent = T.pickNote;
+    $('pick-note').textContent = PORTFOLIO_SRI_ON ? T.pickNote : T.pickNoteNoSri;
     $('fb-disc').textContent = T.disclaimer;
     // No client, strategy, AMC or alignment here: hide the tool's client row and empty-state rows, keep the asset split
     sum.querySelectorAll('#ps-empty .kv, #ps-client-row, #ps-prof-row').forEach(function(el) { el.hidden = true; });
-    sum.querySelector('#ps-empty .empty').textContent = T.empty;
+    sum.querySelector('#ps-empty .empty').textContent = PORTFOLIO_SRI_ON ? T.empty : T.emptyNoSri;
     $('ps-align').hidden = true;
     $('ps-amc').hidden = true;
     $('ps-total').querySelector('.cl-text').textContent = T.total;
     $('ps-total').parentNode.insertAdjacentHTML('beforeend', '<div class="cnote">' + escHtml(T.productNote) + '</div>');
     glanceBuilt = true;
   }
-  var pf = standaloneState(), r = pf.risk;
+  var pf = standaloneState(), r = PORTFOLIO_SRI_ON ? pf.risk : null;
+  $('ps-risk-sec').hidden = !PORTFOLIO_SRI_ON;   // no portfolio rating while it is switched off (quote_common.js); each fund shows its own
   var full = pfView === 'alloc';   // as in the tool: the full panel while allocating
   $('ps-empty').hidden = full; $('ps-full').hidden = !full;
   // Risk: shown once the allocations total 100% (a single fund at 100% shows its published rating)

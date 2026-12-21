@@ -33,17 +33,17 @@ const TOP_LEVEL = new Set(['.html', '.svg']);
 /* What the pages load: their own files, the A1 stylesheet and Allianz Neo fonts from the
    Allianz CDN. 'unsafe-inline' is needed by the inline scripts / handlers in
    quotation_tool.html and the quotation pack. blob:/data: cover the uploaded logo, the
-   generated PDFs and html2canvas. Not framable by other sites. */
+   generated PDFs and html2canvas. The AllianzGI factsheets are fetched from their site (attached and previewed). Not framable by other sites. */
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://elements.cdn.allianz.com",
   "font-src 'self' data: https://fonts.cdn.allianz.com",
   "img-src 'self' data: blob:",
-  "connect-src 'self' data: blob: https://fonts.cdn.allianz.com",
+  "connect-src 'self' data: blob: https://fonts.cdn.allianz.com https://www.allianzglobalinvestors.de",   // live AllianzGI factsheets, fetched to attach and preview
   "frame-src 'self' blob: data:",
   "worker-src 'self' blob:",
-  "object-src 'none'",
+  "object-src 'self' blob:",   // the attached-document previews (<embed>) in the pack window
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",

@@ -16,7 +16,7 @@
 // DRAFT and needs Compliance sign-off.
 
 var RP_CONFIG = {
-  version: '4.0 (draft 22/10/2026)',
+  version: '4.0',
   name: 'Allianz Global Life Risk Profiler',
 
   // ─── Part E (sustainability preferences, S1–S4) is left out for now. Set to true to ask it again. ──
